@@ -298,6 +298,132 @@ def check_gpu() -> CheckResult:
 
 
 # ---------------------------------------------------------------------------
+# Librerie di sistema Qt (solo Linux)
+# ---------------------------------------------------------------------------
+
+# Librerie condivise richieste dal plugin 'xcb' di Qt6 e NON incluse nelle
+# wheel PyQt6 installate da pip. Su un desktop già usato ci sono quasi sempre
+# (le installano altri programmi), su una VM/container appena creati no.
+# Se mancano, OffGallery si avvia ma va in crash quando istanzia la finestra:
+# l'utente vede la barra di avanzamento arrivare quasi al 100% e poi il crash.
+#
+# Mappa: nome del file .so -> pacchetto che lo fornisce, per famiglia di distro.
+# NOTA: lista basata sui requisiti noti del plugin xcb, NON ancora confermata
+# sui log di un sistema dove il crash si verifica. Da rivedere quando arrivano.
+QT_XCB_LIBS: dict[str, dict[str, str]] = {
+    "libxcb-cursor.so.0":     {"debian": "libxcb-cursor0",     "fedora": "xcb-util-cursor",  "arch": "xcb-util-cursor"},
+    "libxkbcommon-x11.so.0":  {"debian": "libxkbcommon-x11-0", "fedora": "libxkbcommon-x11", "arch": "libxkbcommon-x11"},
+    "libxcb-icccm.so.4":      {"debian": "libxcb-icccm4",      "fedora": "xcb-util-wm",      "arch": "xcb-util-wm"},
+    "libxcb-keysyms.so.1":    {"debian": "libxcb-keysyms1",    "fedora": "xcb-util-keysyms", "arch": "xcb-util-keysyms"},
+    "libxcb-shape.so.0":      {"debian": "libxcb-shape0",      "fedora": "libxcb",           "arch": "libxcb"},
+    "libGL.so.1":             {"debian": "libgl1",             "fedora": "mesa-libGL",       "arch": "libglvnd"},
+}
+
+# Comando di installazione per famiglia di distro
+_INSTALL_CMD = {
+    "debian": "sudo apt install {pkgs}",
+    "fedora": "sudo dnf install {pkgs}",
+    "arch":   "sudo pacman -S {pkgs}",
+}
+
+
+def _distro_family() -> str:
+    """
+    Famiglia della distro corrente: 'debian', 'fedora', 'arch' o '' se ignota.
+    Legge /etc/os-release (ID e ID_LIKE) — Mint riporta ID_LIKE="ubuntu debian".
+    """
+    try:
+        with open("/etc/os-release", encoding="utf-8") as f:
+            content = f.read().lower()
+    except OSError:
+        return ""
+
+    ids = ""
+    for line in content.splitlines():
+        if line.startswith(("id=", "id_like=")):
+            ids += " " + line.split("=", 1)[1].strip().strip('"')
+
+    if any(d in ids for d in ("debian", "ubuntu", "mint")):
+        return "debian"
+    if any(d in ids for d in ("fedora", "rhel", "centos", "suse")):
+        return "fedora"
+    if any(d in ids for d in ("arch", "manjaro")):
+        return "arch"
+    return ""
+
+
+def _lib_present(soname: str) -> bool:
+    """
+    True se il linker dinamico risolve `soname`.
+    Prova prima la cache di ldconfig (veloce, non esegue nulla); se non è
+    disponibile ripiega su una scansione delle directory di libreria standard.
+    """
+    try:
+        out = subprocess.run(
+            ["ldconfig", "-p"],
+            capture_output=True, text=True, timeout=10,
+        ).stdout
+        if out:
+            return soname in out
+    except (OSError, subprocess.SubprocessError):
+        pass  # ldconfig assente o non eseguibile: si passa al fallback
+
+    # Fallback: cerca il file nei path di libreria più comuni
+    for d in ("/lib", "/usr/lib", "/lib64", "/usr/lib64",
+              "/lib/x86_64-linux-gnu", "/usr/lib/x86_64-linux-gnu"):
+        if os.path.exists(os.path.join(d, soname)):
+            return True
+    return False
+
+
+def check_qt_libs() -> CheckResult:
+    """
+    Verifica le librerie di sistema richieste dal plugin xcb di Qt6.
+
+    Severity WARNING (mai ERROR) di proposito: il rilevamento può dare falsi
+    negativi (percorsi non standard, distro non mappate) e un falso allarme
+    non deve impedire l'installazione a chi invece funzionerebbe.
+    """
+    if platform.system() != "Linux":
+        return CheckResult(
+            name="Librerie grafiche Qt",
+            severity=Severity.OK,
+            value="Non applicabile",
+            message="",
+        )
+
+    missing = [so for so in QT_XCB_LIBS if not _lib_present(so)]
+
+    if not missing:
+        return CheckResult(
+            name="Librerie grafiche Qt",
+            severity=Severity.OK,
+            value="Presenti",
+            message="",
+        )
+
+    family = _distro_family()
+    pkgs = sorted({QT_XCB_LIBS[so].get(family, "") for so in missing} - {""})
+
+    if pkgs and family:
+        cmd = _INSTALL_CMD[family].format(pkgs=" ".join(pkgs))
+        hint = f"Installale con:\n{cmd}"
+    else:
+        # Distro non riconosciuta: si elencano i file, il pacchetto lo trova l'utente
+        hint = ("Distribuzione non riconosciuta: installa i pacchetti che "
+                "forniscono queste librerie:\n" + "\n".join(missing))
+
+    return CheckResult(
+        name="Librerie grafiche Qt",
+        severity=Severity.WARNING,
+        value=f"{len(missing)} mancanti",
+        message=("OffGallery usa Qt per l'interfaccia e queste librerie di sistema "
+                 "non risultano installate. Senza, l'applicazione si chiude "
+                 "all'apertura della finestra principale.\n" + hint),
+    )
+
+
+# ---------------------------------------------------------------------------
 # Report completo
 # ---------------------------------------------------------------------------
 
@@ -313,6 +439,7 @@ def run_preflight(install_path: str, profile: str = "leggero") -> PreflightRepor
     report.add(check_disk(install_path))
     report.add(check_internet())
     report.add(check_gpu())
+    report.add(check_qt_libs())   # solo Linux, OK altrove
 
     # Stima spazio e tempo in base al profilo e alla GPU presente
     gpu_result = next((r for r in report.results if r.name == "GPU"), None)
