@@ -107,6 +107,8 @@ installer/*.bat
 !HTML/en/*.html
 !HTML/assets/
 !HTML/assets/*
+!HTML/assets/video/
+!HTML/assets/video/*
 
 # ESSENZIALI PER L'APP - Includere nel repo
 !i18n/
