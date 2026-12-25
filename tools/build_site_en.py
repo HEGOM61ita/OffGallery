@@ -602,7 +602,17 @@ def costruisci_sitemap(lastmod: str) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--lastmod", default=date.today().isoformat())
+    ap.add_argument("--force", action="store_true",
+                    help="esegue comunque (sovrascrive home EN e sitemap: sconsigliato)")
     args = ap.parse_args()
+    # Dal 2026-12-25 le home IT/EN sono pagine scritte a mano (nuovo sito) e la
+    # sitemap include il blog: questo script le sovrascriverebbe con la vecchia
+    # versione. Blocco di sicurezza: si esegue solo con --force.
+    if not args.force:
+        print("ATTENZIONE: le home IT/EN e la sitemap non sono più generate da questo script.\n"
+              "Rilanciarlo sovrascriverebbe HTML/en/index.html e HTML/sitemap.xml (blog compreso).\n"
+              "Modifica le pagine a mano; usa --force solo se sai cosa stai facendo.")
+        return 1
     esito = 0
     for pagina in PAGINE:
         html_it = costruisci_it(pagina)

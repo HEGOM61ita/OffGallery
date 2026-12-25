@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What OffGallery sends online, and what it doesn&#x27;t | OffGallery</title>
+<meta name="description" content="A plain list of each time OffGallery goes online, what it sends and how to turn it off. Checked in the source code of version 1.0.58.">
+<link rel="canonical" href="https://offgallery.app/en/blog/what-offgallery-sends-online/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What OffGallery sends online, and what it doesn&#x27;t">
+<meta property="og:description" content="A plain list of each time OffGallery goes online, what it sends and how to turn it off. Checked in the source code of version 1.0.58.">
+<meta property="og:url" content="https://offgallery.app/en/blog/what-offgallery-sends-online/">
+<meta property="og:image" content="https://offgallery.app/a/martin2.webp">
+<meta name="theme-color" content="#011539">
+<link rel="icon" href="../../../a/icona.png">
+<link rel="preload" href="../../../a/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../a/blog.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "What OffGallery sends online, and what it doesn't", "description": "A plain list of each time OffGallery goes online, what it sends and how to turn it off. Checked in the source code of version 1.0.58.", "mainEntityOfPage": "https://offgallery.app/en/blog/what-offgallery-sends-online/", "datePublished": "2026-12-25", "dateModified": "2026-12-25", "inLanguage": "en", "image": "https://offgallery.app/a/martin2.webp", "author": {"@type": "Organization", "name": "OffGallery", "url": "https://offgallery.app/en/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "OffGallery", "item": "https://offgallery.app/en/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://offgallery.app/en/blog/"}, {"@type": "ListItem", "position": 3, "name": "What OffGallery sends online, and what it doesn't"}]}]}</script>
+</head>
+<body>
+<div class="top"><header class="w bar"><a href="../../../en/"><img src="../../../a/logo.webp" width="420" height="148" alt="OffGallery home"></a><a class="btn" href="../../../en/#download">Get the free app</a></header></div>
+<main>
+<article>
+<div class="top"><div class="w hero"><div>
+<nav aria-label="Breadcrumb" class="crumb"><a href="../../">OffGallery</a> / <a href="../">Blog</a></nav>
+<h1>What OffGallery sends online, and what it doesn't</h1>
+<p class="by">By OffGallery. Facts checked on <time datetime="2026-12-25">25 December 2026</time>.</p></div>
+<figure><img src="../../../a/martin2.webp" width="460" height="460" alt="Kingfisher on a branch, looking down" fetchpriority="high"><figcaption>Your photos stay on your computer. Two plugins can send where you took them. Photo: <a href="https://commons.wikimedia.org/wiki/File:Common_kingfisher_(Alcedo_atthis_ispida)_female.jpg"><bdi>Charles J. Sharp</bdi></a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, cropped.</figcaption></figure></div></div>
+<div class="w"><div class="c">
+<p class="lead"><strong>OffGallery does not upload your photos. It goes online to get its AI models and check for a new version. Some optional plugins go online too. Two of them send the place where a photo was taken. You can use the app without any plugin.</strong></p>
+<p>We read the source code of version 1.0.58 to make this list. We did not record network traffic.</p>
+<h2 id="the-full-list">The full list</h2>
+<div class="t"><table><thead><tr><th scope="col">What</th><th scope="col">When</th><th scope="col">What it sends</th><th scope="col">Can you avoid it?</th></tr></thead><tbody><tr><th scope="row">AI model download</th><td data-l="When">First run</td><td data-l="What it sends">A request for the files</td><td data-l="Can you avoid it?">No, but it's once</td></tr><tr><th scope="row">Update check</th><td data-l="When">Each start</td><td data-l="What it sends">A request to GitHub</td><td data-l="Can you avoid it?">Yes, in Configuration</td></tr><tr><th scope="row">Weather plugin</th><td data-l="When">When you run it</td><td data-l="What it sends">Photo location and date</td><td data-l="Can you avoid it?">Yes, don't use it</td></tr><tr><th scope="row">NaturArea plugin</th><td data-l="When">When you run it</td><td data-l="What it sends">Photo location</td><td data-l="Can you avoid it?">Yes, don't use it</td></tr><tr><th scope="row">BioNomen plugin</th><td data-l="When">When a name is not in its local list</td><td data-l="What it sends">The species name</td><td data-l="Can you avoid it?">Yes, turn off online lookup</td></tr><tr><th scope="row">GeoSpecies plugin</th><td data-l="When">When you download a list</td><td data-l="What it sends">The area you pick</td><td data-l="Can you avoid it?">Yes, don't use it</td></tr><tr><th scope="row">GeoNames plugin</th><td data-l="When">When you download a country</td><td data-l="What it sends">The country you pick</td><td data-l="Can you avoid it?">Yes, don't use it</td></tr></tbody></table></div>
+<p>As with any website, the other side can also see your internet address.</p>
+<h2 id="your-photos">Your photos</h2>
+<p>The models for search, species and scoring all run on your computer. The app keeps its results in a database on your drive.</p>
+<p>Tags and captions need Ollama or LM Studio. OffGallery talks to them at an address on your own computer.</p>
+<p>There is one thing to watch. Ollama also has cloud models. If you pick one, your photo would leave your computer. Choose a local model, or <a href="https://docs.ollama.com/faq">turn Ollama's cloud off</a>.</p>
+<h2 id="the-two-plugins-that-send-a-location">The two plugins that send a location</h2>
+<p><strong>Weather</strong> looks up the weather for each photo. It sends the GPS point and the date to <a href="https://open-meteo.com">Open-Meteo</a>. The point is cut to four decimals, which is about 11 meters.</p>
+<p><strong>NaturArea</strong> checks if you were in a nature reserve. It sends the GPS point to a UN map service that lists protected areas. It can also download a land map that covers the area.</p>
+<p>Neither one sends the photo. Still, a location can matter. If you shoot nests, rare plants or a client's home, leave these two off.</p>
+<h2 id="how-to-stay-offline">How to stay offline</h2>
+<ol><li>Install the app and let it download its models.</li><li>Open Configuration and turn off "Check for updates on startup".</li><li>Skip Weather and NaturArea.</li><li>In BioNomen, untick "Ricerca online" (online search). That screen is in Italian.</li><li>Pick a local model in Ollama or LM Studio.</li></ol>
+<p>Then turn off your Wi-Fi and run a search. It should still work.</p>
+<p>With the update check off, look at the <a href="https://github.com/HEGOM61ita/OffGallery/releases">releases page</a> now and then.</p>
+<h2 id="when-you-share-files">When you share files</h2>
+<p>Privacy also depends on what you send to others.</p>
+<p>An exported XMP or CSV file can hold place names and GPS data. The CSV export has an "Exclude GPS location" option. Check your tags too, since a village name can be one of them.</p>
+<h2 id="check-it-yourself">Check it yourself</h2>
+<p>The code is open. You can <a href="https://github.com/HEGOM61ita/OffGallery">read it on GitHub</a> or ask someone you trust to do it.</p>
+<p>You can also use a firewall that shows each connection an app makes. If you see one that is not on this list, <a href="https://github.com/HEGOM61ita/OffGallery/issues">tell us</a>.</p>
+<h2 id="quick-answers">Quick answers</h2>
+<p><strong>Do I need an account?</strong><br>No.</p>
+<p><strong>Does OffGallery track how I use it?</strong><br>We found no tracking in the code. The README says it collects no data.</p>
+<p><strong>Is all of it open source?</strong><br>The app is, under the AGPL license. The plugins are free, but they have their own license.</p>
+<h2 id="sources">Sources</h2>
+<ul><li><a href="https://github.com/HEGOM61ita/OffGallery">OffGallery source code</a></li><li><a href="https://docs.ollama.com/faq">Ollama FAQ</a></li></ul>
+</div></div>
+</article>
+</main>
+<footer class="end"><div class="w"><p>OffGallery is a free, open source photo app for Windows, Mac and Linux.</p><a class="btn" href="../../../en/#download">Get the free app</a><nav aria-label="Useful links"><a href="../../../en/">Home</a><a href="../../../en/blog/">Blog</a><a href="https://offgallery.app/USER_MANUAL_EN.html">Manual</a><a href="https://github.com/HEGOM61ita/OffGallery">Code on GitHub</a><a href="mailto:OffGallery.AI.info@gmail.com?subject=OffGallery">Email us</a></nav></div></footer>
+</body>
+</html>

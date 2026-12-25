@@ -4,7 +4,7 @@
 
   <url>
     <loc>https://offgallery.app/</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/"/>
@@ -14,7 +14,7 @@
 
   <url>
     <loc>https://offgallery.app/en/</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/"/>
@@ -24,7 +24,7 @@
 
   <url>
     <loc>https://offgallery.app/features.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/features.html"/>
@@ -34,7 +34,7 @@
 
   <url>
     <loc>https://offgallery.app/en/features.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-25</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/features.html"/>
@@ -80,6 +80,84 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/USER_MANUAL_IT.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/USER_MANUAL_EN.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/USER_MANUAL_EN.html"/>
+  </url>
+
+
+  <url>
+    <loc>https://offgallery.app/en/blog/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://offgallery.app/en/blog/add-keywords-to-photos-offline/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://offgallery.app/en/blog/find-photo-without-file-name/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://offgallery.app/en/blog/folders-keywords-or-ai-search/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://offgallery.app/en/blog/free-offline-photo-search-apps-compared/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://offgallery.app/en/blog/identify-species-in-photos-offline/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://offgallery.app/en/blog/offgallery-first-search/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://offgallery.app/en/blog/search-lightroom-classic-by-description/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://offgallery.app/en/blog/search-photos-by-description-offline/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://offgallery.app/en/blog/what-offgallery-sends-online/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://offgallery.app/en/blog/where-lightroom-edits-are-stored/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
 
 </urlset>

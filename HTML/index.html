@@ -1,1611 +1,522 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OffGallery — Il tuo archivio. La tua AI. Zero cloud.</title>
-  <meta name="description" content="OffGallery — Sei modelli AI locali per la catalogazione fotografica. Ricerca semantica + tag + EXIF combinati, riconoscimento automatico di flora e fauna, valutazione estetica, sync Lightroom/darktable via XMP, statistiche complete. Scalabile, configurabile, multilingua. Zero cloud, privacy totale." />
-  <meta name="keywords" content="OffGallery, fotografia, AI locale, offline, catalogazione foto, ricerca semantica, Lightroom, privacy" />
-  <meta property="og:site_name" content="OffGallery" />
-  <meta property="og:title" content="OffGallery — Il tuo archivio. La tua AI. Zero cloud." />
-  <meta property="og:description" content="Catalogazione intelligente per fotografi professionisti. AI locale, nessun dato inviato online." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://offgallery.app/" />
-  <meta property="og:locale" content="it_IT" />
-  <meta property="og:locale:alternate" content="en_US" />
-  <meta property="og:image" content="https://offgallery.app/assets/og-it.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="OffGallery — Il tuo archivio. La tua AI. Zero cloud." />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="OffGallery — Il tuo archivio. La tua AI. Zero cloud." />
-  <meta name="twitter:description" content="Catalogazione intelligente per fotografi professionisti. AI locale, nessun dato inviato online." />
-  <meta name="twitter:image" content="https://offgallery.app/assets/og-it.png" />
-  <link rel="canonical" href="https://offgallery.app/" />
-  <link rel="alternate" hreflang="it" href="https://offgallery.app/" />
-  <link rel="alternate" hreflang="en" href="https://offgallery.app/en/" />
-  <link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/" />
-  <link rel="icon" href="/favicon.ico" sizes="any" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png" />
-  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
-  <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": "https://offgallery.app/#website",
-      "url": "https://offgallery.app/",
-      "name": "OffGallery",
-      "inLanguage": [
-        "it",
-        "en"
-      ]
-    },
-    {
-      "@type": "SoftwareApplication",
-      "@id": "https://offgallery.app/#app",
-      "name": "OffGallery",
-      "url": "https://offgallery.app/",
-      "description": "OffGallery — Sei modelli AI locali per la catalogazione fotografica. Ricerca semantica + tag + EXIF combinati, riconoscimento automatico di flora e fauna, valutazione estetica, sync Lightroom/darktable via XMP, statistiche complete. Scalabile, configurabile, multilingua. Zero cloud, privacy totale.",
-      "applicationCategory": "MultimediaApplication",
-      "operatingSystem": "Windows 10, Windows 11, macOS 12+, Linux",
-      "isAccessibleForFree": true,
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "EUR"
-      },
-      "license": "https://www.gnu.org/licenses/agpl-3.0.html",
-      "downloadUrl": "https://github.com/HEGOM61ita/OffGallery/releases/latest",
-      "softwareHelp": {
-        "@type": "WebPage",
-        "url": "https://offgallery.app/USER_MANUAL_IT.html"
-      },
-      "image": "https://offgallery.app/assets/og-it.png",
-      "screenshot": [
-        "https://offgallery.app/assets/Gallery.png",
-        "https://offgallery.app/assets/Search.png"
-      ],
-      "featureList": [
-        "Ricerca semantica multilingua con SigLIP",
-        "Ricerca combinata semantica + tag + EXIF",
-        "Riconoscimento di specie animali e vegetali con BioCLIP 2 (~450.000 specie, tassonomia a 7 livelli)",
-        "Valutazione estetica e tecnica delle immagini",
-        "Tag, titoli e descrizioni con LLM Vision locale (Ollama, LM Studio)",
-        "Geolocalizzazione offline da GPS",
-        "Sincronizzazione XMP con Lightroom, darktable, Capture One, digiKam",
-        "Import da catalogo Lightroom (.lrcat)",
-        "Supporto a oltre 25 formati RAW",
-        "Interfaccia e contenuti generati in 6 lingue",
-        "100% offline: nessuna immagine lascia il computer"
-      ],
-      "inLanguage": "it",
-      "sameAs": [
-        "https://github.com/HEGOM61ita/OffGallery"
-      ],
-      "isPartOf": {
-        "@id": "https://offgallery.app/#website"
-      }
-    }
-  ]
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OffGallery: ritrova le tue foto</title>
+<meta name="description" content="Scrivi cosa ricordi e OffGallery cerca dentro le tue foto, anche senza tag. Gratis, open source, senza cloud e senza abbonamento. Per Windows, Mac e Linux.">
+<meta property="og:title" content="Quella foto ce l'hai. Smetti di cercarla a mano.">
+<meta property="og:description" content="Scrivi cosa ricordi. OffGallery la cerca dentro le tue foto, sul tuo computer.">
+<meta property="og:site_name" content="OffGallery">
+<meta property="og:image" content="https://offgallery.app/a/anteprima.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Martin pescatore che esce dall’acqua con un pesce nel becco">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:url" content="https://offgallery.app/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quella foto ce l'hai. Smetti di cercarla a mano.">
+<meta name="twitter:description" content="Scrivi cosa ricordi. OffGallery la cerca dentro le tue foto, sul tuo computer.">
+<meta name="twitter:image" content="https://offgallery.app/a/anteprima.jpg">
+<link rel="canonical" href="https://offgallery.app/">
+<link rel="alternate" hreflang="it" href="https://offgallery.app/">
+<link rel="alternate" hreflang="en" href="https://offgallery.app/en/">
+<link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/">
+<meta name="theme-color" content="#011539">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="a/icona.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebSite","@id":"https://offgallery.app/#website","url":"https://offgallery.app/","name":"OffGallery","inLanguage":["it","en"]},
+ {"@type":"SoftwareApplication","@id":"https://offgallery.app/#app","name":"OffGallery","url":"https://offgallery.app/",
+  "description":"Catalogazione e ricerca di archivi fotografici con AI locale. Scrivi cosa ricordi e OffGallery cerca dentro le foto, anche senza tag. Gratis, open source, senza cloud e senza abbonamento.",
+  "applicationCategory":"MultimediaApplication","operatingSystem":"Windows 10, Windows 11, macOS 12+, Linux (Ubuntu 22.04+, Debian 12+, Mint 21+, Fedora, Arch)",
+  "softwareVersion":"1.0.60","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},
+  "license":"https://www.gnu.org/licenses/agpl-3.0.html","downloadUrl":"https://github.com/HEGOM61ita/OffGallery/releases/latest",
+  "softwareHelp":{"@type":"WebPage","url":"https://offgallery.app/USER_MANUAL_IT.html"},
+  "image":"https://offgallery.app/a/anteprima.jpg","screenshot":["https://offgallery.app/assets/Gallery.png","https://offgallery.app/assets/Search.png"],
+  "featureList":["Ricerca per descrizione in linguaggio naturale, anche in italiano (SigLIP)","Ricerca combinata con tag, EXIF, voto e similarità visiva","Riconoscimento di specie animali e vegetali con BioCLIP 2","Valutazione estetica e tecnica delle immagini","Tag, titoli e descrizioni con un modello AI locale (Ollama, LM Studio), in 6 lingue","Interfaccia in italiano e inglese","Geolocalizzazione offline da GPS","Export XMP per Lightroom, darktable, Capture One, digiKam","Import dei tag da file XMP separati e dalle keyword IPTC","Lettura delle foto di un catalogo Lightroom Classic (.lrcat)","19 formati RAW più JPEG, PNG, TIFF, WebP e HEIC","Le foto non lasciano mai il computer"],
+  "inLanguage":"it","sameAs":["https://github.com/HEGOM61ita/OffGallery","https://www.youtube.com/@OffGalleryApp"],"isPartOf":{"@id":"https://offgallery.app/#website"}}
+]}
+</script>
+<link rel="preload" as="image" href="a/promo.webp" imagesrcset="a/promo-s.webp 720w, a/promo.webp 1280w" imagesizes="(max-width:900px) 100vw, 740px" fetchpriority="high">
+<link rel="preload" href="a/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;src:url(a/archivo.woff2) format('woff2');font-weight:400 800;font-stretch:75% 125%;font-display:swap}
+:root{color-scheme:light;--navy:#011539;--ink:#0B1B38;--soft:#B9C8DE;--orange:#FF9A3D;--leaf:#A3C25C;--line:#D5DCE6}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.55 Archivo,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}
+h1,h2{font-weight:750;font-stretch:88%;line-height:1.02;letter-spacing:-.022em;text-wrap:balance}
+h1{font-size:clamp(34px,4.75vw,70px)}
+h1 span{display:block}
+h2{font-size:clamp(36px,4.8vw,68px)}
+h3{font-size:22px;line-height:1.25;font-weight:700}
+p{text-wrap:pretty}
+a{color:inherit;text-underline-offset:3px}
+img,video{display:block;max-width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.w{width:min(1240px,100% - 48px);margin-inline:auto}
+.band{padding-block:clamp(72px,9vw,136px)}
+.dark{background:var(--navy);color:#F3F6FA}
+.dark p{color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:14px 26px;background:var(--orange);color:var(--navy);border:0;border-radius:6px;font-weight:700;font-size:19px;line-height:1.2;text-decoration:none;text-align:center}
+.btn:hover{background:#FFB068}
+.btn.navy{background:var(--navy);color:#fff}
+.btn.navy:hover{background:#0B2A5E}
+
+header{position:sticky;top:0;z-index:5;background:var(--navy);padding-top:env(safe-area-inset-top)}
+header .w{display:flex;align-items:center;justify-content:space-between;height:72px}
+header a{display:flex;align-items:center;min-height:44px}
+header img{width:142px;max-width:none;height:50px;margin-left:-8px}
+header .btn{min-height:44px;padding:10px 18px;font-size:16px}
+.tools{display:flex;align-items:center;gap:16px}
+.blog{padding-inline:6px;color:#fff;font-size:16px;font-weight:600}
+.lang{display:flex;border:1px solid #4A6189;border-radius:6px}
+.lang a{padding:0 14px;border-radius:5px;color:#fff;font-size:16px;font-weight:600;text-decoration:none}
+.lang a:hover{text-decoration:underline}
+.lang [aria-current]{background:#F3F6FA;color:var(--navy)}
+
+.hero{padding-block:clamp(24px,3vw,44px) clamp(48px,5vw,72px)}
+.hero h1{margin-bottom:clamp(20px,2.4vw,34px)}
+.hero .cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(28px,3.4vw,52px);align-items:center}
+.hero .lead{font-size:21px;line-height:1.45;margin:0 0 26px}
+.hero .btn[data-main]{width:100%}
+.film .btn{max-width:calc(100% - 24px)}
+@media(max-width:560px){.film .btn{font-size:16px;padding-inline:14px;white-space:nowrap}}
+.film .btn::before{content:"";border-left:15px solid;border-block:9px solid transparent;margin-right:12px}
+.info,.alt{font-size:16px;margin-top:10px}
+.alt{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-top:4px}
+[hidden]{display:none!important}
+.alt a{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:600}
+.hero .say{margin-top:14px;font-size:16px;color:#fff}
+.gh{flex:none;display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 14px;border:1px solid #33496F;border-radius:6px;color:#fff;font-size:16px;font-weight:600;line-height:1;text-decoration:none;white-space:nowrap;transition:border-color .15s,background .15s}
+.gh:hover{border-color:#7F95B8;background:#0B2347}
+.gh.wide{margin-bottom:20px}
+.stars{display:inline-flex;align-items:center;gap:6px;height:20px;margin-left:3px;padding-left:12px;border-left:1px solid #33496F;font-variant-numeric:tabular-nums}
+.stars b{font-weight:700}
+.stars svg{color:var(--orange)}
+@media(max-width:350px){.gh.slim>span:not(.stars){display:none}}
+.film .cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.yt{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#000}
+.yt img,.yt video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.yt a{position:absolute;inset:0;display:grid;place-items:center}
+.yt a:hover svg{filter:brightness(1.12)}
+.yt a:focus-visible{outline:4px solid #fff;outline-offset:-8px}
+.words{border:0}
+.ytl{font-size:16px;margin:0}
+.ytl a:last-child{display:inline-block;padding:8px 0}
+.gh.slim{display:none}
+.words summary{font-size:16px;font-weight:500;padding:12px 0;color:var(--soft)}
+.words summary::after{position:static;font-size:16px;margin-left:8px}
+.words p{font-size:16px;padding-bottom:12px}
+.demo{padding-block:clamp(8px,1vw,16px) clamp(64px,7vw,104px)}
+.demo .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,4.5vw,72px);align-items:center}
+.demo h2{margin-bottom:20px}
+.find{margin:0 0 14px}
+.bar{display:flex;align-items:center;gap:14px;background:#fff;color:var(--ink);border-radius:6px;padding:0 18px;min-height:60px;font-size:20px;font-weight:500;line-height:1.25}
+.bar svg{flex:none}
+.sheet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sheet figure{position:relative}
+.sheet img{width:100%;height:auto;aspect-ratio:1.42;object-fit:cover;filter:grayscale(1) brightness(.5) contrast(.9);transition:filter .5s}
+.sheet figcaption{font-size:14px;color:var(--soft);padding-top:4px;font-stretch:85%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet .on img{filter:none;outline:4px solid var(--orange)}
+.sheet .on figcaption{color:var(--orange);font-weight:700}
+.found{min-height:28px;margin-top:10px;font-size:17px}
+.dark .found{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{min-height:44px;padding:8px 14px;background:none;border:1px solid #4A6189;border-radius:6px;font-size:16px;text-align:left;line-height:1.2}
+.chips button:hover{border-color:#fff}
+.chips [aria-pressed=true]{background:#F3F6FA;color:var(--navy);border-color:#F3F6FA}
+.note{font-size:14px;margin-top:12px}
+
+.mess .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,7vw,110px);align-items:center}
+.mess ul{list-style:none;font-size:clamp(25px,3vw,42px);line-height:1.17;font-stretch:78%;font-weight:600;letter-spacing:-.01em;color:#8794A8}
+.mess li:nth-child(1),.mess li:nth-child(5),.mess li:nth-child(6),.mess li:nth-child(10){color:var(--ink)}
+.mess p{font-size:20px;margin-top:22px;max-width:32em}
+
+.real{background:#0E1A2E;color:#F3F6FA}
+.real .top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px 72px;align-items:end;margin-bottom:44px}
+.real p{color:var(--soft)}
+.film{position:relative;border-radius:8px;overflow:hidden;background:#000}
+.film video{width:100%;height:auto;aspect-ratio:1280/768}
+.film button{position:absolute;inset:0;margin:auto;width:max-content;height:max-content}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:48px}
+.three p{margin-top:8px}
+
+.nature{background:var(--leaf);color:var(--navy)}
+.nature .g{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr)}
+.nature .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.nature .t{padding:clamp(64px,8vw,120px) max(24px,calc((100vw - 1240px)/2)) clamp(64px,8vw,120px) clamp(24px,6vw,96px)}
+.nature .t>p{font-size:20px;margin-top:22px;max-width:32em}
+.try{margin-top:44px;padding-top:32px;border-top:2px solid var(--navy)}
+.try ol{padding-left:1.2em;margin:14px 0 18px}
+.try li{padding-left:6px;margin-top:4px}
+.mail{display:inline-flex;align-items:center;min-height:44px;font-weight:700;overflow-wrap:anywhere}
+
+.home .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,7vw,110px)}
+.home dl{margin:0}
+.home dt{font-size:24px;font-weight:700;line-height:1.25}
+.home dd{margin:8px 0 34px}
+.home dd:last-child{margin-bottom:0}
+
+.get{background:var(--orange);color:var(--navy)}
+.get .intro{font-size:21px;margin:22px 0 40px;max-width:34em}
+.os{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.os p{margin-top:12px;font-size:17px}
+.os code{font-size:14px;overflow-wrap:anywhere}
+.os .go{outline:4px solid var(--navy);outline-offset:14px;border-radius:2px}
+.os .next{font-weight:700}
+.os .btn{width:100%}
+.os p a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.need{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-bottom:44px}
+.need b{display:block;font-size:clamp(30px,3.4vw,46px);font-stretch:85%;line-height:1.1;letter-spacing:-.02em}
+.phone{display:none}
+
+.ask .w{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1fr);gap:clamp(32px,6vw,96px)}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-size:21px;font-weight:650;padding:20px 40px 20px 0;list-style:none;position:relative;line-height:1.3}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:6px;top:14px;font-size:30px;font-weight:400}
+details[open] summary::after{content:"\2212"}
+.ask details p{padding:0 40px 24px 0;max-width:38em}
+
+.end{position:relative;background:var(--navy);color:#fff}
+.end img{width:100%;height:min(84vh,820px);object-fit:cover;object-position:60% 50%}
+.end .box{background:var(--navy);padding-block:56px}
+.end .box .w{display:flex;justify-content:space-between;align-items:center;gap:40px}
+.end h2{max-width:14em;font-size:clamp(34px,4.2vw,58px)}
+.end .last{flex:none;width:min(400px,100%)}
+.end .btn{width:100%}
+footer{background:var(--navy);color:var(--soft);font-size:15px;padding-block:8px calc(40px + env(safe-area-inset-bottom))}
+.social{display:flex;flex-wrap:wrap;gap:12px;padding-bottom:28px}
+.social a{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:8px 18px 8px 14px;border:1px solid #4A6189;border-radius:6px;color:#fff;font-size:17px;font-weight:600;text-decoration:none}
+.social a:hover{border-color:#fff}
+.social svg{flex:none}
+footer nav{display:flex;flex-wrap:wrap;gap:0 28px;border-top:1px solid #24395C;padding-top:16px}
+footer nav a{display:inline-flex;align-items:center;min-height:44px}
+footer details{border:0}
+footer summary{font-size:15px;font-weight:400;padding:12px 0;min-height:44px}
+footer summary::after{position:static;font-size:15px;margin-left:8px}
+footer ul{list-style:none}
+footer li a{display:inline-flex;align-items:center;min-height:44px}
+.stick{display:none}
+
+.more{padding-inline:6px;color:#fff;font-size:16px;font-weight:600}
+.shots .top,.plugs .top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 72px;align-items:end;margin-bottom:44px}
+.shots .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px}
+.shots figure,.plugs .clip{margin:0}
+.shots img,.shots video,.plugs .clip video{width:100%;height:auto;aspect-ratio:1280/768;object-fit:cover;border-radius:8px;background:#0E1A2E}
+.shots .fit img,.shots .fit video{object-fit:contain}
+.shots figcaption{font-size:16px;margin-top:10px;line-height:1.4}
+.plugs{background:#0E1A2E}
+.plugs .clip{max-width:900px;margin:0 auto 48px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.cards article{display:flex;flex-direction:column;border:1px solid #33496F;border-radius:8px;padding:22px 22px 18px}
+.cards h3{color:#fff;margin:4px 0 8px}
+.cards p{font-size:16px;line-height:1.5}
+.cards .kind{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--orange)}
+.cards .by{font-size:14px;margin-top:8px;color:#fff}
+.cards a{margin-top:auto;padding-top:14px;display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:600;font-size:16px}
+.free{margin-top:44px;padding:28px 32px;border-radius:8px;background:#F3F6FA;color:var(--ink)}
+.dark .free p,.plugs .free p{color:var(--ink);margin-top:10px;max-width:60em}
+.free code{font-size:15px}
+.free .lic{font-size:15px}
+.news{margin:-16px 0 40px;padding:18px 22px;border-left:4px solid var(--navy);background:rgba(255,255,255,.35);font-size:17px;max-width:52em}
+.news b{display:block}
+.news a{font-weight:700}
+.legal{font-size:14px;padding-top:10px}
+@media(max-width:1100px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.shots .top,.plugs .top{grid-template-columns:minmax(0,1fr)}.shots .grid{grid-template-columns:minmax(0,1fr);gap:28px}}
+@media(max-width:600px){.cards{grid-template-columns:minmax(0,1fr)}.more{display:none}.free{padding:22px 20px}}
+@media(max-width:900px){
+ body{font-size:17px}
+ .w{width:calc(100% - 40px)}
+ header .w{height:60px}
+ header img{width:119px;height:42px}
+ header .btn{display:none}
+ .lang a{padding-inline:11px;font-size:15px}
+ .hero .cols,.demo .w,.mess .w,.real .top,.home .w,.ask .w,.nature .g{grid-template-columns:minmax(0,1fr)}
+ .hero{padding-top:18px}
+ .gh.wide{display:none}
+ .gh.slim{display:inline-flex}
+ .ytl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+ .words summary{padding-block:6px}
+ h1{font-size:clamp(34px,10vw,64px)}
+ .hero h1{margin-bottom:16px}
+ .hero .cols{gap:14px}
+ .hero .lead{font-size:18px;margin:0 0 16px}
+ .hero .say{margin-top:8px}
+ .bar{font-size:18px;padding-inline:14px;gap:10px}
+ .sheet{gap:6px}
+ .sheet img{aspect-ratio:1.15}
+ .sheet .on img{outline-width:3px}
+ .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;padding:3px 20px;scrollbar-width:none}
+ .chips button{flex:none}
+ .mess ul{columns:1;order:2}
+ .three,.os,.need{grid-template-columns:minmax(0,1fr);gap:28px}
+ .nature .pic{height:92vw}
+ .nature .t{padding-inline:20px}
+ .phone{display:block;margin-bottom:36px}
+ .phone p{margin-bottom:14px}
+ .end img{height:66vw}
+ .end .box .w{display:block}
+ .end .last{margin-top:28px;width:100%}
+ .stick{display:block;position:fixed;z-index:6;inset:auto 0 0;padding:10px 20px calc(10px + env(safe-area-inset-bottom));background:var(--navy);transform:translateY(110%);visibility:hidden;transition:transform .25s,visibility .25s}
+ .stick.up{transform:none;visibility:visible}
+ .stick .btn{width:100%;min-height:50px}
+ footer{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 }
-  </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg:           #f5f7fb;
-      --surface:      #ffffff;
-      --surface-2:    #eef3fb;
-      --text:         #0f172a;
-      --text-soft:    #475569;
-      --text-faint:   #64748b;
-      --line:         rgba(15,23,42,0.08);
-      --brand-navy:   #071b49;
-      --brand-blue:   #0a5bff;
-      --brand-cyan:   #22d3ee;
-      --shadow-sm:    0 8px 22px rgba(15,23,42,0.06);
-      --shadow-md:    0 18px 48px rgba(15,23,42,0.10);
-      --shadow-brand: 0 18px 42px rgba(7,27,73,0.20);
-      --radius-sm:    12px;
-      --radius-full:  999px;
-      --container:    1180px;
-    }
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: "Inter", system-ui, sans-serif;
-      background:
-        radial-gradient(circle at top left, rgba(34,211,238,0.08), transparent 30%),
-        linear-gradient(180deg, #f8fbff 0%, #f4f7fc 100%);
-      color: var(--text); line-height: 1.6;
-      padding-left: 100px;
-    }
-    img { display: block; max-width: 100%; height: auto; }
-    a { color: inherit; text-decoration: none; }
-    .container { width: min(var(--container), calc(100% - 32px)); margin: 0 auto; }
-
-    /* ── SIDENAV ── */
-    .sidenav {
-      position: fixed; top: 0; left: 0; bottom: 0;
-      width: 100px; z-index: 200;
-      display: flex; flex-direction: column; align-items: center;
-      padding: 18px 0 24px;
-      background: rgba(255,255,255,0.96);
-      backdrop-filter: blur(16px);
-      border-right: 1px solid var(--line);
-      box-shadow: 2px 0 18px rgba(7,27,73,0.06);
-    }
-    .sidenav-logo {
-      display: flex; align-items: center; justify-content: center;
-      width: 44px; height: 44px; border-radius: 14px;
-      background: var(--brand-navy);
-      box-shadow: 0 6px 18px rgba(7,27,73,0.28);
-      margin-bottom: 10px; flex-shrink: 0;
-    }
-    .sidenav-logo img { height: 26px; width: auto; }
-    .sidenav-divider {
-      width: 28px; height: 1px;
-      background: var(--line); margin: 8px 0 12px;
-      flex-shrink: 0;
-    }
-    .sidenav-items {
-      display: flex; flex-direction: column;
-      align-items: center; gap: 4px;
-      flex: 1; width: 100%;
-    }
-    .sidenav-item {
-      position: relative;
-      display: flex; align-items: center; justify-content: center;
-      width: 76px; height: 76px; border-radius: 18px;
-      color: var(--text-faint);
-      transition: background 0.18s, color 0.18s, box-shadow 0.18s;
-      cursor: pointer;
-    }
-    .sidenav-item svg {
-      width: 44px; height: 44px;
-      stroke: currentColor; fill: none;
-      stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round;
-      transition: stroke 0.18s;
-    }
-    .sidenav-item:hover,
-    .sidenav-item.active {
-      background: rgba(10,91,255,0.08);
-      color: var(--brand-blue);
-      box-shadow: 0 0 0 1px rgba(10,91,255,0.12);
-    }
-    .sidenav-item.active {
-      background: rgba(10,91,255,0.13);
-    }
-    /* dot indicatore voce attiva */
-    .sidenav-item.active::before {
-      content: '';
-      position: absolute; left: -1px; top: 50%; transform: translateY(-50%);
-      width: 3px; height: 22px; border-radius: 0 3px 3px 0;
-      background: var(--brand-blue);
-    }
-    /* tooltip */
-    .sidenav-item .sn-tip {
-      pointer-events: none;
-      position: absolute; left: 88px; top: 50%; transform: translateY(-50%);
-      white-space: nowrap;
-      background: var(--brand-navy); color: #fff;
-      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.01em;
-      padding: 6px 12px; border-radius: 8px;
-      box-shadow: 0 6px 18px rgba(7,27,73,0.22);
-      opacity: 0; translate: -6px 0;
-      transition: opacity 0.18s, translate 0.18s;
-    }
-    .sidenav-item .sn-tip::before {
-      content: '';
-      position: absolute; right: 100%; top: 50%; transform: translateY(-50%);
-      border: 5px solid transparent;
-      border-right-color: var(--brand-navy);
-    }
-    .sidenav-item:hover .sn-tip {
-      opacity: 1; translate: 0 0;
-    }
-    /* highlight accent sul tooltip */
-    .sidenav-item:hover .sn-tip { background: var(--brand-blue); }
-    .sidenav-item:hover .sn-tip::before { border-right-color: var(--brand-blue); }
-
-    /* Mobile: barra orizzontale in basso */
-    @media (max-width: 768px) {
-      body { padding-left: 0; padding-bottom: 64px; }
-      .sidenav {
-        top: auto; bottom: 0; left: 0; right: 0;
-        width: 100%; height: 64px;
-        flex-direction: row; justify-content: space-around;
-        padding: 0 8px;
-        border-right: none; border-top: 1px solid var(--line);
-        box-shadow: 0 -2px 18px rgba(7,27,73,0.07);
-      }
-      .sidenav-logo, .sidenav-divider { display: none; }
-      .sidenav-items { flex-direction: row; gap: 0; justify-content: space-around; width: 100%; }
-      .sidenav-item { width: 64px; height: 64px; }
-      .sidenav-item .sn-tip {
-        left: 50%; translate: -50% 0;
-        top: auto; bottom: 58px; transform: none;
-      }
-      .sidenav-item:hover .sn-tip { translate: -50% 0; }
-      .sidenav-item .sn-tip::before {
-        right: auto; left: 50%; top: 100%; transform: translateX(-50%);
-        border-right-color: transparent;
-        border-top-color: var(--brand-blue);
-        border-bottom: none;
-      }
-      .sidenav-item.active::before { display: none; }
-    }
-
-    /* ── HEADER ── */
-    .site-header {
-      position: sticky; top: 0; z-index: 100;
-      backdrop-filter: blur(16px);
-      background: rgba(255,255,255,0.92);
-      border-bottom: 1px solid var(--line);
-    }
-    .nav {
-      min-height: 120px;
-      display: flex; align-items: center;
-      justify-content: space-between; gap: 24px;
-    }
-    .nav-left { display: flex; align-items: center; gap: 36px; min-width: 0; }
-    .brand { display: inline-flex; align-items: center; gap: 18px; flex: 0 0 auto; }
-    .brand-badge {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 14px 22px; border-radius: 18px;
-      background: var(--brand-navy); box-shadow: var(--shadow-brand);
-      border: 1px solid rgba(255,255,255,0.08);
-    }
-    .brand-badge img { height: 72px; width: auto; max-width: none; }
-    .brand-meta { display: flex; flex-direction: column; gap: 4px; }
-    .brand-name { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
-    .brand-subtitle { font-size: 0.84rem; color: var(--text-faint); }
-.nav-actions { display: flex; align-items: center; gap: 10px; }
-
-    /* ── LANG TOGGLE ── */
-    .lang-toggle {
-      display: inline-flex; align-items: center; gap: 7px;
-      min-height: 40px; padding: 0 14px;
-      border-radius: var(--radius-full);
-      font-weight: 600; font-size: 0.85rem;
-      border: 1px solid var(--line); background: var(--surface);
-      color: var(--text-soft); cursor: pointer;
-      box-shadow: var(--shadow-sm);
-      font-family: "Inter", sans-serif; transition: 180ms ease;
-    }
-    .lang-toggle:hover { color: var(--brand-blue); border-color: rgba(10,91,255,0.2); }
-    .lang-toggle svg { flex-shrink: 0; }
-
-    /* ── BUTTONS ── */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      min-height: 48px; padding: 0 22px;
-      border-radius: var(--radius-full);
-      font-weight: 600; font-size: 0.95rem;
-      transition: 180ms ease; border: 1px solid transparent; white-space: nowrap;
-    }
-    .btn-secondary {
-      background: var(--surface); border-color: var(--line);
-      color: var(--text); box-shadow: var(--shadow-sm);
-    }
-    .btn-secondary:hover { border-color: rgba(10,91,255,0.18); color: var(--brand-blue); }
-    .btn-primary {
-      background: linear-gradient(180deg, #0d67ff 0%, #084ce0 100%);
-      color: white; box-shadow: 0 14px 28px rgba(10,91,255,0.24);
-    }
-    .btn-primary:hover { transform: translateY(-1px); }
-
-    /* ── HERO ── */
-    .hero { padding: 52px 0 40px; }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: minmax(0,1.2fr) minmax(320px,430px);
-      gap: 36px; align-items: start;
-    }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 10px;
-      padding: 8px 14px; border-radius: var(--radius-full);
-      background: rgba(10,91,255,0.08); color: #1145b5;
-      font-size: 0.86rem; font-weight: 600; margin-bottom: 18px;
-    }
-
-    /* hero-notes sopra il titolo */
-    .hero-notes {
-      display: flex; flex-wrap: wrap; gap: 8px;
-      margin-bottom: 20px;
-    }
-    .hero-notes span {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 7px 14px; border-radius: var(--radius-full);
-      font-size: 0.86rem; font-weight: 500;
-      border: 1px solid rgba(15,23,42,0.07);
-    }
-    .note-privacy  { background: #e8f4e8; color: #2d6a2d; }
-    .note-ai       { background: #e8eeff; color: #1a3acc; }
-    .note-oss      { background: #fff4e0; color: #7a4a00; }
-
-    .hero h1 {
-      font-size: clamp(1.9rem, 3.6vw, 3.2rem);
-      line-height: 1.05; letter-spacing: -0.04em;
-      max-width: 16ch; margin-bottom: 18px;
-    }
-    .hero h1 .accent { color: var(--brand-blue); }
-    .hero-lead {
-      font-size: clamp(0.98rem, 1.2vw, 1.08rem);
-      color: var(--text-soft); max-width: 58ch; margin-bottom: 28px;
-    }
-    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
-
-    /* ── DOWNLOAD CARD ── */
-    .download-card {
-      position: relative; overflow: hidden;
-      padding: 28px; border-radius: 24px;
-      background: linear-gradient(180deg, #0c3d97 0%, #071b49 100%);
-      color: white; box-shadow: var(--shadow-brand);
-      border: 1px solid rgba(255,255,255,0.08);
-    }
-    .download-card::before {
-      content: ""; position: absolute;
-      inset: auto -40px -50px auto; width: 180px; height: 180px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(34,211,238,0.28), transparent 70%);
-    }
-    .download-label {
-      font-size: 0.78rem; text-transform: uppercase;
-      letter-spacing: 0.11em; color: rgba(255,255,255,0.65); margin-bottom: 12px;
-    }
-    .download-card h2 {
-      font-size: clamp(1.3rem, 1.9vw, 1.8rem); line-height: 1.1;
-      letter-spacing: -0.03em; margin-bottom: 12px; max-width: 14ch;
-    }
-    .download-card p { color: rgba(255,255,255,0.82); font-size: 0.94rem; margin-bottom: 18px; max-width: 32ch; }
-    .download-meta { display: grid; gap: 10px; margin: 16px 0 20px; }
-    .download-meta div {
-      display: flex; justify-content: space-between; gap: 12px;
-      font-size: 0.9rem; padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-    .download-meta span:first-child { color: rgba(255,255,255,0.60); }
-    .download-meta strong { color: #fff; font-weight: 600; }
-    .download-card .btn-dl {
-      display: flex; align-items: center; justify-content: center;
-      width: 100%; min-height: 48px;
-      background: #ffffff; color: var(--brand-navy);
-      border: none; border-radius: var(--radius-full);
-      font-weight: 700; font-size: 0.96rem;
-      font-family: "Inter", sans-serif; cursor: pointer;
-      transition: 180ms ease; text-decoration: none;
-    }
-    .download-card .btn-dl:hover { background: #eaf1ff; }
-
-    /* ── DONATE BAND ── */
-    .donate-band {
-      margin-top: 18px; padding: 20px 24px;
-      background: rgba(255,255,255,0.15);
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 18px; text-align: center;
-    }
-    .donate-band p {
-      font-size: 0.88rem; color: rgba(255,255,255,0.85);
-      margin-bottom: 12px; line-height: 1.5;
-    }
-    .donate-band p strong { color: #fff; }
-    .btn-kofi {
-      display: inline-flex; align-items: center; gap: 8px;
-      min-height: 42px; padding: 0 22px;
-      background: #ff5e5b; color: white;
-      border: none; border-radius: var(--radius-full);
-      font-weight: 700; font-size: 0.9rem;
-      font-family: "Inter", sans-serif; cursor: pointer;
-      text-decoration: none; transition: 180ms ease;
-      box-shadow: 0 4px 12px rgba(255,94,91,0.22);
-      opacity: 0.85;
-    }
-    .btn-kofi:hover { transform: translateY(-1px); background: #ff4441; opacity: 1; }
-
-    /* ── TRUST STRIP ── */
-    .trust-strip { padding: 16px 0; }
-    .trust-panel {
-      background: rgba(255,255,255,0.7); border: 1px solid var(--line);
-      border-radius: 20px; padding: 16px 20px;
-      display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px;
-      box-shadow: var(--shadow-sm);
-    }
-    .trust-title {
-      font-size: 0.82rem; color: var(--text-faint);
-      font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;
-    }
-    .trust-list { display: flex; flex-wrap: wrap; gap: 10px; }
-    .trust-list span {
-      font-size: 0.9rem; font-weight: 500;
-      padding: 5px 14px; border-radius: var(--radius-full);
-      border: 1px solid rgba(15,23,42,0.07);
-    }
-    .trust-list span:nth-child(1) { background: #e8f4e8; color: #2d6a2d; }
-    .trust-list span:nth-child(2) { background: #e8eeff; color: #1a3acc; }
-    .trust-list span:nth-child(3) { background: #fff4e0; color: #7a4a00; }
-    .trust-list span:nth-child(4) { background: #fce8f3; color: #8b1a5a; }
-    .trust-list span:nth-child(5) { background: #e8f7ff; color: #0c5a8a; }
-    .trust-list span:nth-child(6) { background: #f0ffe8; color: #3a6a10; }
-
-    /* ── SECTION DIVIDER ── */
-    .section-divider {
-      width: 100%; height: 1px;
-      background: linear-gradient(90deg, transparent, var(--line) 20%, var(--line) 80%, transparent);
-      margin: 0;
-    }
-
-    /* ── SECTIONS ── */
-    section { padding: 36px 0; }
-    .section-head { margin-bottom: 24px; max-width: 760px; }
-    .section-head h2 {
-      font-size: clamp(1.65rem, 2.5vw, 2.4rem);
-      line-height: 1.06; letter-spacing: -0.04em; margin-bottom: 10px;
-    }
-    .section-head p { color: var(--text-soft); font-size: 1rem; }
-
-    /* ── PROBLEM ── */
-    .problem-intro {
-      font-size: 0.92rem; font-weight: 600; color: var(--text-faint);
-      text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px;
-    }
-    .problem-bullets {
-      padding-left: 1.2rem; color: var(--text-soft); font-size: 0.96rem;
-      margin-bottom: 24px; line-height: 1.7;
-    }
-    .problem-bullets li + li { margin-top: 4px; }
-    .problem-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
-    .problem-card {
-      background: rgba(255,255,255,0.84); border: 1px solid var(--line);
-      border-radius: 22px; padding: 26px; box-shadow: var(--shadow-sm);
-    }
-    .problem-card h3 { font-size: 1.06rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 10px; }
-    .problem-card p { color: var(--text-soft); font-size: 0.94rem; }
-
-    /* ── FEATURE GRID ── */
-    .feature-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
-    .feature-card {
-      background: rgba(255,255,255,0.84); border: 1px solid var(--line);
-      border-radius: 22px; padding: 26px; box-shadow: var(--shadow-sm);
-      transition: box-shadow 0.2s, transform 0.2s;
-    }
-    .feature-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
-    .feature-icon { width: 40px; height: 40px; margin-bottom: 16px; color: var(--brand-blue); }
-    .feature-icon svg {
-      width: 100%; height: 100%; stroke: currentColor; fill: none;
-      stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
-    }
-    .feature-kicker {
-      font-size: 0.74rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.12em; color: #3b5bcc; margin-bottom: 8px;
-    }
-    .feature-card h3 { font-size: 1.1rem; line-height: 1.2; margin-bottom: 8px; letter-spacing: -0.02em; }
-    .feature-card p { color: var(--text-soft); font-size: 0.93rem; }
-    .feature-footnote {
-      font-size: 0.76rem; color: var(--text-faint);
-      margin-top: 12px; padding-top: 10px;
-      border-top: 1px solid var(--line); line-height: 1.5;
-    }
-    .features-cta { margin-top: 28px; text-align: center; }
-
-    /* ── SCREENSHOTS ── */
-    .screenshot-main {
-      width: 100%; aspect-ratio: 16/9;
-      background: var(--surface-2); border: 1px solid var(--line);
-      border-radius: 18px; overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
-      color: var(--text-faint); font-size: 0.82rem;
-      letter-spacing: 0.1em; text-transform: uppercase;
-      margin-bottom: 18px; box-shadow: var(--shadow-md);
-    }
-    .screenshot-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    .screenshot-small {
-      aspect-ratio: 16/9; background: var(--surface-2);
-      border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
-      color: var(--text-faint); font-size: 0.8rem;
-      letter-spacing: 0.08em; text-transform: uppercase;
-      box-shadow: var(--shadow-sm);
-    }
-    .screenshot-main img, .screenshot-small img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-    /* ── PLUGINS ── */
-    .plugins-intro { color: var(--text-soft); font-size: 0.96rem; max-width: 680px; margin-bottom: 24px; }
-    .plugins-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px; }
-    .plugin-card {
-      background: rgba(255,255,255,0.84); border: 1px solid var(--line);
-      border-radius: 22px; padding: 26px; box-shadow: var(--shadow-sm);
-      transition: box-shadow 0.2s, transform 0.2s;
-    }
-    .plugin-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
-    .plugin-icon { width: 36px; height: 36px; margin-bottom: 14px; color: var(--text-faint); }
-    .plugin-icon svg {
-      width: 100%; height: 100%; stroke: currentColor; fill: none;
-      stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
-    }
-    .plugin-type {
-      font-size: 0.73rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.12em; color: #3b5bcc; margin-bottom: 8px;
-    }
-    .plugin-card h3 { font-size: 1.08rem; letter-spacing: -0.02em; margin-bottom: 8px; }
-    .plugin-card p { color: var(--text-soft); font-size: 0.91rem; }
-    .plugin-badge {
-      display: inline-block; margin-top: 14px;
-      font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;
-      padding: 4px 12px; border-radius: var(--radius-full);
-      background: rgba(15,23,42,0.05); color: var(--text-faint);
-    }
-    .plugin-badge.beta {
-      background: rgba(10,91,255,0.08); color: var(--brand-blue);
-    }
-    .plugin-badge.beta { background: rgba(255,140,0,0.1); color: #c06800; }
-
-    /* ── Download plugin (link per Mac) ── */
-    .plugin-dl {
-      display: inline-flex; align-items: center; gap: 6px; margin-top: 14px;
-      font-size: 0.78rem; font-weight: 600;
-      padding: 6px 14px; border-radius: var(--radius-full);
-      background: rgba(10,91,255,0.08); color: var(--brand-blue);
-      text-decoration: none; transition: background 0.15s ease;
-    }
-    .plugin-dl:hover { background: rgba(10,91,255,0.16); }
-    .plugin-dl svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
-    .plugin-dl .mac-note {
-      font-weight: 500; font-size: 0.72rem; color: var(--text-faint);
-      text-transform: none; letter-spacing: 0;
-    }
-
-    /* ── PLUGIN ACCESS BAND ── */
-    .plugin-access-band {
-      padding: 28px; border-radius: 24px;
-      background: rgba(255,255,255,0.7);
-      border: 1px solid var(--line); box-shadow: var(--shadow-sm);
-      display: flex; align-items: center;
-      justify-content: space-between; gap: 22px; flex-wrap: wrap;
-    }
-    .plugin-access-band h3 { font-size: clamp(1.1rem, 1.8vw, 1.5rem); line-height: 1.15; margin-bottom: 6px; letter-spacing: -0.02em; }
-    .plugin-access-band p { color: var(--text-soft); max-width: 52ch; font-size: 0.95rem; }
-
-    /* ── CTA BAND ── */
-    .cta-band {
-      padding: 28px; border-radius: 24px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.92), rgba(235,243,255,0.92));
-      border: 1px solid rgba(10,91,255,0.10); box-shadow: var(--shadow-md);
-      display: flex; align-items: center;
-      justify-content: space-between; gap: 22px; flex-wrap: wrap;
-    }
-    .cta-band h3 { font-size: clamp(1.2rem, 2vw, 1.7rem); line-height: 1.1; margin-bottom: 6px; letter-spacing: -0.03em; }
-    .cta-band p { color: var(--text-soft); max-width: 52ch; }
-
-    /* ── FOOTER ── */
-    footer { padding: 36px 0 56px; }
-    .footer-inner {
-      border-top: 1px solid var(--line); padding-top: 28px;
-      display: grid; grid-template-columns: 1fr auto;
-      gap: 32px; align-items: start;
-    }
-    .footer-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-    .footer-brand-badge { padding: 7px 12px; border-radius: 12px; background: var(--brand-navy); }
-    .footer-brand-badge img { height: 26px; width: auto; max-width: none; }
-    .footer-brand-name { font-size: 1rem; font-weight: 700; color: var(--text); }
-    .footer-desc { color: var(--text-faint); font-size: 0.86rem; max-width: 360px; margin-bottom: 18px; }
-    .footer-links { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 18px; }
-    .footer-links a { font-size: 0.86rem; color: var(--text-faint); font-weight: 500; transition: color 0.15s; }
-    .footer-links a:hover { color: var(--brand-blue); }
-    .footer-legal { font-size: 0.78rem; color: var(--text-faint); }
-    .footer-donate { text-align: right; }
-    .footer-donate-label {
-      font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.1em; color: var(--text-faint); margin-bottom: 8px;
-    }
-    .footer-donate p { font-size: 0.88rem; color: var(--text-soft); margin-bottom: 14px; line-height: 1.5; }
-
-    /* ── COMPARISON TABLE ── */
-    .comparison-section { padding: 56px 0 48px; }
-    .comparison-section .section-head { margin-bottom: 32px; }
-    .comparison-section .section-head p { margin-top: 8px; }
-    .comp-updated { font-size: 0.78rem; color: var(--text-faint); margin-top: 6px; }
-    .comp-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); }
-    .comp-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; background: var(--surface); }
-    .comp-table thead tr { background: var(--brand-navy); color: #fff; }
-    .comp-table thead th { padding: 12px 16px; font-weight: 600; font-size: 0.82rem; text-align: center; border: none; letter-spacing: 0.02em; white-space: nowrap; }
-    .comp-table thead th:first-child { text-align: left; width: 32%; }
-    .comp-table thead th.col-og { background: #0a3baa; }
-    .comp-group th { background: #1e3a6e; color: #c8d8ff; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 16px; text-align: left; border: none; }
-    .comp-table tbody td { padding: 10px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; line-height: 1.4; color: var(--text-soft); }
-    .comp-table tbody td:first-child { color: var(--text); font-weight: 500; }
-    .comp-table tbody td:nth-child(2) { background: rgba(10,91,255,0.04); border-left: 2px solid var(--brand-blue); border-right: 2px solid rgba(10,91,255,0.15); }
-    .comp-table tbody tr:last-child td { border-bottom: none; }
-    .comp-table tbody tr:hover td { background: var(--surface-2); }
-    .comp-table tbody tr:hover td:nth-child(2) { background: rgba(10,91,255,0.08); }
-    .comp-table small { font-size: 0.75rem; color: var(--text-faint); display: block; margin-top: 2px; }
-    .ct-yes  { color: #16a34a; font-weight: 700; }
-    .ct-no   { color: #dc2626; font-weight: 700; }
-    .ct-part { color: #d97706; font-weight: 700; }
-    .ct-excl { display: inline-block; font-size: 0.7rem; font-weight: 700; color: #7c3aed; background: #f3e8ff; border-radius: 4px; padding: 1px 5px; margin-left: 4px; vertical-align: middle; white-space: nowrap; }
-    .comp-legend { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 14px; font-size: 0.8rem; color: var(--text-faint); align-items: center; }
-    .comp-legend span { display: flex; align-items: center; gap: 5px; }
-    .comp-note { margin-top: 14px; font-size: 0.78rem; color: var(--text-faint); line-height: 1.7; border-top: 1px solid var(--line); padding-top: 12px; }
-    .comp-note strong { color: var(--text-soft); }
-    .comp-plugin-callout {
-      margin-bottom: 28px;
-      padding: 20px 24px;
-      background: linear-gradient(135deg, rgba(10,91,255,0.06) 0%, rgba(124,58,237,0.06) 100%);
-      border: 1px solid rgba(10,91,255,0.18);
-      border-left: 4px solid var(--brand-blue);
-      border-radius: var(--radius-sm);
-    }
-    .comp-plugin-callout h3 { font-size: 0.95rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
-    .comp-plugin-callout p { font-size: 0.875rem; color: var(--text-soft); line-height: 1.6; margin-bottom: 10px; }
-    .comp-plugin-callout .excl-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .comp-plugin-callout .excl-pill {
-      font-size: 0.78rem; font-weight: 600;
-      color: #7c3aed; background: #f3e8ff;
-      border-radius: var(--radius-full); padding: 3px 10px;
-    }
-    .comp-plugin-callout a.comp-plugin-link {
-      display: inline-flex; align-items: center; gap: 5px;
-      font-size: 0.82rem; font-weight: 600; color: var(--brand-blue);
-      text-decoration: none; transition: opacity 0.15s;
-    }
-    .comp-plugin-callout a.comp-plugin-link:hover { opacity: 0.75; }
-
-    /* ── RESPONSIVE ── */
-    @media (max-width: 1080px) {
-      .hero-grid, .feature-grid, .plugins-grid, .problem-grid { grid-template-columns: 1fr; }
-      .footer-inner { grid-template-columns: 1fr; }
-      .footer-donate { text-align: left; }
-    }
-    @media (max-width: 720px) {
-      .container { width: min(var(--container), calc(100% - 20px)); }
-      .hero { padding-top: 28px; }
-      .screenshot-row { grid-template-columns: 1fr; }
-      .brand-badge img { height: 52px; }
-      .hero-actions .btn, .nav-actions .btn { width: 100%; }
-    }
-
-    /* ── BANNER + CLIP DEMO ── */
-    .hero-banner { width: 100%; background: #071b49; line-height: 0; }
-    .hero-banner img { width: 100%; height: auto; display: block; }
-    .hero-demo {
-      margin: 26px 0 0; max-width: 760px; border-radius: 16px; overflow: hidden;
-      border: 1px solid var(--line); box-shadow: var(--shadow-md); background: #071b49; line-height: 0;
-    }
-    .hero-demo video { width: 100%; height: auto; display: block; }
-    .demo-video { width: 100%; height: 100%; object-fit: cover; display: block; background: #0b1020; }
-    .demo-video.contain { object-fit: contain; }
-    .plugins-demo {
-      margin: 0 0 28px; max-width: 880px; border-radius: 16px; overflow: hidden;
-      border: 1px solid var(--line); box-shadow: var(--shadow-md); background: #0b1020; line-height: 0;
-    }
-    .plugins-demo video { width: 100%; height: auto; display: block; }
-  </style>
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
+<header><div class="w"><a href="#inizio" aria-label="OffGallery, inizio pagina"><img src="a/logo.webp" width="420" height="148" alt="OffGallery"></a><div class="tools"><a class="more" href="#plugins">Plugin</a><a class="blog" href="en/blog/" hreflang="en">Blog</a><nav class="lang" aria-label="Lingua"><a href="./" lang="it" hreflang="it" aria-current="page">Italiano</a><a href="en/" lang="en" hreflang="en">English</a></nav><a class="btn" href="#scarica">Scarica gratis</a></div></div></header>
 
-<!-- ── SIDENAV ── -->
-<nav class="sidenav" aria-label="Navigazione laterale">
-  <a href="#" class="sidenav-logo" aria-label="Home">
-    <img src="assets/logo3.jpg" alt="OffGallery" />
-  </a>
-  <div class="sidenav-divider"></div>
-  <div class="sidenav-items">
-
-    <!-- Home -->
-    <a href="#" class="sidenav-item active" id="sn-home">
-      <svg viewBox="0 0 24 24">
-        <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H15v-5h-6v5H4a1 1 0 0 1-1-1V9.5z"/>
-      </svg>
-      <span class="sn-tip" data-i18n="nav_home">Home</span>
-    </a>
-
-    <!-- Funzionalità -->
-    <a href="#features" class="sidenav-item" id="sn-features">
-      <svg viewBox="0 0 24 24">
-        <rect x="3" y="3" width="7" height="7" rx="1.5"/>
-        <rect x="14" y="3" width="7" height="7" rx="1.5"/>
-        <rect x="3" y="14" width="7" height="7" rx="1.5"/>
-        <path d="M17.5 14v6M14.5 17h6"/>
-      </svg>
-      <span class="sn-tip" data-i18n="nav_features">Funzionalità</span>
-    </a>
-
-    <!-- Plugin -->
-    <a href="#plugins" class="sidenav-item" id="sn-plugins">
-      <svg viewBox="0 0 24 24">
-        <path d="M12 2l2.5 4.5H20l-4 3.5 1.5 5.5L12 13l-5.5 2.5L8 10 4 6.5h5.5L12 2z"/>
-      </svg>
-      <span class="sn-tip" data-i18n="nav_plugins">Plugin</span>
-    </a>
-
-    <!-- Plugin -->
-    <a href="#beta" class="sidenav-item" id="sn-beta">
-      <svg viewBox="0 0 24 24">
-        <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18"/>
-      </svg>
-      <span class="sn-tip" data-i18n="nav_beta">Plugin</span>
-    </a>
-
-    <!-- Tutte le funzionalità -->
-    <a href="features.html" class="sidenav-item" id="sn-allfeatures">
-      <svg viewBox="0 0 24 24">
-        <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
-        <rect x="9" y="3" width="6" height="4" rx="1"/>
-        <path d="M9 12h6M9 16h4"/>
-      </svg>
-      <span class="sn-tip" data-i18n="nav_allfeatures">Tutte le feature</span>
-    </a>
-
-    <!-- Manuale utente -->
-    <a href="USER_MANUAL_IT.html" class="sidenav-item" id="sn-manual">
-      <svg viewBox="0 0 24 24">
-        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-      </svg>
-      <span class="sn-tip" data-i18n="nav_manual">Manuale</span>
-    </a>
-
-    <!-- Crediti -->
-    <a href="credits.html" class="sidenav-item" id="sn-credits">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-      </svg>
-      <span class="sn-tip" data-i18n="nav_credits">Crediti</span>
-    </a>
-
+<main id="inizio">
+<section class="hero dark"><div class="w">
+ <h1><span>Quella foto ce l’hai. </span><span>Smetti di cercarla a mano.</span></h1>
+ <div class="cols">
+  <div class="promo" id="video">
+   <div class="yt" id="yt"><img src="a/promo.webp" srcset="a/promo-s.webp 720w, a/promo.webp 1280w" sizes="(max-width:900px) 100vw, 740px" width="1280" height="720" alt="" fetchpriority="high"><a href="https://www.youtube.com/watch?v=0XV-Xim1GVA" aria-label="Guarda il video di OffGallery, 60 secondi, in inglese"><svg width="84" height="59" viewBox="0 0 68 48" aria-hidden="true"><rect width="68" height="48" rx="12" fill="#F03"/><path d="M27 14v20l18-10z" fill="#fff"/></svg></a></div>
+   <p class="ytl"><a class="gh slim" href="https://github.com/HEGOM61ita/OffGallery" aria-label="OffGallery su GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span><span class="stars" hidden><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg><b></b></span></a><a href="https://www.youtube.com/watch?v=0XV-Xim1GVA">Guarda su YouTube</a></p>
+   <details class="words"><summary>Video di 60 secondi, in inglese. Leggi il testo in italiano</summary>
+    <p>Sai di aver scattato quella foto. Allora dov’è? In “Trip 2019”? In “Misc”? In “Misc 2”? O su quel vecchio disco di backup?</p>
+    <p>Hai anni di foto. Migliaia di file con nomi come DSC_4471. Dopo una lunga giornata di scatti non vuoi scrivere parole chiave per ore.</p>
+    <p>Con OffGallery scrivi cosa ricordi. “Martin pescatore che esce dall’acqua.” Ed eccola.</p>
+    <p>Fotografi la natura? Ti suggerisce anche il nome della specie. Uccelli, farfalle, perfino orchidee.</p>
+    <p>Questa è l’app vera. Chiedi vedute di città di notte e guarda dentro le tue immagini. Non servono parole chiave.</p>
+    <p>Funziona con Lightroom. Gira su Windows, Mac e Linux. E le foto restano sul tuo computer. Niente cloud. Niente abbonamento. Niente account.</p>
+    <p>OffGallery è gratis e open source. Parti da una cartella sola. La trovi su offgallery.app.</p>
+   </details>
   </div>
-</nav>
-
-<!-- ── HEADER ── -->
-<header class="site-header">
-  <div class="container nav">
-    <div class="nav-left">
-      <a href="#" class="brand" aria-label="OffGallery Home">
-        <span class="brand-badge">
-          <img src="assets/logo3.jpg" alt="Logo OffGallery" width="866" height="402" loading="eager" />
-        </span>
-        <span class="brand-meta">
-          <span class="brand-name">OffGallery</span>
-          <span class="brand-subtitle" data-i18n="brand_subtitle">Catalogazione fotografica con AI locale, offline</span>
-        </span>
-      </a>
-    </div>
-    <div class="nav-actions">
-      <button class="lang-toggle" id="langToggle" aria-label="Cambia lingua">
-        <!-- mostra la lingua di destinazione (EN quando si è in IT) -->
-        <svg id="flagIcon" width="22" height="15" viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg">
-          <rect width="60" height="40" fill="#012169"/>
-          <path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/>
-          <path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4.8"/>
-          <path d="M30,0 V40 M0,20 H60" stroke="#fff" stroke-width="13.3"/>
-          <path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="8"/>
-        </svg>
-        <span id="langLabel">EN</span>
-      </button>
-    </div>
+  <div>
+   <a class="gh wide" href="https://github.com/HEGOM61ita/OffGallery" aria-label="OffGallery su GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span><span class="stars" hidden><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg><b></b></span></a>
+   <p class="lead">Scrivi cosa ricordi. OffGallery cerca dentro le tue foto, anche se non hai mai messo un tag.</p>
+   <a class="btn" data-main href="#scarica">Scarica gratis</a>
+   <p class="info" data-info hidden></p>
+   <p class="alt" data-alt><span>Scegli il tuo sistema:</span><a data-os="win" href="https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup.exe">Windows</a><a data-os="mac" href="https://github.com/HEGOM61ita/OffGallery/archive/refs/heads/main.zip">Mac</a><a data-os="lin" href="https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup">Linux</a></p>
+   <p class="say">Niente cloud. Niente abbonamento. Niente account.</p>
   </div>
-</header>
+ </div>
+</div></section>
 
-<!-- ── HERO ── -->
-<main>
-  <div class="hero-banner">
-    <picture>
-      <source srcset="assets/hero-banner.webp" type="image/webp" />
-      <img src="assets/hero-banner.jpg" width="3200" height="840" alt="OffGallery: dalle foto della vita reale, passando per la macchina fotografica, all'archivio ordinato dall'AI sul tuo computer" fetchpriority="high" />
-    </picture>
+<section class="demo dark" aria-label="Esempio di ricerca"><div class="w">
+ <div>
+  <h2>Scegli una frase. Guarda quale foto esce.</h2>
+  <div class="chips" role="group" aria-label="Prova una ricerca"><button type="button" data-q="0" aria-pressed="true">martin pescatore che esce dall’acqua</button><button type="button" data-q="1" aria-pressed="false">farfalla su un fiore viola</button><button type="button" data-q="2" aria-pressed="false">due uccelli colorati su un ramo</button><button type="button" data-q="3" aria-pressed="false">volpe tra l’erba</button></div>
+  <p class="note">Esempio dimostrativo. Più sotto trovi l’app vera.</p>
+ </div>
+ <div>
+  <div class="find"><div class="bar"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M14 14l6 6"/></svg><span id="query">martin pescatore che esce dall’acqua</span></div></div>
+  <div class="sheet" id="sheet"><figure data-k="volpe1"><img src="a/volpe1.webp" srcset="a/volpe1-s.webp 260w, a/volpe1.webp 460w" sizes="(max-width:900px) 31vw, 200px" width="460" height="460" alt="Volpe"><figcaption>DSC_1182.NEF</figcaption></figure><figure data-k="macaone0"><img src="a/macaone0.webp" srcset="a/macaone0-s.webp 260w, a/macaone0.webp 460w" sizes="(max-width:900px) 31vw, 200px" width="460" height="460" alt="Macaone"><figcaption>DSC_0937.NEF</figcaption></figure><figure data-k="civetta0"><img src="a/civetta0.webp" srcset="a/civetta0-s.webp 260w, a/civetta0.webp 460w" sizes="(max-width:900px) 31vw, 200px" width="460" height="460" alt="Civetta"><figcaption>IMG_6620.CR3</figcaption></figure><figure data-k="gruccione1"><img src="a/gruccione1.webp" srcset="a/gruccione1-s.webp 260w, a/gruccione1.webp 460w" sizes="(max-width:900px) 31vw, 200px" width="460" height="460" alt="Gruccioni"><figcaption>_LEC3310.NEF</figcaption></figure><figure data-k="martin1" class=on><img src="a/martin1.webp" srcset="a/martin1-s.webp 260w, a/martin1.webp 460w" sizes="(max-width:900px) 31vw, 200px" width="460" height="460" alt="Martin pescatore in acqua"><figcaption>DSC_4471.NEF</figcaption></figure><figure data-k="libellula1"><img src="a/libellula1.webp" srcset="a/libellula1-s.webp 260w, a/libellula1.webp 460w" sizes="(max-width:900px) 31vw, 200px" width="460" height="460" alt="Libellula splendente"><figcaption>DSC_2045.NEF</figcaption></figure><figure data-k="upupa2"><img src="a/upupa2.webp" srcset="a/upupa2-s.webp 260w, a/upupa2.webp 460w" sizes="(max-width:900px) 31vw, 200px" width="460" height="460" alt="Upupa" loading=lazy><figcaption>IMG_7719.CR3</figcaption></figure><figure data-k="orchidea0"><img src="a/orchidea0.webp" srcset="a/orchidea0-s.webp 260w, a/orchidea0.webp 460w" sizes="(max-width:900px) 31vw, 200px" width="460" height="460" alt="Ofride fior d’ape" loading=lazy><figcaption>IMG_0412.CR3</figcaption></figure><figure data-k="martin2"><img src="a/martin2.webp" srcset="a/martin2-s.webp 260w, a/martin2.webp 460w" sizes="(max-width:900px) 31vw, 200px" width="460" height="460" alt="Martin pescatore sul ramo" loading=lazy><figcaption>_LEC2094.NEF</figcaption></figure></div>
+  <p class="found" id="found" aria-live="polite"></p>
+ </div>
+</div></section>
+
+<section class="mess band"><div class="w">
+ <ul aria-label="Cartelle tipiche di un archivio"><li>vacanze 2009</li><li>vacanze 2009 (2)</li><li>varie</li><li>varie 2</li><li>da sistemare</li><li>uccelli da identificare</li><li>backup vecchio pc</li><li>gita lago</li><li>foto buone</li><li>foto buone DEFINITIVE</li><li>2016-01-13 prove</li><li>HD esterno, copia</li></ul>
+ <div>
+  <h2>Anni di scatti. Un caos totale.</h2>
+  <p>Prima catalogavi per data. Poi per evento. Poi hai creato “varie”.</p>
+  <p>Taggare tutto a mano funziona, se hai una volontà di ferro. Ma dopo una giornata di scatti, chi vuole passare ore a scrivere parole chiave?</p>
+  <p>Così, per ritrovare una foto, passi la serata a scorrere miniature.</p>
+ </div>
+</div></section>
+
+<section class="real band" id="features"><div class="w">
+ <div class="top"><h2>“Vedute notturne di città”. Ed eccole.</h2><p>Questa è l’app vera. Scrivi una frase in italiano. OffGallery la confronta con quello che si vede nelle foto. Il nome del file non conta.</p></div>
+ <div class="film"><video id="film" poster="a/ricerca.webp" preload="none" playsinline muted width="1280" height="768" aria-label="Video di 36 secondi: ricerca di vedute notturne di città in OffGallery"><source src="a/ricerca.mp4" type="video/mp4"></video><button class="btn" id="play" type="button">Guarda la ricerca, 36 secondi</button></div>
+ <div class="three">
+  <div><h3>Ricordi solo l’obiettivo?</h3><p>Filtra per obiettivo, focale, ISO, data o voto.</p></div>
+  <div><h3>Ne hai una simile?</h3><p>Parti da uno scatto e cerca quelli che gli somigliano.</p></div>
+  <div><h3>Odi scrivere parole chiave?</h3><p>Aggiungi Ollama, un programma gratuito che fa girare l’AI sul tuo computer. Scrive titoli, descrizioni e tag. Servono 16 GB di memoria.</p></div>
+ </div>
+</div></section>
+
+<section class="shots band" id="screenshots"><div class="w">
+ <div class="top"><h2>L’interfaccia.</h2><p>Gallery, elaborazione, statistiche, configurazione ed export. Le clip partono da sole quando arrivi a vederle.</p></div>
+ <div class="grid">
+  <figure class="fit"><img src="assets/Gallery.png" width="1582" height="1080" loading="lazy" alt="Gallery: i risultati con voto, specie e luogo su ogni foto"><figcaption>Gallery: i risultati con voto, specie e luogo su ogni foto</figcaption></figure>
+  <figure><video data-demo src="assets/video/processing-demo.mp4" poster="assets/video/processing-demo.jpg" muted loop playsinline preload="none" width="1280" height="720" aria-label="Elaborazione: l’AI analizza le cartelle che scegli"></video><figcaption>Elaborazione: l’AI analizza le cartelle che scegli</figcaption></figure>
+  <figure><video data-demo src="assets/video/stats-demo.mp4" poster="assets/video/stats-demo.jpg" muted loop playsinline preload="none" width="1280" height="720" aria-label="Statistiche dell’archivio: obiettivi, focali, specie, luoghi"></video><figcaption>Statistiche dell’archivio: obiettivi, focali, specie, luoghi</figcaption></figure>
+  <figure><video data-demo src="assets/video/config-demo.mp4" poster="assets/video/config-demo.jpg" muted loop playsinline preload="none" width="1280" height="768" aria-label="Configurazione: modelli, lingue e prestazioni"></video><figcaption>Configurazione: modelli, lingue e prestazioni</figcaption></figure>
+  <figure><video data-demo src="assets/video/export-demo.mp4" poster="assets/video/export-demo.jpg" muted loop playsinline preload="none" width="1280" height="768" aria-label="Export: file XMP per Lightroom, darktable e gli altri"></video><figcaption>Export: file XMP per Lightroom, darktable e gli altri</figcaption></figure>
+  <figure class="fit"><video data-demo src="assets/video/splash-demo.mp4" poster="assets/video/splash-demo.jpg" muted loop playsinline preload="none" width="1500" height="1124" aria-label="Avvio: i modelli AI si caricano sul tuo computer"></video><figcaption>Avvio: i modelli AI si caricano sul tuo computer</figcaption></figure>
+ </div>
+</div></section>
+
+<section class="nature"><div class="g">
+ <div class="pic"><picture><source media="(max-width:900px)" srcset="a/ofride-s.webp"><img src="a/ofride.webp" width="960" height="1635" loading="lazy" alt="Ofride fior d’ape, un’orchidea spontanea che sembra un’ape"></picture></div>
+ <div class="t">
+  <h2>Sembra un’ape. È un’orchidea.</h2>
+  <p>Fai naturalistica? OffGallery ti propone il nome della specie: uccelli, insetti, piante, funghi.</p>
+  <p>Vedi il nome scientifico. Il plugin gratuito BioNomen aggiunge quello comune, quando esiste. L’AI può sbagliare, soprattutto tra specie che si somigliano. Controlla sempre il nome.</p>
+  <div class="try">
+   <h3>Mettilo alla prova sulle tue foto</h3>
+   <ol><li>Scegli 20 foto di specie che conosci già.</li><li>Avvia il riconoscimento.</li><li>Conta quante ne ha prese e quante no.</li></ol>
+   <p>Se ti va, raccontaci com’è andata, errori compresi. È facoltativo: OffGallery lo usi da subito. Pubblichiamo il tuo risultato solo se ci dai il permesso.</p>
+   <a class="mail" href="mailto:OffGallery.AI.info@gmail.com?subject=La%20mia%20prova%20con%20OffGallery&amp;body=Foto%20provate%3A%20%0ASpecie%20giuste%3A%20%0ASpecie%20sbagliate%3A%20%0ANessuna%20risposta%3A%20%0ACosa%20fotografo%3A%20%0AVersione%20di%20OffGallery%3A%20">OffGallery.AI.info@gmail.com</a>
   </div>
-  <section class="hero">
-    <div class="container hero-grid">
-      <div class="hero-copy">
-        <!-- note SOPRA il titolo -->
-        <div class="hero-notes">
-          <span class="note-privacy" data-i18n="note1">✓ Nessuna foto inviata online</span>
-          <span class="note-ai" data-i18n="note2">✓ Modelli AI in locale</span>
-          <span class="note-oss" data-i18n="note3">✓ Progetto opensource su licenza AGPLv3 + estensioni</span>
-        </div>
+ </div>
+</div></section>
 
-        <h1 data-i18n="hero_title">Il tuo archivio.<br /><span class="accent">La tua AI.</span><br />Zero cloud.</h1>
-        <p class="hero-lead" data-i18n="hero_sub">Descrivi la foto che cerchi e OffGallery la trova: «vedute notturne di città». Cataloga e ricerca archivi RAW anche molto grandi con un'AI che gira solo sul tuo computer.</p>
-        <ul class="hero-points" style="list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px;font-size:1.02rem;line-height:1.45"><li data-i18n="hero_p1"><strong>Cerca per significato</strong>, non per parole chiave — anche in italiano.</li><li data-i18n="hero_p2"><strong>Titoli, tag, specie e luogo</strong> generati in automatico e scritti in XMP, compatibili con Lightroom e darktable.</li><li data-i18n="hero_p3"><strong>Nessuna foto lascia il tuo PC.</strong> Gratuito, open source, senza abbonamenti né account.</li></ul>
-        <figure class="hero-demo">
-          <video class="demo-video" data-demo src="assets/video/search-demo.mp4" poster="assets/video/search-demo.jpg" muted loop playsinline preload="none" aria-label="Demo: ricerca semantica in OffGallery"></video>
-        </figure>
-      </div>
+<section class="plugs dark band" id="plugins"><div class="w">
+ <div class="top"><h2>Plugin gratuiti, per fare di più.</h2><p>OffGallery li riconosce da solo all’avvio. Attiva solo quelli che usi: gli altri non occupano memoria.</p></div>
+ <figure class="clip"><video data-demo src="assets/video/plugins-demo.mp4" poster="assets/video/plugins-demo.jpg" muted loop playsinline preload="none" width="1280" height="768" aria-label="Video dimostrativo: la scheda Plugin di OffGallery"></video></figure>
+ <div class="cards">
+  <article><p class="kind">Tag automatici</p><h3>Ollama</h3><p>Collega OffGallery a Ollama, il programma gratuito che fa girare l’AI sul tuo computer. Scrive titoli, descrizioni e tag con modelli come Qwen3-VL e Gemma 3.</p><a href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/llm_ollama.zip">Zip per Mac</a></article>
+  <article><p class="kind">Tag automatici</p><h3>LM Studio</h3><p>In alternativa a Ollama: usa LM Studio come server AI locale, con un’interfaccia grafica per scegliere e gestire i modelli.</p><p class="by">Plugin di Riccardo Merlotti</p><a href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/llm_lmstudio.zip">Zip per Mac</a></article>
+  <article><p class="kind">Tag automatici</p><h3>Contesto Prompt</h3><p>Orienta l’AI sul tuo genere di foto: natura, paesaggio, astro, macro, subacquea, reportage. Ci sono preset pronti e puoi crearne di tuoi.</p><a href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/prompt_context.zip">Zip per Mac</a></article>
+  <article><p class="kind">Natura</p><h3>BioNomen</h3><p>Aggiunge il nome comune a quello scientifico: Ardea cinerea diventa “airone cenerino”, “grey heron”, “Graureiher”. Usa i dati GBIF scaricati una volta. Per le specie che mancano può cercarli online, e puoi disattivarlo.</p><a href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/bionomen.zip">Zip per Mac</a></article>
+  <article><p class="kind">Natura</p><h3>GeoSpecies</h3><p>Usa la posizione GPS della foto per considerare solo le specie che vivono in quella zona: meno confusione tra specie simili. Le liste si scaricano da GBIF, poi lavora offline.</p><a href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/geospecies.zip">Zip per Mac</a></article>
+  <article><p class="kind">Luoghi</p><h3>GeoNames</h3><p>Dal GPS ricava il luogo preciso, Continente › Paese › Regione › Città, anche per borghi e frazioni. Usa il database GeoNames, scaricato una volta.</p><a href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/geonames.zip">Zip per Mac</a></article>
+  <article><p class="kind">Luoghi</p><h3>NaturArea</h3><p>Ti dice se la foto è in un’area protetta e in che habitat è stata scattata. Puoi filtrare la ricerca per area o habitat. Interroga un servizio online e scarica le mappe: invia la posizione dello scatto, mai la foto.</p><a href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/naturarea.zip">Zip per Mac</a></article>
+  <article><p class="kind">Luoghi</p><h3>Meteo</h3><p>Recupera il meteo del momento dello scatto da Open-Meteo: temperatura, vento, pioggia, neve. Lo cerchi dai filtri e lo vedi nella Gallery. Invia data e posizione dello scatto, mai la foto.</p><a href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/weather_context.zip">Zip per Mac</a></article>
+ </div>
+ <div class="free" id="beta"><h3>Tutti i plugin sono gratuiti.</h3><p><strong>Windows e Linux:</strong> li installi dall’installer di OffGallery, nella sezione “Plugin”. <strong>Mac:</strong> scarica lo zip dalla scheda del plugin ed estrai la cartella dentro <code>plugins/</code>, nella cartella di OffGallery. Al primo avvio ogni plugin scarica i suoi dati, come mappe e liste di specie.</p><p class="lic">Il codice dell’app è open source, con licenza AGPLv3. I plugin sono gratuiti, con una licenza a parte. <a href="https://github.com/HEGOM61ita/OffGallery/releases/tag/plugins-latest">Tutti gli zip su GitHub</a></p></div>
+</div></section>
 
-      <aside class="download-card" id="scarica">
-        <div class="download-label" data-i18n="dl_label">Scarica OffGallery</div>
-        <h2 data-i18n="dl_title">Un doppio click. Tutto installato.</h2>
-        <p data-i18n="dl_body">OffGallerySetup installa Miniconda, Python, librerie e modelli AI (~10 GB) in automatico. Nessun terminale, nessuna configurazione manuale.</p>
-        <div class="download-meta">
-          <div><span data-i18n="dl_platform">Piattaforma</span><strong data-i18n="dl_platform_val">Windows · macOS · Linux</strong></div>
-          <div><span data-i18n="dl_lang">Lingue</span><strong data-i18n="dl_lang_val">IT · EN · FR · DE · ES · PT</strong></div>
-          <div><span data-i18n="dl_license">Licenza</span><strong>AGPLv3 · Open source</strong></div>
-        </div>
-        <a class="btn-dl" href="https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup.exe"><svg width="16" height="16" viewBox="0 0 22 22" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;margin-right:7px;flex-shrink:0"><rect x="0" y="0" width="10" height="10" fill="#F35325"/><rect x="12" y="0" width="10" height="10" fill="#81BC06"/><rect x="0" y="12" width="10" height="10" fill="#05A6F0"/><rect x="12" y="12" width="10" height="10" fill="#FFBA08"/></svg><span data-i18n="dl_btn_win">⬇ OffGallerySetup.exe — Windows</span></a>
-        <a class="btn-dl" href="https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup" style="margin-top:8px"><svg width="13" height="16" viewBox="0 0 26 30" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;margin-right:7px;flex-shrink:0"><ellipse cx="13" cy="8" rx="8" ry="8" fill="#1a1a1a"/><circle cx="9.5" cy="6.5" r="2.2" fill="#ffcc00"/><circle cx="16.5" cy="6.5" r="2.2" fill="#ffcc00"/><circle cx="10" cy="7" r="1" fill="#1a1a1a"/><circle cx="17" cy="7" r="1" fill="#1a1a1a"/><ellipse cx="13" cy="11.5" rx="3" ry="2" fill="#ff8c00"/><ellipse cx="13" cy="22" rx="10" ry="9" fill="#1a1a1a"/><ellipse cx="13" cy="24" rx="6" ry="7" fill="#f0efe6"/><ellipse cx="8" cy="29" rx="4" ry="1.6" fill="#ff8c00" transform="rotate(-15 8 29)"/><ellipse cx="18" cy="29" rx="4" ry="1.6" fill="#ff8c00" transform="rotate(15 18 29)"/></svg><span data-i18n="dl_btn_linux">⬇ OffGallerySetup — Linux</span></a>
-        <a class="btn-dl" href="https://github.com/HEGOM61ita/OffGallery/archive/refs/heads/main.zip" style="margin-top:8px"><svg width="13" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle;margin-right:7px;flex-shrink:0"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" fill="#333"/></svg><span data-i18n="dl_btn_other">⬇ macOS — ZIP + script installazione</span></a>
-        <p style="margin-top:12px;font-size:0.78rem;color:rgba(255,255,255,0.5)" data-i18n="dl_smartscreen_note">Windows: se SmartScreen mostra un avviso, clicca "Ulteriori informazioni" → "Esegui comunque".</p>
-      </aside>
-    </div>
-  </section>
+<section class="home band"><div class="w">
+ <h2>Le tue foto restano a casa tua.</h2>
+ <dl>
+  <dt>Niente cloud</dt><dd>L’analisi gira sul tuo computer. Dopo la prima installazione cerchi anche senza internet. Alcuni plugin facoltativi, come Meteo e NaturArea, usano dati online. Possono inviare la posizione dello scatto. Le foto no. All’avvio l’app chiede a GitHub se c’è una versione nuova. Puoi disattivarlo.</dd>
+  <dt>Odi gli abbonamenti?</dt><dd>OffGallery è gratis e open source. Non devi creare un account. Non paghi un canone per rivedere il tuo archivio.</dd>
+  <dt>Lightroom può restare</dt><dd>OffGallery legge le foto elencate nel catalogo di Lightroom Classic. Non modifica il catalogo. Puoi esportare tag e voti in XMP per Lightroom, Capture One, darktable o digiKam.</dd>
+ </dl>
+</div></section>
 
-  <!-- ── TRUST STRIP ── -->
-  <section class="trust-strip">
-    <div class="container">
-      <div class="trust-panel">
-        <div class="trust-title" data-i18n="trust_for">Adatto a</div>
-        <div class="trust-list">
-          <span data-i18n="trust1">Fotoamatori evoluti</span>
-          <span data-i18n="trust2">Fotografi professionisti</span>
-          <span data-i18n="trust3">Archivi RAW numerosi</span>
-          <span data-i18n="trust4">Flessibilità workflow</span>
-          <span data-i18n="trust6">Compatibilità Lightroom e altri</span>
-          <span data-i18n="trust5">Wildlife e botanica</span>
-        </div>
-      </div>
-    </div>
-  </section>
+<section class="get band" id="scarica"><div class="w">
+ <h2>Parti da una cartella sola.</h2>
+ <p class="intro">Installa, scegli una cartella e fai la prima ricerca. L’archivio intero lo lanci dopo, magari di notte.</p>
+ <p class="news"><b>Novità della versione 1.0.60</b>L’installer Linux funziona anche su Ubuntu 22.04, Debian 12 e Mint 21. Con la 1.0.59 le foto con lo stesso nome non si scambiano più i tag, i tag dei file XMP separati vengono importati, l’export XMP non duplica più le keyword e l’interfaccia inglese è completa. <a href="https://github.com/HEGOM61ita/OffGallery/releases">Tutte le versioni</a></p>
+ <div class="phone"><p>Sei al telefono? OffGallery si installa sul computer.</p><button class="btn navy" type="button" data-send>Mandati il link</button><p class="sent" role="status" style="margin:12px 0 0"></p></div>
+ <ul class="need">
+  <li><b>Circa 40 minuti</b>per installare, o 70 con i tag automatici. È la stima dell’installer: dipende dalla connessione. Scarichi circa 10 GB di modelli AI, o 15 con i tag automatici, una volta sola</li>
+  <li><b>20 GB liberi</b>sul disco, o 25 con i tag automatici. Con una scheda NVIDIA, 5 GB in più. Servono anche 8 GB di memoria. Per i tag automatici ne servono 16</li>
+  <li><b>Circa 6 ore</b>per 22.000 foto, in una prova dell’autore. Sul tuo computer può cambiare</li>
+ </ul>
+ <div class="os">
+  <div data-card="win"><a class="btn navy" href="https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup.exe">Scarica per Windows</a><p>Windows 10 e 11. Può comparire un avviso, perché l’installer non ha ancora una firma a pagamento. Premi “Ulteriori informazioni”, poi “Esegui comunque”. Nella prima schermata, la prima scelta è solo la ricerca. La seconda aggiunge i tag automatici.</p></div>
+  <div data-card="mac"><a class="btn navy" href="https://github.com/HEGOM61ita/OffGallery/archive/refs/heads/main.zip">Scarica per Mac</a><p>macOS 12 o successivo. Scarichi un file ZIP. Aprilo, apri il Terminale in quella cartella e lancia un comando. I modelli AI si scaricano al primo avvio.<br><a href="https://github.com/HEGOM61ita/OffGallery#macos">Leggi i passaggi per Mac</a></p></div>
+  <div data-card="lin"><a class="btn navy" href="https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup">Scarica per Linux</a><p>Ubuntu 22.04 o successivo, Debian 12, Mint 21, Fedora, Arch e simili. Prima di installare controlla le librerie grafiche e ti dice cosa manca. Rendi il file eseguibile e avvialo: <code>chmod +x OffGallerySetup &amp;&amp; ./OffGallerySetup</code><br><a href="https://github.com/HEGOM61ita/OffGallery#linux">Leggi i passaggi per Linux</a></p></div>
+ </div>
+</div></section>
 
-  <div class="section-divider"></div>
+<section class="ask band"><div class="w"><h2>Prima di provarlo</h2><div><details><summary>Devo mettere io i tag?</summary><p>No. La ricerca guarda cosa c’è nella foto. Vuoi anche titoli, descrizioni e tag scritti in automatico? Su Windows e Linux scegli la seconda opzione nella prima schermata dell’installer. È gratis e gira sul tuo computer.</p></details><details><summary>Ho già messo i miei tag. Li perdo?</summary><p>No. OffGallery legge le keyword già scritte nelle foto, IPTC e XMP, e le unisce. Dalla versione 1.0.59 legge anche i file XMP separati accanto a JPG, TIFF e PNG, come quelli di digiKam, ACDSee o Foto di Windows. Li trovi subito con la ricerca. I tag che aggiungi in OffGallery restano anche se rielabori tutto.</p></details><details><summary>In che lingua è?</summary><p>L’interfaccia è in italiano e in inglese. Titoli, descrizioni e tag scritti dall’AI possono uscire in italiano, inglese, francese, tedesco, spagnolo o portoghese.</p></details><details><summary>Mi sposta o modifica le foto?</summary><p>Non le sposta mai. L’analisi le legge soltanto, e i dati finiscono in un archivio a parte. Di base, la scheda Export scrive un file XMP separato accanto a ogni foto. Altre opzioni di esportazione scrivono dentro il file della foto. Una è quella con il tasto destro nella Gallery, per i JPEG e gli altri file non RAW. Prima di esportare, fai un backup e prova con una cartella. Le foto con lo stesso nome in cartelle diverse non si scambiano più tag e descrizioni: è risolto nella versione 1.0.59.</p></details><details><summary>Legge i RAW?</summary><p>Sì, 19 formati RAW: tra gli altri Nikon NEF, Canon CR2 e CR3, Sony ARW, Fujifilm RAF, Olympus ORF, Panasonic RW2 e DNG. Legge anche JPEG, PNG, TIFF, WebP e HEIC.</p></details><details><summary>Il mio computer ce la fa?</summary><p>Servono almeno 8 GB di memoria, meglio 16. Una scheda NVIDIA lo rende più veloce. Senza, funziona lo stesso ma ci mette di più.</p></details><details><summary>Devo lasciare Lightroom?</summary><p>No. OffGallery legge le foto elencate in un catalogo di Lightroom Classic. Non lo modifica. Tu continui a sviluppare dove sei abituato.</p></details><details><summary>È gratis davvero?</summary><p>Sì. Niente versione a pagamento, niente prova che scade. Il codice dell’app è pubblico. I plugin sono gratuiti, con una licenza a parte. Chi vuole può fare una donazione all’autore.</p></details></div></div></section>
 
-  <!-- ── PROBLEM ── -->
-  <section id="problem">
-    <div class="container">
-      <div class="section-head">
-        <p class="problem-intro" data-i18n="problem_title">Le tue foto: perché dovrebbero finire su un server altrui?</p>
-        <ul class="problem-bullets" data-i18n="problem_sub">
-          <li>I servizi cloud catalogano le tue immagini a distanza. OffGallery fa tutto in locale.</li>
-          <li>Lascia il compito della catalogazione al tuo computer.</li>
-          <li>Con gli appositi plugin, personalizza il tuo sistema e aggiungi nuove funzionalità.</li>
-        </ul>
-      </div>
-      <div class="problem-grid">
-        <div class="problem-card">
-          <h3 data-i18n="prob1_title">Cloud = perdita di controllo</h3>
-          <p data-i18n="prob1_body">I servizi cloud di catalogazione AI caricano le tue immagini su server remoti. I tuoi soggetti, le tue location, i tuoi clienti: metadati estratti lontano dai tuoi occhi.</p>
-        </div>
-        <div class="problem-card">
-          <h3 data-i18n="prob2_title">Abbonamenti e lock-in</h3>
-          <p data-i18n="prob2_body">Paghi ogni mese per funzionalità che potrebbero sparire. Il giorno in cui smetti di pagare, perdi l'accesso ai tuoi stessi dati catalogati.</p>
-        </div>
-        <div class="problem-card">
-          <h3 data-i18n="prob3_title">Cerchi per parole chiave, trovi frustrazione.</h3>
-          <p data-i18n="prob3_body">La maggior parte dei software cerca per nome file o tag manuali. OffGallery capisce il contenuto visivo: "tramonto con riflesso sull'acqua" trova le foto giuste, anche senza keywords (tags).</p>
-        </div>
-        <div class="problem-card">
-          <h3 data-i18n="prob4_title">L'alternativa esiste.</h3>
-          <p data-i18n="prob4_body">Modelli AI di nuova generazione girano in locale su hardware consumer. OffGallery li orchestra tutti — SigLIP, DINOv2, BioCLIP, LLM vision — senza connessione internet.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="section-divider"></div>
-
-  <!-- ── FEATURES ── -->
-  <section id="features">
-    <div class="container">
-      <div class="section-head">
-        <h2 data-i18n="feat_title">Sei strumenti. Uno per ogni problema reale.</h2>
-        <p data-i18n="feat_sub">Sei funzionalità core, tutte eseguite in locale sul tuo hardware.</p>
-      </div>
-      <div class="feature-grid">
-
-        <article class="feature-card" style="border:2px solid #5b6ef5;position:relative">
-          <div style="position:absolute;top:12px;right:12px;background:#5b6ef5;color:#fff;font-size:0.7rem;font-weight:700;padding:3px 8px;border-radius:20px;letter-spacing:0.05em" data-i18n="f0_badge">NUOVO</div>
-          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
-          <div class="feature-kicker" data-i18n="f0_kicker">Installazione</div>
-          <h3 data-i18n="f0_title">One-click su Windows e Linux</h3>
-          <p data-i18n="f0_body"><a href="https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup.exe" style="color:#5b6ef5;font-weight:600">OffGallerySetup.exe</a> (Windows) e <a href="https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup" style="color:#5b6ef5;font-weight:600">OffGallerySetup</a> (Linux) installano tutto in automatico: Miniconda, Python, librerie e modelli AI (~10 GB). Nessun terminale. Nessuna configurazione.</p>
-          <p class="feature-footnote" data-i18n="f0_note">macOS: script guidato nella cartella installer/.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="feature-icon"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
-          <div class="feature-kicker" data-i18n="f1_kicker">Privacy</div>
-          <h3 data-i18n="f1_title">100% offline e privato</h3>
-          <p data-i18n="f1_body">Nessuna foto caricata online, mai. Tutti i modelli AI girano in locale. Dopo il primo download, OffGallery funziona senza connessione internet.*</p>
-          <p class="feature-footnote" data-i18n="f1_note">* Eccetto l'installazione iniziale dei modelli AI (~6,7 GB, una tantum) e, se richiesto, alcuni plugin.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="feature-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg></div>
-          <div class="feature-kicker" data-i18n="f2_kicker">AI</div>
-          <h3 data-i18n="f2_title">AI multi-modello</h3>
-          <p data-i18n="f2_body">SigLIP per la ricerca semantica, DINOv2 per la similarità visiva, BioCLIP per ~450.000 specie biologiche, LLM vision locale per titoli e tag automatici, Aesthetic scorer e MUSIQ per la qualità tecnica ed estetica.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
-          <div class="feature-kicker" data-i18n="f3_kicker">Integrazione</div>
-          <h3 data-i18n="f3_title">Integrazione Lightroom</h3>
-          <p data-i18n="f3_body">Importa cataloghi .lrcat e sincronizza tag, rating e metadati via sidecar XMP compatibili con Lightroom, Capture One e qualsiasi DAM che supporti lo standard.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="feature-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
-          <div class="feature-kicker" data-i18n="f4_kicker">Ricerca</div>
-          <h3 data-i18n="f4_title">Ricerca semantica</h3>
-          <p data-i18n="f4_body">Cerca per concetto: "bambino che corre sulla spiaggia", "volatili in volo al tramonto". La query viene compresa e confrontata con il contenuto visivo di ogni immagine.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
-          <div class="feature-kicker" data-i18n="f5_kicker">Plugin</div>
-          <h3 data-i18n="f5_title">Plugin ecosystem</h3>
-          <p data-i18n="f5_body">Architettura estendibile tramite plugin. Scegli il backend LLM tra Ollama e LM Studio, e arricchisci le funzionalità con moduli specializzati come BioNomen per la fotografia naturalistica.</p>
-        </article>
-
-      </div>
-      <div class="features-cta">
-        <a href="features.html" class="btn btn-secondary" data-i18n="feat_cta">Vai alla documentazione tecnica</a>
-      </div>
-    </div>
-  </section>
-
-  <div class="section-divider"></div>
-
-  <!-- ── COMPARISON TABLE ── -->
-  <section id="comparison" class="comparison-section">
-    <div class="container">
-      <div class="section-head">
-        <h2>OffGallery vs. i competitor</h2>
-        <p style="color:var(--text-soft);font-size:1rem;">Un confronto onesto, basato su codice sorgente e documentazione ufficiale.</p>
-        <p class="comp-updated">Aggiornato al 13 maggio 2026 — Immich · digiKam · Mylio Photos</p>
-      </div>
-
-      <div class="comp-plugin-callout">
-        <h3>★ Feature esclusive disponibili tramite plugin</h3>
-        <p>Alcune delle capacità più uniche di OffGallery sono disponibili attraverso il sistema plugin. Tra queste, il <strong>generatore AI di prompt specializzati per la generazione di tag, titoli e descrizioni</strong>, adattati a specifiche esigenze: basterà descrivere in linguaggio naturale le proprietà richieste e l'AI svilupperà un prompt ottimizzato, sostitutivo di quello standard, col quale guiderà l'LLM Vision nella produzione di tag, titoli e descrizioni delle immagini sottoposte — una funzione che non esiste in nessun altro software di catalogazione fotografica.</p>
-        <div class="excl-list">
-          <span class="excl-pill">Generatore AI di prompt specializzati per LLM Vision</span>
-          <span class="excl-pill">Nomi comuni biologici multilingua (BioNomen)</span>
-          <span class="excl-pill">Dati geografici da databank pubblici</span>
-          <span class="excl-pill">Backend LLM intercambiabile (Ollama · LM Studio)</span>
-        </div>
-        <a href="#plugins" class="comp-plugin-link">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
-          Scopri tutti i plugin →
-        </a>
-      </div>
-
-      <div class="comp-scroll">
-        <table class="comp-table">
-          <thead>
-            <tr>
-              <th>Feature</th>
-              <th class="col-og">OffGallery</th>
-              <th>Immich</th>
-              <th>digiKam</th>
-              <th>Mylio Photos</th>
-            </tr>
-          </thead>
-          <tbody>
-            <!-- RICERCA -->
-            <tr class="comp-group"><th colspan="5">Ricerca e Retrieval</th></tr>
-            <tr>
-              <td>Ricerca semantica in linguaggio naturale<small>("tramonto sul mare con barca")</small></td>
-              <td><span class="ct-yes">✅</span> <strong>SigLIP so400m</strong> <small>(Google, 400M param, multilingua)</small></td>
-              <td><span class="ct-yes">✅</span> CLIP <small>(ViT-B/32, 151M param — solo EN)</small></td>
-              <td><span class="ct-no">❌</span> solo keyword/tag</td>
-              <td><span class="ct-part">⚠</span> SmartTags proprietari, no query libera</td>
-            </tr>
-            <tr>
-              <td>Slider bilanciamento semantica / testo<small>(peso SigLIP vs tag/descrizione/titolo — "Deep Search")</small></td>
-              <td><span class="ct-yes">✅</span><span class="ct-excl">★ ESCLUSIVA</span></td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-no">❌</span></td>
-            </tr>
-            <tr>
-              <td>Ricerca semantica multilingua nativa<small>(SigLIP comprende italiano, inglese e altre lingue — nessuna traduzione necessaria)</small></td>
-              <td><span class="ct-yes">✅</span></td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-no">❌</span></td>
-            </tr>
-            <tr>
-              <td>Ricerca per similarità visiva deep learning<small>("trova foto simili a questa")</small></td>
-              <td><span class="ct-yes">✅</span> DINOv2</td>
-              <td><span class="ct-yes">✅</span> CLIP-based</td>
-              <td><span class="ct-part">⚠</span> Haar/Wavelets (non deep learning)</td>
-              <td><span class="ct-no">❌</span></td>
-            </tr>
-            <tr>
-              <td>Filtro per qualità AI<small>(aesthetic score + technical score)</small></td>
-              <td><span class="ct-yes">✅</span></td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-no">❌</span></td>
-            </tr>
-            <tr>
-              <td>Ricerca per gerarchia geografica strutturata<small>(Continente › Paese › Regione › Città)</small></td>
-              <td><span class="ct-yes">✅</span> GeOFF gerarchico</td>
-              <td><span class="ct-part">⚠</span> per luogo, non strutturato</td>
-              <td><span class="ct-part">⚠</span> GPS/mappa, no gerarchia</td>
-              <td><span class="ct-part">⚠</span> mappa drag-and-drop</td>
-            </tr>
-            <!-- AI -->
-            <tr class="comp-group"><th colspan="5">AI e Analisi Automatica</th></tr>
-            <tr>
-              <td>Tassonomia biologica automatica<small>(7 livelli, ~450.000 specie flora/fauna — BioCLIP v2)</small></td>
-              <td><span class="ct-yes">✅</span><span class="ct-excl">★ ESCLUSIVA</span></td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-no">❌</span></td>
-            </tr>
-            <tr>
-              <td>Descrizione e titolo automatici in linguaggio naturale<small>(LLM Vision locale via Ollama/LMStudio)</small></td>
-              <td><span class="ct-yes">✅</span><span class="ct-excl">★ ESCLUSIVA</span></td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-no">❌</span></td>
-            </tr>
-            <tr>
-              <td>Lingua di output LLM configurabile<small>(tag/descrizioni/titoli nella lingua scelta dall'utente)</small></td>
-              <td><span class="ct-yes">✅</span><span class="ct-excl">★ ESCLUSIVA</span></td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-no">❌</span></td>
-            </tr>
-            <tr>
-              <td>Aesthetic score + Technical score AI</td>
-              <td><span class="ct-yes">✅</span></td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-no">❌</span></td>
-            </tr>
-            <tr>
-              <td>Culling guidato da AI<small>(filtra per score AI + stelle + colore; "trova simili" DINOv2 con soglia e finestra sessione; preset salvabili per workflow ripetibili)</small></td>
-              <td><span class="ct-yes">✅</span> guidato da AI</td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-no">❌</span></td>
-            </tr>
-            <tr>
-              <td>Geolocalizzazione inversa offline<small>(GPS → Continente/Paese/Città senza API esterne)</small></td>
-              <td><span class="ct-yes">✅</span> reverse_geocoder bundled</td>
-              <td><span class="ct-part">⚠</span> richiede connessione iniziale</td>
-              <td><span class="ct-part">⚠</span> usa servizio online</td>
-              <td><span class="ct-yes">✅</span> offline</td>
-            </tr>
-            <!-- PRIVACY -->
-            <tr class="comp-group"><th colspan="5">Privacy e Architettura</th></tr>
-            <tr>
-              <td>Le immagini non lasciano mai il dispositivo<small>(nessuna foto trasmessa a servizi esterni — alcuni plugin possono fare richieste spot a databank pubblici per arricchire i metadati)</small></td>
-              <td><span class="ct-yes">✅</span></td>
-              <td><span class="ct-yes">✅</span> self-hosted</td>
-              <td><span class="ct-yes">✅</span></td>
-              <td><span class="ct-yes">✅</span> <small>[*1]</small></td>
-            </tr>
-            <tr>
-              <td>Nessun abbonamento obbligatorio</td>
-              <td><span class="ct-yes">✅</span></td>
-              <td><span class="ct-yes">✅</span> open source</td>
-              <td><span class="ct-yes">✅</span> open source</td>
-              <td><span class="ct-no">❌</span> abbonamento mensile</td>
-            </tr>
-            <tr>
-              <td>Architettura plugin estensibile</td>
-              <td><span class="ct-yes">✅</span> sistema plugin nativo</td>
-              <td><span class="ct-part">⚠</span> limitato</td>
-              <td><span class="ct-yes">✅</span> C++/Python</td>
-              <td><span class="ct-no">❌</span></td>
-            </tr>
-            <!-- METADATI -->
-            <tr class="comp-group"><th colspan="5">Metadati ed Export</th></tr>
-            <tr>
-              <td>XMP read/write<small>(round-trip con Lightroom/Capture One/darktable)</small></td>
-              <td><span class="ct-yes">✅</span> con preservazione selettiva campi</td>
-              <td><span class="ct-yes">✅</span> <small>[*2]</small></td>
-              <td><span class="ct-yes">✅</span></td>
-              <td><span class="ct-yes">✅</span></td>
-            </tr>
-            <tr>
-              <td>Export con selezione sorgente indipendente dalla gallery<small>(gallery oppure directory/intero DB — senza cercare prima)</small></td>
-              <td><span class="ct-yes">✅</span><span class="ct-excl">★ ESCLUSIVA</span></td>
-              <td><span class="ct-part">⚠</span> export automatico su tutti i file, no selezione arbitraria</td>
-              <td><span class="ct-part">⚠</span> solo selezione destinazione</td>
-              <td><span class="ct-part">⚠</span> selezione manuale foto per foto</td>
-            </tr>
-            <tr>
-              <td>Export CSV dei metadati<small>(con esclusione GPS/EXIF per privacy)</small></td>
-              <td><span class="ct-yes">✅</span></td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-part">⚠</span> solo gerarchia tag</td>
-              <td><span class="ct-no">❌</span></td>
-            </tr>
-            <tr>
-              <td>Import catalogo Lightroom Classic<small>(.lrcat — rating, color label, percorsi file)</small></td>
-              <td><span class="ct-yes">✅</span></td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-part">⚠</span> solo file, no catalogo</td>
-              <td><span class="ct-no">❌</span></td>
-            </tr>
-            <!-- CONFIGURAZIONE -->
-            <tr class="comp-group"><th colspan="5">Configurazione</th></tr>
-            <tr>
-              <td>Allocazione modelli AI su CPU/GPU con budget VRAM<small>(per modello, slider VRAM, rilevamento GPU automatico)</small></td>
-              <td><span class="ct-yes">✅</span><span class="ct-excl">★ ESCLUSIVA</span> granulare per modello</td>
-              <td><span class="ct-part">⚠</span> selezione GPU, worker — no budget VRAM</td>
-              <td><span class="ct-part">⚠</span> OpenCL on/off</td>
-              <td><span class="ct-no">❌</span></td>
-            </tr>
-            <tr>
-              <td>Selezione modelli AI individuali<small>(qualsiasi modello compatibile scaricato localmente, abilitabile da Config Tab)</small></td>
-              <td><span class="ct-yes">✅</span><span class="ct-excl">★ ESCLUSIVA</span> nessun vincolo</td>
-              <td><span class="ct-part">⚠</span> CLIP e face recognition — no LLM</td>
-              <td><span class="ct-no">❌</span> modelli non selezionabili</td>
-              <td><span class="ct-no">❌</span></td>
-            </tr>
-            <tr>
-              <td>Backend LLM configurabile<small>(Ollama o LMStudio, endpoint, modello, parametri avanzati, lingua output)</small></td>
-              <td><span class="ct-yes">✅</span><span class="ct-excl">★ ESCLUSIVA</span></td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-no">❌</span></td>
-            </tr>
-            <tr>
-              <td>Soglie ricerca e similarità configurabili numericamente<small>(threshold SigLIP, soglia DINOv2, max risultati, fuzzy matching on/off)</small></td>
-              <td><span class="ct-yes">✅</span></td>
-              <td><span class="ct-part">⚠</span> solo soglia duplicati</td>
-              <td><span class="ct-no">❌</span></td>
-              <td><span class="ct-part">⚠</span> slider qualitativo</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="comp-legend">
-        <span><span class="ct-yes">✅</span> Presente e verificato</span>
-        <span><span class="ct-part">⚠</span> Parziale o con limitazioni</span>
-        <span><span class="ct-no">❌</span> Assente</span>
-        <span><span class="ct-excl">★ ESCLUSIVA</span> Non presente in nessun competitor</span>
-      </div>
-      <div class="comp-note">
-        <strong>[*1]</strong> Mylio: AI locale confermata, ma alcune funzioni di sync richiedono account Mylio. &nbsp;
-        <strong>[*2]</strong> Immich: scrittura XMP sidecar confermata, ma in librerie read-only non può scrivere.<br>
-        <strong>Nota privacy plugin:</strong> le immagini non lasciano mai il dispositivo. Alcuni plugin possono effettuare richieste spot a databank pubblici (es. GBIF, GeoNames) per arricchire i metadati — mai per trasmettere foto.<br>
-        <strong>Fonti verificate:</strong> docs.immich.app · docs.digikam.org · manual.mylio.com · codice sorgente OffGallery.
-      </div>
-    </div>
-  </section>
-
-  <div class="section-divider"></div>
-
-  <!-- ── SCREENSHOTS ── -->
-  <section id="screenshots" class="screenshots-section">
-    <div class="container">
-      <div class="section-head">
-        <h2 data-i18n="ss_title">L'interfaccia.</h2>
-      </div>
-      <div class="screenshot-main">
-        <img src="assets/Search.png" alt="OffGallery — Ricerca semantica"
-             onerror="this.style.display='none';this.nextElementSibling.style.display='none';" />
-        <span style="display:none"></span>
-      </div>
-      <div class="screenshot-row">
-        <div class="screenshot-small">
-          <img src="assets/Gallery.png" alt="OffGallery — Gallery"
-               onerror="this.style.display='none';this.nextElementSibling.style.display='none';" />
-          <span style="display:none"></span>
-        </div>
-        <div class="screenshot-small">
-          <video class="demo-video" data-demo src="assets/video/processing-demo.mp4" poster="assets/video/processing-demo.jpg" muted loop playsinline preload="none" aria-label="Demo: scheda Processing"></video>
-        </div>
-      </div>
-      <div class="screenshot-row">
-        <div class="screenshot-small">
-          <video class="demo-video" data-demo src="assets/video/stats-demo.mp4" poster="assets/video/stats-demo.jpg" muted loop playsinline preload="none" aria-label="Demo: statistiche dell'archivio"></video>
-        </div>
-        <div class="screenshot-small">
-          <video class="demo-video" data-demo src="assets/video/config-demo.mp4" poster="assets/video/config-demo.jpg" muted loop playsinline preload="none" aria-label="Demo: configurazione"></video>
-        </div>
-      </div>
-      <div class="screenshot-row">
-        <div class="screenshot-small"><video class="demo-video" data-demo src="assets/video/export-demo.mp4" poster="assets/video/export-demo.jpg" muted loop playsinline preload="none" aria-label="Demo: esportazione"></video></div>
-        <div class="screenshot-small"><video class="demo-video contain" data-demo src="assets/video/splash-demo.mp4" poster="assets/video/splash-demo.jpg" muted loop playsinline preload="none" aria-label="Avvio dell'app: caricamento dei modelli AI in locale"></video></div>
-      </div>
-    </div>
-  </section>
-
-  <div class="section-divider"></div>
-
-  <!-- ── PLUGINS ── -->
-  <section id="plugins">
-    <div class="container">
-      <div class="section-head">
-        <h2 data-i18n="plug_title">Estendi OffGallery con moduli specializzati.</h2>
-        <p class="plugins-intro" data-i18n="plug_intro">Ogni plugin viene riconosciuto automaticamente all'avvio. Scegli il backend LLM, attiva solo quello che usi — gli altri non occupano VRAM.</p>
-      </div>
-      <figure class="plugins-demo"><video class="demo-video" data-demo src="assets/video/plugins-demo.mp4" poster="assets/video/plugins-demo.jpg" muted loop playsinline preload="none" aria-label="Demo: i plugin di OffGallery"></video></figure>
-
-      <div class="plugins-grid">
-
-        <div class="plugin-card">
-          <div class="plugin-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
-          <p class="plugin-type" data-i18n="plug_type_llm">Backend LLM</p>
-          <h3>Ollama LLM Vision</h3>
-          <p data-i18n="plug_ollama_body">Collega OffGallery a Ollama per generare tag, titoli e descrizioni. Supporta modelli vision come Qwen3-VL, LLaVA, Gemma3.</p>
-          <a class="plugin-dl" href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/llm_ollama.zip">
-            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-            <span data-i18n="plug_dl_label">Scarica</span> <span class="mac-note" data-i18n="plug_dl_mac">(per Mac)</span>
-          </a>
-        </div>
-
-        <div class="plugin-card">
-          <div class="plugin-icon"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><circle cx="12" cy="10" r="2"/></svg></div>
-          <p class="plugin-type" data-i18n="plug_type_llm">Backend LLM</p>
-          <h3>LM Studio</h3>
-          <p data-i18n="plug_lmstudio_body">Usa LM Studio come server LLM locale con interfaccia grafica. Ideale per gestire modelli vision quantizzati.</p>
-          <p style="font-size:0.78rem; color:var(--text-soft); margin-top:6px;" data-i18n="plug_lmstudio_credit">Plugin di Riccardo Merlotti</p>
-          <a class="plugin-dl" href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/llm_lmstudio.zip">
-            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-            <span data-i18n="plug_dl_label">Scarica</span> <span class="mac-note" data-i18n="plug_dl_mac">(per Mac)</span>
-          </a>
-        </div>
-
-        <div class="plugin-card">
-          <div class="plugin-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-          <p class="plugin-type" data-i18n="plug_type_bio">Fotografia naturalistica</p>
-          <h3>BioNomen</h3>
-          <p data-i18n="plug_bionomen_body">Un airone cenerino identificato da BioCLIP diventa automaticamente "grey heron", "héron cendré", "Graureiher" — in tutti i sidecar XMP, offline. Dati GBIF bundled, taxa selezionabili dalla configurazione.</p>
-          <a class="plugin-dl" href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/bionomen.zip">
-            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-            <span data-i18n="plug_dl_label">Scarica</span> <span class="mac-note" data-i18n="plug_dl_mac">(per Mac)</span>
-          </a>
-        </div>
-
-        <div class="plugin-card">
-          <div class="plugin-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div>
-          <p class="plugin-type" data-i18n="plug_type_bio">Fotografia naturalistica</p>
-          <h3>GeoSpecies</h3>
-          <p data-i18n="plug_geospecies_body">Affina la classificazione BioCLIP usando solo le specie attese nella posizione GPS della foto. Restringe il campo da ~450.000 specie globali a un sottoinsieme geografico pertinente, aumentando la precisione tassonomica. Checklist scaricate da GBIF, poi usate offline.</p>
-          <a class="plugin-dl" href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/geospecies.zip">
-            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-            <span data-i18n="plug_dl_label">Scarica</span> <span class="mac-note" data-i18n="plug_dl_mac">(per Mac)</span>
-          </a>
-        </div>
-
-        <div class="plugin-card">
-          <div class="plugin-icon"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div>
-          <p class="plugin-type" data-i18n="plug_type_geo">Dati geografici</p>
-          <h3>GeoNames</h3>
-          <p data-i18n="plug_geonames_body">Assegna coordinate GPS e gerarchia geografica precisa (Continente › Paese › Regione › Città) a milioni di luoghi tramite il database GeoNames. Sostituisce il motore builtin con precisione superiore su borghi e frazioni.</p>
-          <a class="plugin-dl" href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/geonames.zip">
-            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-            <span data-i18n="plug_dl_label">Scarica</span> <span class="mac-note" data-i18n="plug_dl_mac">(per Mac)</span>
-          </a>
-        </div>
-
-        <div class="plugin-card">
-          <div class="plugin-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/><path d="M5 17a5 5 0 0 1 5-5h4a4 4 0 0 1 0 8H8a3 3 0 0 1 0-6"/></svg></div>
-          <p class="plugin-type" data-i18n="plug_type_geo">Dati geografici</p>
-          <h3>NaturArea</h3>
-          <p data-i18n="plug_natura_body">Identifica l'area protetta (WDPA/UNEP) e il tipo di habitat (ESA WorldCover) per ogni foto con GPS. Filtra per habitat o area protetta direttamente dalla ricerca.</p>
-          <a class="plugin-dl" href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/naturarea.zip">
-            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-            <span data-i18n="plug_dl_label">Scarica</span> <span class="mac-note" data-i18n="plug_dl_mac">(per Mac)</span>
-          </a>
-        </div>
-
-        <div class="plugin-card">
-          <div class="plugin-icon"><svg viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 1 0 0-9H17A7 7 0 1 0 6 17.7"/><path d="M12 13v8M9 18l3 3 3-3"/></svg></div>
-          <p class="plugin-type" data-i18n="plug_type_geo">Dati geografici</p>
-          <h3>Weather Context</h3>
-          <p data-i18n="plug_weather_body">Recupera le condizioni meteo storiche allo scatto via Open-Meteo (temperatura, vento, pioggia, neve…). Le condizioni sono filtrabili dalla ricerca e visibili nelle imagecard della gallery.</p>
-          <a class="plugin-dl" href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/weather_context.zip">
-            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-            <span data-i18n="plug_dl_label">Scarica</span> <span class="mac-note" data-i18n="plug_dl_mac">(per Mac)</span>
-          </a>
-        </div>
-
-        <div class="plugin-card">
-          <div class="plugin-icon"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
-          <p class="plugin-type" data-i18n="plug_type_llm">Backend LLM</p>
-          <h3 data-i18n="plug_prompt_title">Contesto Prompt</h3>
-          <p data-i18n="plug_prompt_body">Inietta un blocco CONTEXT nel prompt Vision-Language per orientare il modello verso il dominio fotografico dell'archivio. Preset built-in (naturalistica, paesaggio, astro, macro, subacqueo, reportage…) e preset personalizzati generati dal modello locale.</p>
-          <a class="plugin-dl" href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/prompt_context.zip">
-            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-            <span data-i18n="plug_dl_label">Scarica</span> <span class="mac-note" data-i18n="plug_dl_mac">(per Mac)</span>
-          </a>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <div class="section-divider"></div>
-
-  <!-- ── PLUGIN INSTALL ── -->
-  <section id="beta">
-    <div class="container">
-      <div class="plugin-access-band">
-        <div>
-          <h3 data-i18n="access_title">Tutti i plugin sono gratuiti.</h3>
-          <p data-i18n="access_body"><strong>Windows e Linux:</strong> installa i plugin direttamente dall'installer grafico di OffGallery, nella sezione «Plugin».<br><strong>macOS:</strong> scarica lo zip del plugin dal pulsante «Scarica» sulla sua scheda qui sopra, poi estrai la cartella dentro <code>plugins/</code> nella tua installazione di OffGallery. Al primo avvio ogni plugin scarica i propri dati (mappe, database) dalla sua configurazione.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ── CTA ── -->
-  <section>
-    <div class="container">
-      <div class="cta-band">
-        <div>
-          <h3 data-i18n="cta_title">Vuoi sapere esattamente cosa fa?</h3>
-          <p data-i18n="cta_body">Una pagina con ogni funzionalità documentata — modelli, formati, filtri di ricerca, metadati.</p>
-        </div>
-        <a class="btn btn-primary" href="features.html" data-i18n="feat_cta">Vai alla documentazione tecnica</a>
-      </div>
-    </div>
-  </section>
+<section class="end">
+ <picture><source media="(max-width:900px)" srcset="a/finale-s.webp"><img src="a/finale.webp" width="1800" height="1200" loading="lazy" alt="Martin pescatore che esce dall’acqua con un pesce nel becco"></picture>
+ <div class="box"><div class="w"><h2>Stasera ritrova una foto che davi per persa.</h2><div class="last"><a class="btn" data-main href="#scarica">Scarica gratis</a><p class="alt" data-alt><span>Scegli il tuo sistema:</span><a data-os="win" href="https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup.exe">Windows</a><a data-os="mac" href="https://github.com/HEGOM61ita/OffGallery/archive/refs/heads/main.zip">Mac</a><a data-os="lin" href="https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup">Linux</a></p></div></div></div>
+</section>
 </main>
 
-<!-- ── FOOTER ── -->
-<footer>
-  <div class="container">
-    <div class="footer-inner">
-      <div>
-        <div class="footer-brand">
-          <span class="footer-brand-badge">
-            <img src="assets/logo3.jpg" alt="OffGallery" width="866" height="402" loading="lazy" />
-          </span>
-          <span class="footer-brand-name">OffGallery</span>
-        </div>
-        <p class="footer-desc" data-i18n="footer_desc">Catalogazione fotografica intelligente, offline e privata. Open source, AGPLv3.</p>
-        <div class="footer-links">
-          <a href="https://github.com/HEGOM61ita/OffGallery" data-i18n="footer_github">GitHub</a>
-          <a href="features.html" data-i18n="footer_features">Funzionalità</a>
-          <a href="USER_MANUAL_IT.html" id="footer-manual-link" data-i18n="footer_manual">Manuale utente</a>
-          <a href="credits.html" data-i18n="footer_credits">Crediti</a>
-          <a href="mailto:OffGallery.AI.info@gmail.com" data-i18n="footer_contact">Contatto</a>
-        </div>
-        <p class="footer-legal">© 2024–2026 OffGallery — <span data-i18n="footer_license">Licenza AGPLv3 — Software libero</span></p>
-      </div>
-      <div class="footer-donate">
-        <p class="footer-donate-label" data-i18n="donate_label">Supporta il progetto</p>
-        <p data-i18n="donate_footer_text">OffGallery è sviluppato nel tempo libero.<br />Una donazione fa la differenza.</p>
-        <a href="https://ko-fi.com/offgallery" class="btn-kofi" target="_blank" rel="noopener">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
-          <span data-i18n="donate_btn">Supporta su Ko-fi</span>
-        </a>
-      </div>
-    </div>
-  </div>
-</footer>
+<footer><div class="w">
+ <div class="social"><a href="https://github.com/HEGOM61ita/OffGallery"><svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>GitHub</a><a href="https://www.youtube.com/@OffGalleryApp"><svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#F03"/><path d="M11 5.6v8.8l7.6-4.4z" fill="#fff"/></svg>YouTube</a><a href="mailto:OffGallery.AI.info@gmail.com?subject=OffGallery"><svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="24" height="18" rx="3"/><path d="M2 3l11 8 11-8"/></svg>Scrivici un’email</a></div>
+ <nav aria-label="Link utili"><a href="en/blog/" hreflang="en">Blog (in inglese)</a><a href="USER_MANUAL_IT.html">Manuale</a><a href="features.html">Documentazione tecnica</a><a href="#plugins">Plugin</a><a href="https://github.com/HEGOM61ita/OffGallery/releases">Versioni</a><a href="https://github.com/HEGOM61ita/OffGallery">Codice su GitHub</a><a href="credits.html">Crediti dell’app</a><a href="https://ko-fi.com/offgallery">Fai una donazione</a><a href="en/" lang="en" hreflang="en">English</a></nav>
+ <p class="legal">© 2024–2026 OffGallery. Codice dell’app open source con licenza <a href="https://github.com/HEGOM61ita/OffGallery/blob/main/LICENSE">AGPLv3</a>. Plugin gratuiti con licenza a parte.</p>
+ <details><summary>Crediti di foto e video</summary><p>Foto da Wikimedia Commons. Immagini ritagliate, alcune mostrate in bianco e nero. Il video di 60 secondi usa le stesse foto ed è condiviso con licenza <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a>. Voce, musica ed effetti del video: ElevenLabs. Le schermate sono dell’app OffGallery.</p><ul><li><a href="https://commons.wikimedia.org/wiki/File:Alcedo_atthis_-_Riserve_naturali_e_aree_contigue_della_fascia_fluviale_del_Po.jpg">Martin pescatore in acqua</a>, Luca Casale, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Common_kingfisher_(Alcedo_atthis_ispida)_female.jpg">Martin pescatore sul ramo</a>, Charles J. Sharp, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Merops_apiaster_04.jpg">Gruccioni</a>, Pierre Dalous, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Red_fox_(Vulpes_vulpes_crucigera)_Skalnate_Pleso_2.jpg">Volpe</a>, Charles J. Sharp, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Papilio_machaon_Mitterbach_01.jpg">Macaone</a>, Uoaei1, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Ophrys_apifera_Bienen-Ragwurz_2014.jpg">Ofride fior d’ape</a>, Tuxyso, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Chev%C3%AAche_d%27Ath%C3%A9na_(Athene_noctua).jpg">Civetta</a>, Houssembo, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Upupa_epops,_Sand_Bath.jpg">Upupa</a>, מינוזיג, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:%E2%99%82_Geb%C3%A4nderte_Prachtlibelle_Calopteryx_splendens_4.JPG">Libellula splendente</a>, Böhringer Friedrich, <a href="https://creativecommons.org/licenses/by-sa/2.5">CC BY-SA 2.5</a></li></ul></details>
+</div></footer>
+<div class="stick" id="stick"><button class="btn" type="button" data-send>Mandati il link per il computer</button></div>
 
-<!-- ── I18N ── -->
 <script>
-  // SVG flag IT
-  const FLAG_IT = `<svg width="22" height="15" viewBox="0 0 22 15" xmlns="http://www.w3.org/2000/svg"><rect width="7.33" height="15" fill="#009246"/><rect x="7.33" width="7.34" height="15" fill="#fff"/><rect x="14.67" width="7.33" height="15" fill="#ce2b37"/></svg>`;
-  // SVG flag UK
-  const FLAG_EN = `<svg width="22" height="15" viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg"><rect width="60" height="40" fill="#012169"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#fff" stroke-width="8"/><path d="M0,0 L60,40 M60,0 L0,40" stroke="#C8102E" stroke-width="4.8"/><path d="M30,0 V40 M0,20 H60" stroke="#fff" stroke-width="13.3"/><path d="M30,0 V40 M0,20 H60" stroke="#C8102E" stroke-width="8"/></svg>`;
+{
+const Q=[["martin pescatore che esce dall’acqua", ["martin1"], "vacanze 2009 / DSC_4471.NEF"], ["farfalla su un fiore viola", ["macaone0"], "gita lago / DSC_0937.NEF"], ["due uccelli colorati su un ramo", ["gruccione1"], "uccelli 2014 / _LEC3310.NEF"], ["volpe tra l’erba", ["volpe1"], "varie 2 / DSC_1182.NEF"]],$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LINK=/\.vercel\.app$/.test(location.hostname)?location.origin+'/':'https://offgallery.app/',SHORT=LINK.replace(/^https:\/\/|\/$/g,''),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let run=0;
+const light=(i,slow)=>{
+  const [q,keys,where]=Q[i],me=++run,out=$('#query');
+  $$('#sheet figure').forEach(f=>f.classList.remove('on'));
+  $$('.chips button').forEach((b,n)=>b.setAttribute('aria-pressed',n===i));
+  $('#found').textContent='';
+  const done=()=>{ if(me!==run)return; out.textContent=q;
+    $$('#sheet figure').forEach(f=>f.classList.toggle('on',keys.includes(f.dataset.k)));
+    $('#found').textContent='Era qui: '+where; };
+  if(!slow||calm)return done();
+  let n=0;const step=()=>{ if(me!==run)return; out.textContent=q.slice(0,++n); n<q.length?setTimeout(step,38):setTimeout(done,250); };
+  step();
+};
+$$('.chips button').forEach((b,i)=>b.addEventListener('click',()=>light(i,true)));
+light(0);
 
-  const T = {
-    it: {
-      brand_subtitle:   "Catalogazione fotografica con AI locale, offline",
-      nav_home: "Home",
-      nav_features:     "Funzionalità", nav_plugins: "Plugin",
-      nav_beta:         "Plugin", nav_allfeatures: "Tutte le feature",
-      nav_manual:       "Manuale", nav_credits: "Crediti",
-      hero_eyebrow:     "",
-      hero_title:       "Il tuo archivio.<br /><span class=\"accent\">La tua AI.</span><br />Zero cloud.",
-      hero_sub:         "Descrivi la foto che cerchi e OffGallery la trova: «vedute notturne di città». Cataloga e ricerca archivi RAW anche molto grandi con un'AI che gira solo sul tuo computer.",
-      hero_p1:          "<strong>Cerca per significato</strong>, non per parole chiave — anche in italiano.",
-      hero_p2:          "<strong>Titoli, tag, specie e luogo</strong> generati in automatico e scritti in XMP, compatibili con Lightroom e darktable.",
-      hero_p3:          "<strong>Nessuna foto lascia il tuo PC.</strong> Gratuito, open source, senza abbonamenti né account.",
-      hero_download:    "Scarica OffGallery", hero_github: "GitHub",
-      note1: "✓ Nessuna foto inviata online", note2: "✓ Modelli AI in locale", note3: "✓ Progetto opensource su licenza AGPLv3 + estensioni",
-      dl_label: "Scarica OffGallery",
-      dl_title: "Un doppio click. Tutto installato.",
-      dl_body: "OffGallerySetup installa Miniconda, Python, librerie e modelli AI (~10 GB) in automatico. Nessun terminale, nessuna configurazione manuale.",
-      dl_platform: "Piattaforma", dl_platform_val: "Windows · macOS · Linux",
-      dl_lang: "Lingue", dl_lang_val: "IT · EN · FR · DE · ES · PT",
-      dl_license: "Licenza",
-      dl_btn_win: "⬇ OffGallerySetup.exe — Windows",
-      dl_btn_linux: "⬇ OffGallerySetup — Linux",
-      dl_btn_other: "⬇ macOS — ZIP + script installazione",
-      dl_smartscreen_note: "Windows: se SmartScreen mostra un avviso, clicca \"Ulteriori informazioni\" → \"Esegui comunque\".",
-      donate_card_text: "<strong>OffGallery è gratuito.</strong><br />Se ti è utile, una donazione aiuta lo sviluppo.",
-      donate_btn: "Supporta su Ko-fi",
-      trust_for: "Adatto a",
-      trust1: "Fotoamatori evoluti", trust2: "Fotografi professionisti",
-      trust3: "Archivi RAW numerosi", trust4: "Flessibilità workflow",
-      trust6: "Compatibilità Lightroom e altri",
-      trust5: "Wildlife e botanica",
-      problem_title: "Le tue foto: perché dovrebbero finire su un server altrui?",
-      problem_sub: "<li>I servizi cloud catalogano le tue immagini a distanza. OffGallery fa tutto in locale.</li><li>Lascia il compito della catalogazione al tuo computer.</li><li>Con gli appositi plugin, personalizza il tuo sistema e aggiungi nuove funzionalità.</li>",
-      prob1_title: "Cloud = perdita di controllo",
-      prob1_body: "I servizi cloud di catalogazione AI caricano le tue immagini su server remoti. I tuoi soggetti, le tue location, i tuoi clienti: metadati estratti lontano dai tuoi occhi.",
-      prob2_title: "Abbonamenti e lock-in",
-      prob2_body: "Paghi ogni mese per funzionalità che potrebbero sparire. Il giorno in cui smetti di pagare, perdi l'accesso ai tuoi stessi dati catalogati.",
-      prob3_title: "Cerchi per parole chiave, trovi frustrazione.",
-      prob3_body: "La maggior parte dei software cerca per nome file o tag manuali. OffGallery capisce il contenuto visivo: \"tramonto con riflesso sull'acqua\" trova le foto giuste, anche senza keywords (tags).",
-      prob4_title: "L'alternativa esiste.",
-      prob4_body: "Modelli AI di nuova generazione girano in locale su hardware consumer. OffGallery li orchestra tutti — SigLIP, DINOv2, BioCLIP, LLM vision — senza connessione internet.",
-      feat_title: "Sei strumenti. Uno per ogni problema reale.",
-      feat_sub: "Sei funzionalità core, tutte eseguite in locale sul tuo hardware.",
-      f0_badge: "NUOVO", f0_kicker: "Installazione",
-      f0_title: "One-click su Windows e Linux",
-      f0_body: "OffGallerySetup.exe (Windows) e OffGallerySetup (Linux) installano tutto in automatico: Miniconda, Python, librerie e modelli AI (~10 GB). Nessun terminale. Nessuna configurazione.",
-      f0_note: "macOS: script guidato nella cartella installer/.",
-      f1_kicker: "Privacy", f1_title: "100% offline e privato",
-      f1_body: "Nessuna foto caricata online, mai. Tutti i modelli AI girano in locale. Dopo il primo download, OffGallery funziona senza connessione internet.*",
-      f1_note: "* Eccetto l'installazione iniziale dei modelli AI (~6,7 GB, una tantum) e, se richiesto, alcuni plugin.",
-      f2_kicker: "AI", f2_title: "AI multi-modello",
-      f2_body: "SigLIP per la ricerca semantica, DINOv2 per la similarità visiva, BioCLIP per ~450.000 specie biologiche, LLM vision locale per titoli e tag automatici, Aesthetic scorer e MUSIQ per la qualità tecnica ed estetica.",
-      f3_kicker: "Integrazione", f3_title: "Integrazione Lightroom",
-      f3_body: "Importa cataloghi .lrcat e sincronizza tag, rating e metadati via sidecar XMP compatibili con Lightroom, Capture One e qualsiasi DAM che supporti lo standard.",
-      f4_kicker: "Ricerca", f4_title: "Ricerca semantica",
-      f4_body: "Cerca per concetto: \"bambino che corre sulla spiaggia\", \"volatili in volo al tramonto\". La query viene compresa e confrontata con il contenuto visivo di ogni immagine.",
-      f5_kicker: "Plugin", f5_title: "Plugin ecosystem",
-      f5_body: "Architettura estendibile tramite plugin. Scegli il backend LLM tra Ollama e LM Studio, e arricchisci le funzionalità con moduli specializzati come BioNomen per la fotografia naturalistica.",
-      feat_cta: "Vai alla documentazione tecnica",
-      ss_title: "L'interfaccia.",
-      plug_title: "Estendi OffGallery con moduli specializzati.",
-      plug_intro: "Ogni plugin viene riconosciuto automaticamente all'avvio. Scegli il backend LLM, attiva solo quello che usi — gli altri non occupano VRAM.",
-      plug_type_llm: "Backend LLM", plug_type_bio: "Fotografia naturalistica", plug_type_geo: "Dati geografici",
-      plug_ollama_body: "Collega OffGallery a Ollama per generare tag, titoli e descrizioni. Supporta modelli vision come Qwen3-VL, LLaVA, Gemma3.",
-      plug_lmstudio_body: "Usa LM Studio come server LLM locale con interfaccia grafica. Ideale per gestire modelli vision quantizzati.",
-      plug_lmstudio_credit: "Plugin di Riccardo Merlotti",
-      plug_bionomen_body: "Un airone cenerino identificato da BioCLIP diventa automaticamente \"grey heron\", \"héron cendré\", \"Graureiher\" — in tutti i sidecar XMP, offline. Dati GBIF bundled, taxa selezionabili dalla configurazione.",
-      plug_geospecies_body: "Affina la classificazione BioCLIP usando solo le specie attese nella posizione GPS della foto. Restringe il campo da ~450.000 specie globali a un sottoinsieme geografico pertinente, aumentando la precisione tassonomica. Checklist scaricate da GBIF, poi usate offline.",
-      plug_geonames_body: "Assegna coordinate GPS e gerarchia geografica precisa (Continente › Paese › Regione › Città) a milioni di luoghi tramite il database GeoNames. Sostituisce il motore builtin con precisione superiore su borghi e frazioni.",
-      plug_natura_body: "Identifica l'area protetta (WDPA/UNEP) e il tipo di habitat (ESA WorldCover) per ogni foto con GPS. Filtra per habitat o area protetta direttamente dalla ricerca.",
-      plug_weather_body: "Recupera le condizioni meteo storiche allo scatto via Open-Meteo (temperatura, vento, pioggia, neve…). Le condizioni sono filtrabili dalla ricerca e visibili nelle imagecard della gallery.",
-      plug_prompt_title: "Contesto Prompt",
-      plug_prompt_body: "Inietta un blocco CONTEXT nel prompt Vision-Language per orientare il modello verso il dominio fotografico dell'archivio. Preset built-in (naturalistica, paesaggio, astro, macro, subacqueo, reportage…) e preset personalizzati generati dal modello locale.",
-      plug_dl_label: "Scarica",
-      plug_dl_mac: "(per Mac)",
-      access_title: "Tutti i plugin sono gratuiti.",
-      access_body: "<strong>Windows e Linux:</strong> installa i plugin direttamente dall'installer grafico di OffGallery, nella sezione «Plugin».<br><strong>macOS:</strong> scarica lo zip del plugin dal pulsante «Scarica» sulla sua scheda qui sopra, poi estrai la cartella dentro <code>plugins/</code> nella tua installazione di OffGallery. Al primo avvio ogni plugin scarica i propri dati (mappe, database) dalla sua configurazione.",
-      cta_title: "Vuoi sapere esattamente cosa fa?",
-      cta_body: "Una pagina con ogni funzionalità documentata — modelli, formati, filtri di ricerca, metadati.",
-      footer_desc: "Catalogazione fotografica intelligente, offline e privata. Open source, AGPLv3.",
-      footer_github: "GitHub", footer_features: "Funzionalità",
-      footer_manual: "Manuale utente", footer_credits: "Crediti", footer_contact: "Contatto",
-      footer_license: "Licenza AGPLv3 — Software libero",
-      donate_label: "Supporta il progetto",
-      donate_footer_text: "OffGallery è sviluppato nel tempo libero.<br />Una donazione fa la differenza.",
-    },
-    en: {
-      brand_subtitle:   "Photo cataloging with local AI, offline",
-      nav_home: "Home",
-      nav_features:     "Features", nav_plugins: "Plugins",
-      nav_beta:         "Plugins", nav_allfeatures: "All features",
-      nav_manual:       "Manual", nav_credits: "Credits",
-      hero_eyebrow:     "",
-      hero_title:       "Your archive.<br /><span class=\"accent\">Your AI.</span><br />Zero cloud.",
-      hero_sub:         "Describe the photo you are looking for and OffGallery finds it: “night views of cities”. It catalogues and searches even very large RAW archives with an AI that runs only on your computer.",
-      hero_p1:          "<strong>Search by meaning</strong>, not by keywords.",
-      hero_p2:          "<strong>Titles, tags, species and place</strong> generated automatically and written to XMP, compatible with Lightroom and darktable.",
-      hero_p3:          "<strong>No photo ever leaves your PC.</strong> Free, open source, no subscriptions, no account.",
-      hero_download:    "Download OffGallery", hero_github: "GitHub",
-      note1: "✓ No photo ever uploaded online", note2: "✓ AI models run locally", note3: "✓ Open source project under AGPLv3 licence + extensions",
-      dl_label: "Download OffGallery",
-      dl_title: "One double-click. Everything installed.",
-      dl_body: "OffGallerySetup installs Miniconda, Python, libraries and AI models (~10 GB) automatically. No terminal, no manual configuration.",
-      dl_platform: "Platform", dl_platform_val: "Windows · macOS · Linux",
-      dl_lang: "Languages", dl_lang_val: "IT · EN · FR · DE · ES · PT",
-      dl_license: "License",
-      dl_btn_win: "⬇ OffGallerySetup.exe — Windows",
-      dl_btn_linux: "⬇ OffGallerySetup — Linux",
-      dl_btn_other: "⬇ macOS — ZIP + install script",
-      dl_smartscreen_note: "Windows: if SmartScreen shows a warning, click \"More info\" → \"Run anyway\".",
-      donate_card_text: "<strong>OffGallery is free.</strong><br />If it's useful to you, a donation helps development.",
-      donate_btn: "Support on Ko-fi",
-      trust_for: "Built for",
-      trust1: "Advanced amateurs", trust2: "Professional photographers",
-      trust3: "Large RAW archives", trust4: "Workflow flexibility",
-      trust6: "Lightroom compatibility &amp; more",
-      trust5: "Wildlife &amp; botany",
-      problem_title: "Your photos: why should they end up on someone else's server?",
-      problem_sub: "<li>Cloud services catalog your images remotely. OffGallery does everything locally.</li><li>Let your computer handle the cataloging task.</li><li>With the right plugins, customize your system and add new features.</li>",
-      prob1_title: "Cloud = loss of control",
-      prob1_body: "AI cataloging cloud services upload your images to remote servers. Your subjects, your locations, your clients — metadata extracted far from your eyes.",
-      prob2_title: "Subscriptions and lock-in",
-      prob2_body: "You pay every month for features that might disappear. The day you stop paying, you lose access to your own cataloged data.",
-      prob3_title: "You search by keywords, you find frustration.",
-      prob3_body: "Most software searches by filename or manual tags. OffGallery understands visual content: \"sunset reflected on water\" finds the right photos, even without keywords (tags).",
-      prob4_title: "The alternative exists.",
-      prob4_body: "Next-generation AI models run locally on consumer hardware. OffGallery orchestrates them all — SigLIP, DINOv2, BioCLIP, LLM vision — with no internet connection.",
-      feat_title: "Six tools. One for every real problem.",
-      feat_sub: "Six core features, all running locally on your hardware.",
-      f0_badge: "NEW", f0_kicker: "Installation",
-      f0_title: "One-click on Windows and Linux",
-      f0_body: "OffGallerySetup.exe (Windows) and OffGallerySetup (Linux) install everything automatically: Miniconda, Python, libraries and AI models (~10 GB). No terminal. No manual setup.",
-      f0_note: "macOS: guided script in the installer/ folder.",
-      f1_kicker: "Privacy", f1_title: "100% offline and private",
-      f1_body: "No photo ever uploaded online. All AI models run locally. After the first download, OffGallery works without an internet connection.*",
-      f1_note: "* Except the initial AI model installation (~6.7 GB, one-time) and, if required, some plugins.",
-      f2_kicker: "AI", f2_title: "Multi-model AI",
-      f2_body: "SigLIP for semantic search, DINOv2 for visual similarity, BioCLIP for ~450,000 biological species, local LLM vision for automatic titles and tags, Aesthetic scorer and MUSIQ for technical and aesthetic quality.",
-      f3_kicker: "Integration", f3_title: "Lightroom integration",
-      f3_body: "Import .lrcat catalogs and sync tags, ratings and metadata via XMP sidecars compatible with Lightroom, Capture One and any DAM supporting the standard.",
-      f4_kicker: "Search", f4_title: "Semantic search",
-      f4_body: "Search by concept: \"child running on the beach\", \"birds in flight at sunset\". The query is understood and matched against the visual content of every image.",
-      f5_kicker: "Plugins", f5_title: "Plugin ecosystem",
-      f5_body: "Extensible architecture via plugins. Choose your LLM backend between Ollama and LM Studio, and enrich functionality with specialized modules like BioNomen.",
-      feat_cta: "Technical documentation",
-      ss_title: "The interface.",
-      plug_title: "Extend OffGallery with specialized modules.",
-      plug_intro: "Every plugin is auto-discovered at startup. Choose the LLM backend, activate only what you use — the others don't occupy VRAM.",
-      plug_type_llm: "LLM Backend", plug_type_bio: "Nature photography", plug_type_geo: "Geographic data",
-      plug_ollama_body: "Connect OffGallery to Ollama for natural language tag, title and description generation. Supports vision models like Qwen3-VL, LLaVA, Gemma3.",
-      plug_lmstudio_body: "Use LM Studio as a local LLM server with a GUI. Ideal for managing quantized vision models.",
-      plug_lmstudio_credit: "Plugin by Riccardo Merlotti",
-      plug_bionomen_body: "A grey heron identified by BioCLIP automatically becomes \"airone cenerino\", \"héron cendré\", \"Graureiher\" — in all XMP sidecars, offline. GBIF data bundled, taxa selectable from configuration.",
-      plug_geospecies_body: "Refines BioCLIP classification using only the species expected at the photo's GPS location. Narrows the field from ~450,000 global species to a relevant geographic subset, increasing taxonomic accuracy. Checklists downloaded from GBIF, then used offline.",
-      plug_geonames_body: "Assigns GPS coordinates and precise geographic hierarchy (Continent › Country › Region › City) to millions of places using the GeoNames database. Replaces the built-in engine with superior accuracy for villages and hamlets.",
-      plug_natura_body: "Identifies the protected area (WDPA/UNEP) and habitat type (ESA WorldCover) for each GPS-tagged photo. Filter by habitat or protected area directly from the search panel.",
-      plug_weather_body: "Retrieves historical weather conditions at the time of the shot via Open-Meteo (temperature, wind, rain, snow…). Conditions are searchable from the search panel and visible on gallery image cards.",
-      plug_prompt_title: "Prompt Context",
-      plug_prompt_body: "Injects a custom CONTEXT block into the Vision-Language prompt to steer the model towards the archive's photographic domain. Built-in presets (nature, landscape, astro, macro, underwater, reportage…) and custom presets generated by the local model.",
-      plug_dl_label: "Download",
-      plug_dl_mac: "(for Mac)",
-      access_title: "All plugins are free.",
-      access_body: "<strong>Windows and Linux:</strong> install the plugins directly from OffGallery's graphical installer, in the «Plugins» section.<br><strong>macOS:</strong> download the plugin zip from the «Download» button on its card above, then extract the folder into <code>plugins/</code> in your OffGallery installation. On first run each plugin downloads its own data (maps, databases) from its configuration.",
-      cta_title: "Want to know exactly what it does?",
-      cta_body: "A page with every feature documented — models, formats, search filters, metadata.",
-      footer_desc: "Intelligent photo cataloging, offline and private. Open source, AGPLv3.",
-      footer_github: "GitHub", footer_features: "Features",
-      footer_manual: "User manual", footer_credits: "Credits", footer_contact: "Contact",
-      footer_license: "AGPLv3 License — Free software",
-      donate_label: "Support the project",
-      donate_footer_text: "OffGallery is developed in free time.<br />A donation makes a difference.",
-    }
-  };
+const ua=navigator.userAgent,phone=/Android|iPhone|iPad|Mobile/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1);
+const send=async e=>{
+  const b=e.currentTarget,label=b.textContent;
+  try{ if(navigator.share){await navigator.share({title:'OffGallery',text:'Da installare sul computer',url:LINK});return;} }
+  catch(x){ if(x.name==='AbortError')return; }
+  try{ await navigator.clipboard.writeText(LINK); b.textContent='Link copiato'; setTimeout(()=>b.textContent=label,2500); }
+  catch(x){ b.textContent=SHORT; }
+  $('.sent').textContent='Apri '+SHORT+' dal computer.';
+};
+$$('[data-send]').forEach(b=>b.addEventListener('click',send));
+// Bottone di download: riconosce il sistema, altrimenti porta alla scelta in fondo.
+const OS={win:['Windows','Installer per Windows 10 e 11.'],mac:['Mac','File ZIP per macOS 12 o successivo. Si avvia con un comando.'],lin:['Linux','Installer per Ubuntu 22.04 o successivo, Debian, Mint, Fedora, Arch e simili.']};
+const plat=(navigator.userAgentData&&navigator.userAgentData.platform)||'';
+const os=phone||/CrOS|Tizen|Web0S|SMART-TV|aarch64|armv/i.test(ua)||plat==='Chrome OS'?'':/Windows/.test(plat||ua)?'win':/mac/i.test(plat||ua)?'mac':/Linux/.test(plat||ua)?'lin':'';
+if(phone)$$('[data-main]').forEach(a=>{a.textContent='Mandati il link per il computer';a.setAttribute('role','button');a.addEventListener('click',e=>{e.preventDefault();send(e);});});
+if(phone)$$('[data-alt] span').forEach(x=>x.textContent='Per computer:');
+if(phone)$$('[data-alt] a').forEach(a=>a.href='#scarica');
+if(os){
+  const url=$(`[data-card=${os}] .btn`).href;
+  $$('[data-main]').forEach(a=>{a.textContent='Scarica gratis per '+OS[os][0];a.href=url;a.addEventListener('click',()=>steps(os));});
+  $$('[data-info]').forEach(p=>{p.textContent=OS[os][1];p.hidden=false;});
+  $$('[data-alt] span').forEach(x=>x.textContent='Altri sistemi:');
+  $$(`[data-alt] [data-os=${os}]`).forEach(a=>a.hidden=true);
+}
+if(!phone)$$('[data-alt] a').forEach(a=>a.addEventListener('click',()=>steps(a.dataset.os)));
+function steps(k){ setTimeout(()=>{
+  $$('.os .next').forEach(x=>x.remove());$$('.os .go').forEach(x=>x.classList.remove('go'));
+  const c=$(`[data-card=${k}]`),p=document.createElement('p');c.classList.add('go');p.className='next';p.setAttribute('role','status');
+  p.textContent='Se il download non parte, premi di nuovo qui sopra. Poi segui questi passaggi.';c.querySelector('.btn').after(p);
+  c.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});
+},600); }
 
-  let lang = 'it';
+// Video in alto: il player ufficiale di YouTube si carica solo dopo il clic.
+const yt=$('#yt'),cover=yt.querySelector('a'),film=$('.film video'),play=$('.film button');
+cover.addEventListener('click',e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey)return;
+  e.preventDefault();film.pause();
+  const v=document.createElement('video');
+  v.src='a/promo.mp4';v.controls=true;v.playsInline=true;
+  v.setAttribute('aria-label','Video di OffGallery, 60 secondi, in inglese');
+  v.onerror=()=>{location.href=cover.href};
+  cover.hidden=true;yt.append(v);v.play().catch(()=>{});v.focus();
+});
+play.addEventListener('click',()=>{
+  const v=yt.querySelector('video');if(v)v.pause();
+  film.controls=true;play.style.display='none';film.play().catch(()=>{});film.focus();
+});
 
-  function applyLang(l) {
-    const t = T[l];
-    document.querySelectorAll('[data-i18n]').forEach(el => {
-      const k = el.getAttribute('data-i18n');
-      if (!t[k]) return;
-      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.placeholder = t[k];
-      else if (el.tagName === 'OPTION') el.textContent = t[k];
-      else el.innerHTML = t[k];
-    });
-    document.documentElement.lang = l;
-    // mostra la bandiera della lingua di destinazione (quella a cui si passerà al click)
-    const nextLang = l === 'it' ? 'en' : 'it';
-    const nextFlag = nextLang === 'en' ? FLAG_EN : FLAG_IT;
-    const nextLabel = nextLang === 'en' ? 'EN' : 'IT';
-    const tmp = document.createElement('div');
-    tmp.innerHTML = nextFlag;
-    const newSvg = tmp.firstChild;
-    newSvg.id = 'flagIcon';
-    document.getElementById('flagIcon').replaceWith(newSvg);
-    document.getElementById('langLabel').textContent = nextLabel;
-    // aggiorna link manuale alla lingua corrente
-    const manualLink = document.getElementById('sn-manual');
-    if (manualLink) manualLink.href = l === 'it' ? 'USER_MANUAL_IT.html' : 'USER_MANUAL_EN.html';
-  }
+// Stelle in diretta da GitHub: all'apertura, al ritorno sulla scheda e ogni 2 minuti. Riserva: Shields.io, se GitHub ha raggiunto il limite. Senza risposta il numero resta nascosto.
+let asked=0;
+const stars=async()=>{
+  if(asked&&(document.hidden||Date.now()-asked<60000))return;
+  asked=Date.now();
+  const get=async(u,k)=>{const r=await fetch(u);if(!r.ok)throw 0;const n=(await r.json())[k];if(!/^\d+$/.test(n))throw 0;return +n};
+  try{const n=await get('https://api.github.com/repos/HEGOM61ita/OffGallery','stargazers_count').catch(()=>get('https://img.shields.io/github/stars/HEGOM61ita/OffGallery.json','value'));
+    const t=n.toLocaleString('it');$$('.gh').forEach(x=>{x.querySelector('b').textContent=t;x.querySelector('.stars').hidden=false;x.setAttribute('aria-label','OffGallery su GitHub, '+t+(n==1?' stella':' stelle'))});
+  }catch{}
+};
+stars();setInterval(stars,120000);document.addEventListener('visibilitychange',stars);
 
-  // il cambio lingua porta alla pagina equivalente (URL reale, indicizzabile)
-document.getElementById('langToggle').addEventListener('click', () => { window.location.href = 'en/'; });
+const bar=$('#stick'),hide=new Set();
+const io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?hide.add(e.target):hide.delete(e.target));bar.classList.toggle('up',!hide.size)});
+[$('.hero .btn'),$('#scarica'),$('.end .btn')].forEach(x=>io.observe(x));
+}
 </script>
 <script>
-/* clip dimostrative: partono solo quando sono visibili, in silenzio e in loop */
-(function () {
-  var vs = document.querySelectorAll('video[data-demo]');
-  if (!vs.length) return;
-  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) { vs.forEach(function (v) { v.controls = true; v.removeAttribute('loop'); }); return; }
-  if (!('IntersectionObserver' in window)) { vs.forEach(function (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }); return; }
-  var io = new IntersectionObserver(function (es) {
-    es.forEach(function (e) {
-      var v = e.target;
-      if (e.isIntersecting) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else { v.pause(); }
-    });
-  }, { threshold: 0.35 });
-  vs.forEach(function (v) { io.observe(v); });
+// Clip dimostrative: partono solo quando sono visibili, in silenzio e in loop.
+(function(){
+  var vs=document.querySelectorAll('video[data-demo]');if(!vs.length)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){vs.forEach(function(v){v.controls=true;v.removeAttribute('loop');});return;}
+  if(!('IntersectionObserver' in window)){vs.forEach(function(v){var p=v.play();if(p&&p.catch)p.catch(function(){});});return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){});}else{v.pause();}});},{threshold:.35});
+  vs.forEach(function(v){io.observe(v);});
 })();
 </script>
 </body>

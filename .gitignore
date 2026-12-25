@@ -108,6 +108,13 @@ installer/*.bat
 !HTML/favicon.ico
 !HTML/en/
 !HTML/en/*.html
+# Nuovo sito (2026-12-25): risorse in HTML/a/ e blog inglese
+!HTML/a/
+!HTML/a/*
+!HTML/en/blog/
+!HTML/en/blog/index.html
+!HTML/en/blog/*/
+!HTML/en/blog/*/index.html
 !HTML/assets/
 !HTML/assets/*
 !HTML/assets/video/
