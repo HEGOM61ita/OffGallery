@@ -107,11 +107,16 @@ jobs:
         run: |
           set +e
           HOME="$RUNNER_TEMP/home" && mkdir -p "$HOME"
-          xvfb-run -a timeout 20 B_INSTALLER/dist/OffGallerySetup > avvio.log 2>&1
+          # LD_LIBRARY_PATH di setup-python punta al suo libpython: va tolto, l'utente non lo ha
+          env -u LD_LIBRARY_PATH xvfb-run -a timeout 20 B_INSTALLER/dist/OffGallerySetup > avvio.log 2>&1
           codice=$?
           cat avvio.log
           if [ "$codice" -ne 124 ]; then
             echo "ERRORE: il binary è terminato subito (codice $codice)"
+            # Diagnostica: backtrace del crash
+            sudo apt-get install -y -qq gdb > /dev/null
+            env -u LD_LIBRARY_PATH xvfb-run -a gdb -q -batch -ex "set follow-fork-mode child" \
+              -ex run -ex bt -ex "info sharedlibrary" --args B_INSTALLER/dist/OffGallerySetup 2>&1 | tail -80
             exit 1
           fi
           echo "OK: il binary si avvia e resta in esecuzione"
