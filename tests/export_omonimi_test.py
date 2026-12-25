@@ -142,3 +142,61 @@ def test_struttura_attivabile_anche_solo_con_xmp(tab):
     assert tab.copy_preserve_structure.isEnabled()
     tab.path_original.setChecked(True)
     assert not tab.copy_preserve_structure.isEnabled()
+
+
+@pytest.mark.skipif(_EXIFTOOL is None, reason="ExifTool non disponibile")
+@pytest.mark.parametrize("unisci", [True, False])
+def test_riesportare_non_duplica_keyword_e_tag_ai(tab, tmp_path, unisci):
+    """Riesportare lo stesso XMP non deve raddoppiare dc:subject né i rami AI|Tags.
+
+    '-TAG=' seguito da '-TAG+=v' non svuota la lista in ExifTool: aggiunge ai valori
+    esistenti, quindi ogni export duplicava le keyword (anche con "unisci" spento).
+    """
+    items = _foto(tmp_path)[:1]
+    items[0].image_data["llm_tags"] = json.dumps(["mare", "barca"])
+    _imposta(tab, items, tmp_path, sidecar=True, copia=False, struttura=False)
+    tab.path_original.setChecked(True)
+    tab.xmp_merge_keywords.setChecked(unisci)
+    tab.xmp_overwrite_ai_tags.setChecked(True)
+    for _ in range(3):
+        tab._do_export()
+    xmp = Path(items[0].image_data["filepath"]).with_suffix(".xmp")
+    out = subprocess.run([_EXIFTOOL, "-j", "-XMP-dc:Subject", "-XMP-lr:HierarchicalSubject", str(xmp)],
+                         capture_output=True, text=True, check=True)
+    d = json.loads(out.stdout)[0]
+    soggetti = d.get("Subject")
+    soggetti = soggetti if isinstance(soggetti, list) else [soggetti]
+    gerarchia = d.get("HierarchicalSubject")
+    gerarchia = gerarchia if isinstance(gerarchia, list) else [gerarchia]
+    assert soggetti == ["tag2004"]
+    assert sorted(gerarchia) == ["AI|Tags|barca", "AI|Tags|mare"]
+
+
+@pytest.mark.skipif(_EXIFTOOL is None, reason="ExifTool non disponibile")
+def test_rimedio_issue_22_sovrascrive_tag_ai_e_testi_sbagliati(tab, tmp_path):
+    """Il rimedio consigliato: rigenerare e riesportare con "Sovrascrivi tag AI" attivo
+    e titolo/descrizione non preservati. I tag AI sbagliati spariscono, quelli scritti
+    a mano (dc:subject) restano."""
+    items = _foto(tmp_path)[:1]
+    d = items[0].image_data
+    d.update(llm_tags=json.dumps(["sbagliato"]), title="Titolo sbagliato",
+             description="Descrizione sbagliata")
+    _imposta(tab, items, tmp_path, sidecar=True, copia=False, struttura=False)
+    tab.path_original.setChecked(True)
+    tab._do_export()                                   # XMP "contaminato"
+
+    d.update(llm_tags=json.dumps(["giusto"]), title="Titolo giusto",
+             description="Descrizione giusta")
+    tab.xmp_overwrite_ai_tags.setChecked(True)
+    tab.xmp_preserve_title.setChecked(False)
+    tab.xmp_preserve_description.setChecked(False)
+    tab._do_export()
+
+    xmp = Path(d["filepath"]).with_suffix(".xmp")
+    out = subprocess.run([_EXIFTOOL, "-j", "-XMP-dc:Title", "-XMP-dc:Description", "-XMP-dc:Subject",
+                          "-XMP-lr:HierarchicalSubject", str(xmp)], capture_output=True, text=True, check=True)
+    r = json.loads(out.stdout)[0]
+    assert r["Title"] == "Titolo giusto"
+    assert r["Description"] == "Descrizione giusta"
+    assert r["HierarchicalSubject"] in ("AI|Tags|giusto", ["AI|Tags|giusto"])
+    assert r["Subject"] in ("tag2004", ["tag2004"])     # tag manuale conservato

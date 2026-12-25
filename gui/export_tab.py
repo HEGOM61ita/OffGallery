@@ -41,6 +41,24 @@ from i18n import t
 logger = logging.getLogger(__name__)
 
 
+def _assegna_lista_xmp(cmd, tag, valori):
+    """Aggiunge a cmd gli argomenti ExifTool che SOSTITUISCONO la lista XMP `tag`.
+
+    '-TAG=' seguito da '-TAG+=v' non svuota la lista: ExifTool aggiunge ai valori
+    già presenti, e ogni export raddoppiava keyword e rami AI|Tags (anche con
+    "unisci keyword" spento). Il primo '-TAG=v' sostituisce, i successivi
+    aggiungono; lista vuota → '-TAG=' cancella. I doppioni (maiuscole ignorate)
+    si scrivono una volta sola.
+    """
+    visti = set()
+    valori = [v for v in valori
+              if v and str(v).lower() not in visti and not visti.add(str(v).lower())]
+    if not valori:
+        cmd.append(f"-{tag}=")
+    for v in valori:
+        cmd.append(f"-{tag}={v}")
+
+
 def _csv_single_line(value):
     """Riduce un valore a una riga sola per l'export CSV.
 
@@ -1599,11 +1617,8 @@ class ExportTab(QWidget):
                         seen_kw.add(kw.lower())
                 keywords = merged_kws
 
-            # Azzera e riscrivi in un colpo solo (evita duplicati da += su valori preesistenti)
-            cmd.append("-XMP-dc:Subject=")
-            if keywords:
-                for kw in keywords:
-                    cmd.append(f"-XMP-dc:Subject+={kw}")
+            # Sostituisce la lista in un colpo solo (vedi _assegna_lista_xmp)
+            _assegna_lista_xmp(cmd, "XMP-dc:Subject", keywords or [])
 
             # TITLE
             title = image_item.image_data.get('title', '') or ''
@@ -1685,15 +1700,9 @@ class ExportTab(QWidget):
                 except Exception:
                     pass
 
-                cmd.append("-XMP-lr:HierarchicalSubject=")
-                for subject in existing_hier_emb:
-                    cmd.append(f"-XMP-lr:HierarchicalSubject+={subject}")
-                if bioclip_hier_path_emb:
-                    cmd.append(f"-XMP-lr:HierarchicalSubject+={bioclip_hier_path_emb}")
-                if geo_hierarchy:
-                    cmd.append(f"-XMP-lr:HierarchicalSubject+={geo_hierarchy}")
-                for llm_path in llm_hier_paths_emb:
-                    cmd.append(f"-XMP-lr:HierarchicalSubject+={llm_path}")
+                _assegna_lista_xmp(cmd, "XMP-lr:HierarchicalSubject",
+                                   list(existing_hier_emb) + [bioclip_hier_path_emb, geo_hierarchy]
+                                   + list(llm_hier_paths_emb))
 
             cmd.append(str(image_file))
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=30,
@@ -1784,10 +1793,8 @@ class ExportTab(QWidget):
 
             cmd = ["exiftool", "-overwrite_original", "-api", "Compact=OneDesc"]
 
-            # Azzera dc:Subject nella stessa cmd e riscrive: evita incoerenze tra due chiamate ExifTool separate
-            cmd.append("-XMP-dc:Subject=")
-            for kw in final_keywords:
-                cmd.append(f"-XMP-dc:Subject+={kw}")
+            # Sostituisce dc:Subject nella stessa cmd (vedi _assegna_lista_xmp)
+            _assegna_lista_xmp(cmd, "XMP-dc:Subject", final_keywords)
 
             # Comportamento per campo — tutti i flag
             do_preserve_rating = options['advanced'].get('xmp_preserve_rating', True)
@@ -1882,16 +1889,10 @@ class ExportTab(QWidget):
                     except Exception:
                         pass
 
-                # Scrittura unica: un solo "=" seguito da tutti i +=
-                cmd.append("-XMP-lr:HierarchicalSubject=")
-                for subject in existing_hier_base:
-                    cmd.append(f"-XMP-lr:HierarchicalSubject+={subject}")
-                if bioclip_hier_path:
-                    cmd.append(f"-XMP-lr:HierarchicalSubject+={bioclip_hier_path}")
-                if geo_hierarchy:
-                    cmd.append(f"-XMP-lr:HierarchicalSubject+={geo_hierarchy}")
-                for llm_path in llm_hier_paths:
-                    cmd.append(f"-XMP-lr:HierarchicalSubject+={llm_path}")
+                # Scrittura unica che sostituisce la lista (vedi _assegna_lista_xmp)
+                _assegna_lista_xmp(cmd, "XMP-lr:HierarchicalSubject",
+                                   list(existing_hier_base) + [bioclip_hier_path, geo_hierarchy]
+                                   + list(llm_hier_paths))
 
             cmd.append(str(sidecar_path))
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=30,
@@ -2201,6 +2202,9 @@ class ExportTab(QWidget):
                 "csv_exclude_gps": self.csv_exclude_gps.isChecked(),
                 "csv_exclude_exif": self.csv_exclude_exif.isChecked(),
                 "xmp_merge_keywords": self.xmp_merge_keywords.isChecked(),
+                # Mancava: la casella "Sovrascrivi tag AI" veniva salvata ma l'export
+                # non la riceveva mai, e i vecchi rami AI|Tags restavano nel file
+                "xmp_overwrite_ai_tags": self.xmp_overwrite_ai_tags.isChecked(),
                 "xmp_preserve_title": self.xmp_preserve_title.isChecked(),
                 "xmp_preserve_description": self.xmp_preserve_description.isChecked(),
                 "xmp_preserve_rating": self.xmp_preserve_rating.isChecked(),
