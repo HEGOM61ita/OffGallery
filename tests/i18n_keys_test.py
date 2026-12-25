@@ -67,3 +67,14 @@ def test_segnaposto_passati_nelle_chiamate():
             if _segnaposto(testo) - passati:
                 mancanti.append(f"{f.name}:{n.lineno} {n.args[0].value} manca {_segnaposto(testo) - passati}")
     assert mancanti == []
+
+
+def test_lingua_letta_dalla_chiave_giusta():
+    """L'app salva la lingua in ui.user_language: chi leggeva ui.language riceveva
+    sempre l'italiano (etichette plugin, filtri di ricerca) anche in inglese."""
+    sbagliate = []
+    for f in _FILES + sorted((ROOT / "plugins").rglob("*.py")):
+        testo = f.read_text(encoding="utf-8", errors="ignore")
+        if re.search(r"get\(\s*['\"]ui['\"].*?\)\.get\(\s*['\"]language['\"]", testo):
+            sbagliate.append(f.relative_to(ROOT).as_posix())
+    assert sbagliate == []

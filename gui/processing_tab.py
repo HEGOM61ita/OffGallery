@@ -2529,7 +2529,7 @@ class ProcessingTab(QWidget):
                         _app_cfg = _yaml_ui.safe_load(
                             (get_app_dir() / 'config_new.yaml').read_text(encoding='utf-8')
                         ) or {}
-                        _ui_lang = _app_cfg.get('ui', {}).get('language', 'it')
+                        _ui_lang = _app_cfg.get('ui', {}).get('user_language', 'it')  # chiave reale (era 'language')
                     except Exception:
                         pass
                     _geo_cfg_path = manifest.get('_dir', '') and \
@@ -2784,7 +2784,7 @@ class ProcessingTab(QWidget):
             _app_cfg = _yaml_oa.safe_load(
                 (get_app_dir() / 'config_new.yaml').read_text(encoding='utf-8')
             ) or {}
-            _ui_lang = _app_cfg.get('ui', {}).get('language', 'it')
+            _ui_lang = _app_cfg.get('ui', {}).get('user_language', 'it')  # chiave reale (era 'language')
         except Exception:
             pass
         _only_no_gps = False

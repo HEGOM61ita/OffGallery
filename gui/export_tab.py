@@ -773,7 +773,7 @@ class ExportTab(QWidget):
         try:
             with open(self.config_path, 'r', encoding='utf-8') as f:
                 _cfg = yaml.safe_load(f) or {}
-            _lang = _cfg.get('ui', {}).get('language', 'it')
+            _lang = _cfg.get('ui', {}).get('user_language', 'it')  # chiave reale (era 'language': sempre 'it')
         except Exception:
             _lang = 'it'
         manifests = []

@@ -267,7 +267,9 @@ def _read_lang() -> str:
             try:
                 import yaml  # type: ignore
                 cfg = yaml.safe_load(candidate.read_text(encoding='utf-8')) or {}
-                lang = cfg.get('ui', {}).get('language', 'it')
+                # La chiave scritta dall'app e' user_language: 'language' non esiste e dava
+                # sempre l'italiano anche con l'interfaccia in inglese
+                lang = cfg.get('ui', {}).get('user_language', 'it')
                 return lang if lang in ('it', 'en') else 'it'
             except Exception:
                 pass
