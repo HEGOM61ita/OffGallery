@@ -53,6 +53,9 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y tk-dev tcl-dev xvfb
           python -c "import tkinter, sys; print('Python', sys.version.split()[0], '- Tk', tkinter.TkVersion)"
+          # Diagnostica: quale libtk usa il _tkinter di setup-python
+          ldd "$(python -c 'import _tkinter; print(_tkinter.__file__)')" | grep -Ei "tk|tcl|X11"
+          ls "$pythonLocation/lib" | grep -Ei "tk|tcl" || true
 
       # 4. Installa PyInstaller in un virtualenv
       - name: Installa PyInstaller
@@ -116,7 +119,7 @@ jobs:
             # Diagnostica: backtrace del crash
             sudo apt-get install -y -qq gdb > /dev/null
             env -u LD_LIBRARY_PATH xvfb-run -a gdb -q -batch -ex "set follow-fork-mode child" \
-              -ex run -ex bt -ex "info sharedlibrary" --args B_INSTALLER/dist/OffGallerySetup 2>&1 | tail -80
+              -ex run -ex "bt 20" --args B_INSTALLER/dist/OffGallerySetup 2>&1 | grep -E "^#|SIG|signal" | head -30
             exit 1
           fi
           echo "OK: il binary si avvia e resta in esecuzione"
