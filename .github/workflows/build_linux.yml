@@ -1,10 +1,21 @@
 name: Build Linux Installer
 
-# Parte automaticamente ogni volta che viene creato un tag versione (es. v1.0.1)
+# Quando parte:
+# - tag versione (es. v1.0.60): compila e allega il binary alla Release del tag
+# - push su un branch ci/linux-*: compila e verifica soltanto (binary come artifact),
+#   per provare modifiche alla build senza toccare nessuna Release
+# - avvio manuale con un tag: ricompila e SOSTITUISCE il binary di una Release esistente
 on:
   push:
     tags:
       - 'v*.*.*'
+    branches:
+      - 'ci/linux-*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release esistente in cui sostituire OffGallerySetup (es. v1.0.59)"
+        required: true
 
 # Permessi necessari per caricare file sulla Release GitHub
 permissions:
@@ -12,39 +23,123 @@ permissions:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  # glibc più recente ammessa nel binary: quella di Ubuntu 22.04
+  MAX_GLIBC_MINOR: 35
 
 jobs:
   build-linux:
-    # Versione fissa: con ubuntu-latest (ora 26.04) il pacchetto python3.12 non esiste in apt
-    # e il binary risulterebbe legato a una glibc troppo recente per le distro piu' vecchie
-    runs-on: ubuntu-24.04
+    # NON usare ubuntu-latest né 24.04. PyInstaller non impacchetta la glibc:
+    # il binary e le librerie che contiene (libpython, libtk, libcrypto...)
+    # richiedono la glibc del runner. Compilata su 24.04 (glibc 2.39) la v1.0.59
+    # chiedeva GLIBC_2.38 e su Ubuntu 22.04 / Debian 12 / Mint 21 non partiva.
+    # Compilando sulla distro più vecchia supportata funziona anche sulle successive.
+    runs-on: ubuntu-22.04
 
     steps:
       # 1. Scarica il codice del repository sulla macchina Linux di GitHub
       - name: Checkout codice
         uses: actions/checkout@v4
 
-      # 2. Installa Python 3.12 e tkinter tramite apt (più affidabile di conda su CI)
-      - name: Installa Python e dipendenze di sistema
+      # 2. Python 3.12 dall'azione ufficiale: su 22.04 apt ha solo Python 3.10
+      #    (era il motivo del passaggio a 24.04, dove apt ha python3.12)
+      - name: Installa Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # 3. Librerie Tcl/Tk di sistema per tkinter, xvfb per la prova di avvio
+      - name: Installa dipendenze di sistema
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y python3.12 python3.12-tk python3.12-venv python3-pip
+          sudo apt-get install -y tk-dev tcl-dev xvfb
+          python -c "import tkinter, sys; print('Python', sys.version.split()[0], '- Tk', tkinter.TkVersion)"
 
-      # 3. Installa PyInstaller in un virtualenv
+      # 4. Installa PyInstaller in un virtualenv
       - name: Installa PyInstaller
         run: |
-          python3.12 -m venv .venv
+          python -m venv .venv
           .venv/bin/pip install --quiet pyinstaller
 
-      # 4. Esegue la build: PyInstaller legge lo .spec e produce il binary
+      # 5. Esegue la build: PyInstaller legge lo .spec e produce il binary
       - name: Compila OffGallerySetup (Linux)
         run: |
           cd B_INSTALLER
           ../.venv/bin/python -m PyInstaller OffGallerySetup_linux.spec --clean --noconfirm
           ls -lh dist/OffGallerySetup
 
-      # 5. Allega il binary alla Release GitHub (nome fisso per compatibilità link sito)
+      # 6. Verifica glibc su TUTTO il contenuto: bootloader e librerie impacchettate.
+      #    Guardare solo il bootloader non basta: è libpython (e simili) a chiedere
+      #    la glibc più recente. Se il passo fallisce il binary non girerebbe su 22.04.
+      - name: Verifica compatibilità glibc
+        run: |
+          .venv/bin/python - B_INSTALLER/dist/OffGallerySetup <<'EOF'
+          import os, re, sys
+          from PyInstaller.archive.readers import CArchiveReader
+          limite = int(os.environ["MAX_GLIBC_MINOR"])
+          pat = re.compile(rb"GLIBC_2\.(\d+)")
+          def massimo(dati):
+              v = [int(x) for x in pat.findall(dati)]
+              return max(v) if v else 0
+          path = sys.argv[1]
+          with open(path, "rb") as f:
+              elementi = [("(bootloader)", massimo(f.read()[:300000]))]
+          arc = CArchiveReader(path)
+          for nome in arc.toc:
+              try:
+                  dati = arc.extract(nome)
+              except Exception:
+                  continue
+              if dati and dati[:4] == b"\x7fELF":
+                  elementi.append((nome, massimo(dati)))
+          elementi.sort(key=lambda e: -e[1])
+          for nome, v in elementi[:5]:
+              print(f"GLIBC_2.{v}  {nome}")
+          troppo = [(n, v) for n, v in elementi if v > limite]
+          if troppo:
+              print(f"ERRORE: {len(troppo)} file richiedono una glibc > 2.{limite}")
+              sys.exit(1)
+          print(f"OK: {len(elementi)} file ELF, tutti compatibili con glibc 2.{limite}")
+          EOF
+
+      # 7. Prova di avvio reale: il binary deve aprire la finestra e restare attivo.
+      #    timeout lo chiude dopo 20 s (codice 124 = era ancora in esecuzione: bene).
+      - name: Prova di avvio
+        run: |
+          set +e
+          HOME="$RUNNER_TEMP/home" && mkdir -p "$HOME"
+          xvfb-run -a timeout 20 B_INSTALLER/dist/OffGallerySetup > avvio.log 2>&1
+          codice=$?
+          cat avvio.log
+          if [ "$codice" -ne 124 ]; then
+            echo "ERRORE: il binary è terminato subito (codice $codice)"
+            exit 1
+          fi
+          echo "OK: il binary si avvia e resta in esecuzione"
+
+      # 8. Controllo librerie Qt del preflight, eseguito su una vera Linux
+      - name: Prova controllo librerie Qt
+        run: |
+          cd B_INSTALLER
+          python -c "from utils.preflight import check_qt_libs, _distro_family; print(_distro_family(), check_qt_libs())"
+
+      # 9a. Branch ci/linux-*: il binary resta come artifact scaricabile, nessuna Release
+      - name: Salva binary come artifact
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')
+        uses: actions/upload-artifact@v4
+        with:
+          name: OffGallerySetup-linux
+          path: B_INSTALLER/dist/OffGallerySetup
+
+      # 9b. Tag: allega il binary alla Release (nome fisso per compatibilità link sito)
       - name: Carica binary sulla Release GitHub
+        if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           files: B_INSTALLER/dist/OffGallerySetup
+
+      # 9c. Avvio manuale: sostituisce il binary in una Release già pubblicata
+      - name: Sostituisci binary nella Release indicata
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ inputs.tag }}" B_INSTALLER/dist/OffGallerySetup --clobber
