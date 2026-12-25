@@ -1123,10 +1123,10 @@ class GalleryTab(QWidget):
                     genus = taxonomy[5] if len(taxonomy) > 5 else ''
                     species_ep = taxonomy[6] if len(taxonomy) > 6 else ''
                     species_name = f"{genus} {species_ep}".strip() if genus else ''
-                    bio_results.append(f"✅ {item.image_data.get('filename', '')}: {species_name or 'classe identificata'}")
+                    bio_results.append(f"✅ {item.image_data.get('filename', '')}: {species_name or t('gallery.bio.class_found')}")
                 else:
                     not_found += 1
-                    bio_results.append(f"❌ {item.image_data.get('filename', '')}: nessuna specie trovata")
+                    bio_results.append(f"❌ {item.image_data.get('filename', '')}: {t('gallery.bio.no_species')}")
 
             progress.setValue(len(items) + 1)
             db_manager.close()
@@ -1788,7 +1788,7 @@ class GalleryTab(QWidget):
                     target_card._import_from_xmp_with_refresh([target_card])
                     
                     if self.parent_window:
-                        self.parent_window.update_status(f"Sincronizzati metadati XMP per {filepath.name}")
+                        self.parent_window.update_status(t("gallery.status.xmp_synced", name=filepath.name))
                         self.parent_window.log_info(f"Reimportazione XMP completata: {filepath.name}")
                 else:
                     if self.parent_window:

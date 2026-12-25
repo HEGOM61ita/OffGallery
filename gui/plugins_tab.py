@@ -372,7 +372,7 @@ class PluginCard(QFrame):
         self.lbl_dl_counter.hide()
         progress_row.addWidget(self.lbl_dl_counter)
 
-        self.btn_dl_stop = QPushButton("✕ Interrompi")
+        self.btn_dl_stop = QPushButton(t("plugins.btn.stop"))
         self.btn_dl_stop.setFixedWidth(100)
         self.btn_dl_stop.setStyleSheet(
             f"QPushButton {{ background-color: {_COLORS['grafite_light']}; "
@@ -422,7 +422,7 @@ class PluginCard(QFrame):
 
         # Plugin senza DB (es. Meteo che usa cache on-demand) — mostra sempre abilitato
         if not requires_db:
-            self.lbl_db.setText("Nessun database richiesto — dati recuperati on-demand")
+            self.lbl_db.setText(t("plugins.label.no_db_needed"))
             self.lbl_db.setStyleSheet(f"font-size: 11px; color: {_COLORS['grigio_medio']};")
             self.btn_db.hide()
             self.btn_start.setEnabled(True)
@@ -479,8 +479,8 @@ class PluginCard(QFrame):
             if hasattr(mod, "is_database_present") and mod.is_database_present():
                 plugin_name = self._manifest.get("name", "Plugin")
                 reply = QMessageBox.question(
-                    self, "Aggiorna database",
-                    f"Il database {plugin_name} è già presente.\nVuoi verificare e aggiornare?",
+                    self, t("plugins.msg.update_db_title"),
+                    t("plugins.msg.update_db", name=plugin_name),
                     QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                 )
                 if reply != QMessageBox.StandardButton.Yes:
@@ -504,7 +504,7 @@ class PluginCard(QFrame):
         self.progress_bar.show()
         self.lbl_dl_counter.setText("")
         self.lbl_dl_counter.show()
-        self.lbl_dl_status.setText("Inizializzazione...")
+        self.lbl_dl_status.setText(t("plugins.status.initialising"))
         self.lbl_dl_status.show()
         self.btn_dl_stop.show()
         self._dl_start_time = None
@@ -558,7 +558,7 @@ class PluginCard(QFrame):
         """Interrompe il download in corso."""
         if self._download_worker and self._download_worker.isRunning():
             self._download_worker.stop()
-            self.lbl_dl_status.setText("Interruzione in corso...")
+            self.lbl_dl_status.setText(t("plugins.status.stopping"))
             self.btn_dl_stop.setEnabled(False)
             # Attende al massimo 20s; se il thread non esce, lo termina forzatamente
             if not self._download_worker.wait(20000):
@@ -616,7 +616,7 @@ class PluginCard(QFrame):
         """Chiamato in caso di errore nel download."""
         self.progress_bar.hide()
         self.lbl_dl_counter.hide()
-        self.lbl_dl_status.setText(f"Errore: {msg}")
+        self.lbl_dl_status.setText(t("plugins.status.error", error=msg))
         self.btn_dl_stop.hide()
         self.btn_dl_stop.setEnabled(True)
         self.btn_db.setEnabled(True)
@@ -760,8 +760,7 @@ class PluginCard(QFrame):
                 plugin_name = self._manifest.get("name", "Plugin")
                 QMessageBox.warning(
                     self, plugin_name,
-                    "Nessuna foto selezionata in Gallery.\n"
-                    "Seleziona almeno una foto prima di avviare.",
+                    t("plugins.msg.no_gallery_selection"),
                 )
                 return
             import tempfile
@@ -803,7 +802,7 @@ class PluginCard(QFrame):
             self.progress_bar.setRange(0, 100)
             self.progress_bar.setValue(0)
             self.progress_bar.show()
-            self.lbl_dl_counter.setText("In elaborazione...")
+            self.lbl_dl_counter.setText(t("plugins.status.processing"))
             self.lbl_dl_counter.show()
             self.lbl_dl_status.setText("")
             self.lbl_dl_status.hide()
@@ -844,7 +843,7 @@ class PluginCard(QFrame):
 
             plugin_name = self._manifest.get("name", "Plugin")
             if not dir_counts:
-                QMessageBox.information(self, plugin_name, "Nessuna directory nel database.")
+                QMessageBox.information(self, plugin_name, t("plugins.msg.no_dirs"))
                 return ""
 
             dlg = DirectoryTreeDialog(dir_counts, parent=self)
@@ -870,7 +869,7 @@ class PluginCard(QFrame):
         """Mostra riepilogo finale dell'elaborazione."""
         self.lbl_dl_status.setStyleSheet(f"font-size: 10px; color: {_COLORS['ambra_light']};")
         self.lbl_dl_status.setText(
-            f"✅ {total} foto  —  {matched} processate  —  {not_matched} saltate"
+            t("plugins.status.summary", total=total, matched=matched, skipped=not_matched)
         )
         self.lbl_dl_status.show()
 
@@ -915,7 +914,7 @@ class PromptContextConfigDialog(QDialog):
 
         icon = manifest.get('icon', '📋')
         name = manifest.get('name', 'Contesto Prompt')
-        self.setWindowTitle(f"{icon} {name} — Configurazione")
+        self.setWindowTitle(t("plugins.dialog.config_title", icon=icon, name=name))
         self.setMinimumWidth(700)
         self.setMinimumHeight(520)
         self.setModal(True)
@@ -968,7 +967,7 @@ class PromptContextConfigDialog(QDialog):
         )
 
         # --- Sezione preset ---
-        preset_group = QGroupBox("Preset disponibili")
+        preset_group = QGroupBox(t("plugins.group.presets"))
         preset_group.setStyleSheet(_grp_style)
         preset_outer = QVBoxLayout(preset_group)
         preset_outer.setContentsMargins(6, 10, 6, 6)
@@ -996,18 +995,18 @@ class PromptContextConfigDialog(QDialog):
             f"  border: 1px solid {_COLORS['grafite_light']}; font-size: 10px;"
             f"  font-family: Consolas, monospace; }}"
         )
-        self._preview.setPlaceholderText("Seleziona un preset per vedere il contenuto…")
+        self._preview.setPlaceholderText(t("plugins.placeholder.preset_preview"))
         split_row.addWidget(self._preview, stretch=1)
         preset_outer.addLayout(split_row)
 
         btn_row = QHBoxLayout()
-        self._lbl_active = QLabel("Nessun preset attivo")
+        self._lbl_active = QLabel(t("plugins.label.no_active_preset"))
         self._lbl_active.setStyleSheet(
             f"font-size: 11px; color: {_COLORS['grigio_medio']}; font-style: italic;"
         )
         btn_row.addWidget(self._lbl_active, stretch=1)
 
-        self._btn_activate = QPushButton("✅ Attiva")
+        self._btn_activate = QPushButton(t("plugins.btn.activate"))
         self._btn_activate.setFixedWidth(80)
         self._btn_activate.setEnabled(False)
         self._btn_activate.clicked.connect(self._on_activate)
@@ -1019,7 +1018,7 @@ class PromptContextConfigDialog(QDialog):
         )
         btn_row.addWidget(self._btn_activate)
 
-        self._btn_delete = QPushButton("🗑 Elimina")
+        self._btn_delete = QPushButton(t("plugins.btn.delete"))
         self._btn_delete.setFixedWidth(80)
         self._btn_delete.setEnabled(False)
         self._btn_delete.clicked.connect(self._on_delete)
@@ -1034,22 +1033,21 @@ class PromptContextConfigDialog(QDialog):
         layout.addWidget(preset_group)
 
         # --- Sezione genera nuovo ---
-        gen_group = QGroupBox("Genera nuovo preset con LLM")
+        gen_group = QGroupBox(t("plugins.group.generate"))
         gen_group.setStyleSheet(_grp_style)
         gen_outer = QVBoxLayout(gen_group)
         gen_outer.setContentsMargins(6, 10, 6, 6)
         gen_outer.setSpacing(6)
 
         gen_outer.addWidget(QLabel(
-            "Descrivi il tuo archivio fotografico in italiano:",
+            t("plugins.label.describe_archive"),
             styleSheet=f"font-size: 11px; color: {_COLORS['grigio_medio']};"
         ))
 
         self._gen_input = QTextEdit()
         self._gen_input.setFixedHeight(60)
         self._gen_input.setPlaceholderText(
-            "Es: Archivio naturalistico di uccelli migratori del Mediterraneo, "
-            "con focus su comportamento e habitat riproduttivo…"
+            t("plugins.placeholder.describe_archive")
         )
         self._gen_input.setStyleSheet(
             f"QTextEdit {{ background: {_COLORS['grafite']}; color: {_COLORS['grigio_chiaro']};"
@@ -1058,7 +1056,7 @@ class PromptContextConfigDialog(QDialog):
         gen_outer.addWidget(self._gen_input)
 
         gen_btn_row = QHBoxLayout()
-        self._btn_generate = QPushButton("⚡ Genera con LLM")
+        self._btn_generate = QPushButton(t("plugins.btn.generate"))
         self._btn_generate.setFixedWidth(140)
         self._btn_generate.clicked.connect(self._on_generate)
         self._btn_generate.setStyleSheet(
@@ -1083,7 +1081,7 @@ class PromptContextConfigDialog(QDialog):
 
         save_row = QHBoxLayout()
         self._gen_name_input = QLineEdit()
-        self._gen_name_input.setPlaceholderText("Nome del preset (es. Uccelli Sardegna)…")
+        self._gen_name_input.setPlaceholderText(t("plugins.placeholder.preset_name"))
         self._gen_name_input.setVisible(False)
         self._gen_name_input.setStyleSheet(
             f"QLineEdit {{ background: {_COLORS['grafite']}; color: {_COLORS['grigio_chiaro']};"
@@ -1092,7 +1090,7 @@ class PromptContextConfigDialog(QDialog):
         )
         save_row.addWidget(self._gen_name_input, stretch=1)
 
-        self._btn_save_gen = QPushButton("💾 Salva preset")
+        self._btn_save_gen = QPushButton(t("plugins.btn.save_preset"))
         self._btn_save_gen.setFixedWidth(110)
         self._btn_save_gen.setVisible(False)
         self._btn_save_gen.clicked.connect(self._on_save_generated)
@@ -1108,7 +1106,7 @@ class PromptContextConfigDialog(QDialog):
         # Bottone chiudi
         close_row = QHBoxLayout()
         close_row.addStretch()
-        close_btn = QPushButton("Chiudi")
+        close_btn = QPushButton(t("plugins.btn.close"))
         close_btn.setFixedWidth(80)
         close_btn.setStyleSheet(
             f"QPushButton {{ background: {_COLORS['grafite_light']}; color: {_COLORS['grigio_chiaro']};"
@@ -1208,7 +1206,7 @@ class PromptContextConfigDialog(QDialog):
             if p.get('id') == preset_id:
                 name = f"{p.get('icon', '')} {p.get('name', preset_id)}".strip()
                 break
-        self._lbl_active.setText(f"✅ Attivo: {name}")
+        self._lbl_active.setText(t("plugins.label.active_preset", name=name))
         self._lbl_active.setStyleSheet(f"font-size: 11px; color: {_COLORS['verde']};")
 
     # ── generazione ──────────────────────────────────────────────────────────
@@ -1229,7 +1227,7 @@ class PromptContextConfigDialog(QDialog):
             logger.warning(f"Impossibile leggere la configurazione: {e}", exc_info=True)
             cfg = {}
 
-        self._btn_generate.setText("⏳ Generazione…")
+        self._btn_generate.setText(t("plugins.btn.generating"))
         self._btn_generate.setEnabled(False)
         QApplication.processEvents()
 
@@ -1244,10 +1242,10 @@ class PromptContextConfigDialog(QDialog):
             if type(e).__name__ == 'PresetGenerationError':
                 error_message = str(e)
             else:
-                error_message = f"Generazione non riuscita: {e}"
+                error_message = t("plugins.msg.generation_failed_detail", error=e)
             logger.warning(f"Errore generazione preset: {e}", exc_info=True)
 
-        self._btn_generate.setText("⚡ Genera con LLM")
+        self._btn_generate.setText(t("plugins.btn.generate"))
         self._btn_generate.setEnabled(True)
 
         if result:
@@ -1260,7 +1258,7 @@ class PromptContextConfigDialog(QDialog):
         else:
             self._gen_preview.setReadOnly(True)    # un messaggio d'errore non si corregge
             self._gen_preview.setPlainText(
-                f"⚠️ {error_message or 'Generazione non riuscita.'}"
+                f"⚠️ {error_message or t('plugins.msg.generation_failed')}"
             )
             self._gen_preview.setVisible(True)
             self._gen_name_input.setVisible(False)
@@ -1358,7 +1356,7 @@ class PromptContextPluginCard(QFrame):
         )
         header_row.addWidget(self._lbl_active)
 
-        btn_configure = QPushButton("Configura ▸")
+        btn_configure = QPushButton(t("plugins.btn.configure"))
         btn_configure.setFixedWidth(100)
         btn_configure.setStyleSheet(
             f"QPushButton {{ background-color: {_COLORS['grafite_light']}; "
@@ -1505,7 +1503,7 @@ class LLMPluginCard(QFrame):
         status_row = QHBoxLayout()
         status_row.setSpacing(6)
 
-        self.lbl_status = QLabel("⏳ Verifica connessione...")
+        self.lbl_status = QLabel(t("plugins.status.checking"))
         self.lbl_status.setStyleSheet(
             f"font-size: 11px; color: {_COLORS['grigio_medio']};"
         )
@@ -1529,7 +1527,7 @@ class LLMPluginCard(QFrame):
         endpoint = llm_cfg.get('endpoint', '').strip() or self._manifest.get("default_endpoint", "")
         health_path = self._manifest.get("health_check_path", "")
         if not endpoint or not health_path:
-            self.lbl_status.setText("⚠️ Endpoint non configurato")
+            self.lbl_status.setText(t("plugins.status.no_endpoint"))
             return
 
         url = endpoint.rstrip("/") + health_path
@@ -1555,12 +1553,12 @@ class LLMPluginCard(QFrame):
             except Exception:
                 return
             if ok:
-                self.lbl_status.setText("✅ Backend attivo e raggiungibile")
+                self.lbl_status.setText(t("plugins.status.backend_ok"))
                 self.lbl_status.setStyleSheet(
                     f"font-size: 11px; color: {_COLORS['verde']};"
                 )
             else:
-                self.lbl_status.setText("❌ Backend non raggiungibile")
+                self.lbl_status.setText(t("plugins.status.backend_down"))
                 self.lbl_status.setStyleSheet(
                     f"font-size: 11px; color: {_COLORS['rosso']};"
                 )

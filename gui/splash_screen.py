@@ -453,7 +453,7 @@ def _ensure_llm_backend(config: dict, splash: "SplashScreen"):
         ollama_exe = _find_exe([p for p in candidates if p])
 
         if ollama_exe:
-            splash.add_log("🚀 Avvio Ollama in background...")
+            splash.add_log(t("splash.log.ollama_starting"))
             subprocess.Popen(
                 [ollama_exe, "serve"],
                 stdout=subprocess.DEVNULL,
@@ -463,11 +463,11 @@ def _ensure_llm_backend(config: dict, splash: "SplashScreen"):
             for _ in range(15):
                 time.sleep(1)
                 if _is_up(f"{api_url}/api/tags"):
-                    splash.add_log("✅ Ollama avviato correttamente")
+                    splash.add_log(t("splash.log.ollama_started"))
                     return
-            splash.add_log("⚠️ Ollama non risponde dopo 15 secondi — LLM disabilitato")
+            splash.add_log(t("splash.log.ollama_timeout"))
         elif backend == 'ollama':
-            splash.add_log("⚠️ Ollama non trovato nel sistema — LLM disabilitato")
+            splash.add_log(t("splash.log.ollama_missing"))
 
     if backend in ('lmstudio', 'auto'):
         api_url = endpoint if endpoint else 'http://localhost:1234'
@@ -483,10 +483,10 @@ def _ensure_llm_backend(config: dict, splash: "SplashScreen"):
         lms_exe = _find_exe([p for p in candidates if p])
 
         if lms_exe:
-            splash.add_log("⚠️ LM Studio è installato ma il server locale non è attivo.")
-            splash.add_log("   Aprilo, vai in 'Local Server' e avvia il server, poi riavvia OffGallery.")
+            splash.add_log(t("splash.log.lms_server_off"))
+            splash.add_log(t("splash.log.lms_server_hint"))
         elif backend == 'lmstudio':
-            splash.add_log("⚠️ LM Studio non trovato nel sistema — LLM disabilitato")
+            splash.add_log(t("splash.log.lms_missing"))
 
 
 def run_with_splash():

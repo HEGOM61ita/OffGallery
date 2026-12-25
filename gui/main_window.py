@@ -954,12 +954,12 @@ class MainWindow(QMainWindow):
         """Gestisce completamento ricerca"""
         self.gallery_tab.display_results(results)
         self.tabs.setCurrentIndex(3)
-        self.update_status(f"Mostrati {len(results)} risultati")
+        self.update_status(t("main.status.results_shown", n=len(results)))
 
     def on_export_completed(self, count, format_type):
         """Gestisce completamento export"""
         try:
-            self.update_status(f"Export {format_type} completato: {count} file")
+            self.update_status(t("main.status.export_done", fmt=format_type, n=count))
         
             if format_type == 'XMP' and count > 0:
                 selected = self.get_selected_gallery_items()
@@ -970,7 +970,7 @@ class MainWindow(QMainWindow):
         except Exception as e:
             logger.error(f"Errore on_export_completed: {e}", exc_info=True)
             try:
-                self.update_status(f"Export completato con errori: {count} file")
+                self.update_status(t("main.status.export_errors", n=count))
             except Exception:
                 pass
 
@@ -1001,28 +1001,28 @@ class MainWindow(QMainWindow):
         about_box = QMessageBox(self)
         about_box.setWindowTitle(t("main.dialog.about_title"))
         about_box.setTextFormat(Qt.TextFormat.RichText)
+        # Link e testi calcolati fuori dall'f-string: compatibile anche con Python < 3.12
+        _link_gh = ('<a href="https://github.com/HEGOM61ita/OffGallery" '
+                    'style="color: ' + COLORS['grigio_medio'] + ';">GitHub</a>')
+        _about = {'tagline': t('main.about.tagline'), 'summary': t('main.about.summary'),
+                  'features': t('main.about.features')}
+        _about['source'] = t('main.about.source', link=_link_gh)
         about_box.setText(f"""
             <div style="text-align: center;">
             <h2 style="color: {COLORS['blu_petrolio_light']};">OffGallery</h2>
-            <p style="font-size: 12px;"><b>Catalogazione e Ricerca AI Offline</b></p>
+            <p style="font-size: 12px;"><b>{_about['tagline']}</b></p>
             <hr>
             <p style="font-size: 11px; color: {COLORS['grigio_medio']};">
-            Sistema completo di catalogazione fotografica<br>
-            100% offline e privacy-first
+            {_about['summary']}
             </p>
             <hr>
             <p style="font-size: 11px;">
-            • Embedding SigLIP + DINOv2<br>
-            • BioCLIP flora/fauna (~450k specie)<br>
-            • Ricerca semantica e visiva<br>
-            • EXIF completi + GPS
+            {_about['features']}
             </p>
             <hr>
             <p style="font-size: 10px; color: {COLORS['ambra']};">© 2024–2026 Michele Mulè — GNU AGPLv3</p>
             <p style="font-size: 9px; color: {COLORS['grigio_medio']};">
-            Il codice sorgente è disponibile su
-            <a href="https://github.com/HEGOM61ita/OffGallery" style="color: {COLORS['grigio_medio']};">GitHub</a>.
-            Licenze componenti di terze parti: file THIRD_PARTY.md incluso nella distribuzione.
+            {_about['source']}
             </p>
             </div>
         """)
@@ -1162,48 +1162,31 @@ class MainWindow(QMainWindow):
 
             # Un percorso sotto l'altro con "diventa": la freccia da sola non
             # dice in che verso si legge.
-            righe = "\n".join(f"    {v}\n    diventa  {n}" for v, n in info['radici'])
+            righe = "\n".join(f"    {v}\n    {t('main.migrate.becomes')}  {n}" for v, n in info['radici'])
             peso = dimensione_mb(db_path)
 
             box = QMessageBox(self)
             box.setIcon(QMessageBox.Icon.Question)
-            box.setWindowTitle("Cartelle doppie nell'archivio")
+            box.setWindowTitle(t("main.migrate.title"))
             n_radici = len(info['radici'])
-            quante = ("Una cartella del tuo archivio risulta" if n_radici == 1
-                      else f"{n_radici} cartelle del tuo archivio risultano")
             box.setText(
-                f"{quante} registrata due volte, e <b>{info['record']} immagini</b> "
-                f"sono finite sotto il doppione."
-                if n_radici == 1 else
-                f"{quante} registrate due volte, e <b>{info['record']} immagini</b> "
-                f"sono finite sotto i doppioni."
+                t("main.migrate.text_one", n=info['record']) if n_radici == 1
+                else t("main.migrate.text_many", roots=n_radici, n=info['record'])
             )
-            box.setInformativeText(
-                f"Succede perché Windows a volte scrive lo stesso percorso con "
-                f"le maiuscole e a volte con le minuscole. Per OffGallery "
-                f"diventano due cartelle diverse, e in Export e Ricerca "
-                f"l'archivio appare diviso in due.\n\n"
-                f"Con \"Allinea\" ogni doppione torna a essere una cartella "
-                f"sola:\n{righe}\n\n"
-                f"Le foto sul disco non vengono spostate né modificate, e tag, "
-                f"descrizioni, titoli e punteggi restano come sono.\n\n"
-                f"È un\'operazione da fare una volta sola."
-            )
+            box.setInformativeText(t("main.migrate.info", rows=righe))
 
             chk = QCheckBox(
-                f"Salva prima una copia di sicurezza dell'archivio ({peso:.0f} MB)" if peso
-                else "Salva prima una copia di sicurezza dell'archivio"
+                t("main.migrate.backup_size", mb=f"{peso:.0f}") if peso
+                else t("main.migrate.backup")
             )
             chk.setChecked(True)
             chk.setToolTip(
-                "Consigliato. Toglila solo se hai già una copia tua: il file "
-                "viene salvato accanto all'archivio e puoi cancellarlo quando "
-                "hai visto che è tutto a posto."
+                t("main.migrate.backup_tip")
             )
             box.setCheckBox(chk)
 
-            btn_si = box.addButton("Allinea", QMessageBox.ButtonRole.AcceptRole)
-            box.addButton("Non ora", QMessageBox.ButtonRole.RejectRole)
+            btn_si = box.addButton(t("main.migrate.btn_align"), QMessageBox.ButtonRole.AcceptRole)
+            box.addButton(t("main.migrate.btn_later"), QMessageBox.ButtonRole.RejectRole)
             box.setDefaultButton(btn_si)
             box.exec()
 
@@ -1215,24 +1198,16 @@ class MainWindow(QMainWindow):
             corretti = migrate_database(self.db_manager.conn, db_path, backup=fare_backup)
 
             if corretti:
-                nota = ("\n\nLa copia di sicurezza è salvata accanto "
-                        "all'archivio: puoi cancellarla quando hai visto che "
-                        "è tutto a posto.") if fare_backup else ""
+                nota = t("main.migrate.backup_note") if fare_backup else ""
                 QMessageBox.information(
-                    self, "Fatto",
-                    f"{corretti} immagini rimesse nella cartella giusta.\n\n"
-                    f"In Export e Ricerca l'archivio non è più diviso in due. "
-                    f"Questo avviso non tornerà più.{nota}"
+                    self, t("main.migrate.done_title"),
+                    t("main.migrate.done", n=corretti) + nota
                 )
             else:
                 # migrate_database ha rinunciato: quasi sempre backup fallito
                 QMessageBox.warning(
-                    self, "Operazione non riuscita",
-                    "Non è stato possibile completare l'operazione: "
-                    "l'archivio non è stato modificato.\n\n"
-                    "Di solito succede quando manca spazio sul disco per la "
-                    "copia di sicurezza. Puoi riprovare al prossimo avvio; "
-                    "nel frattempo OffGallery funziona normalmente."
+                    self, t("main.migrate.failed_title"),
+                    t("main.migrate.failed")
                 )
         except Exception as e:
             # Un problema qui non deve impedire l'avvio dell'applicazione

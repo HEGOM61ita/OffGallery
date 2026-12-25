@@ -2496,7 +2496,7 @@ class ProcessingTab(QWidget):
                 if is_geo_enricher:
                     chk.setChecked(True)
                     chk.setEnabled(False)
-                    chk.setToolTip(f"{plugin_name} — sempre attivo")
+                    chk.setToolTip(t("processing.tooltip.plugin_always_on", name=plugin_name))
                     # Spunta visibile anche qui: "image: url(none)" la
                     # sopprimeva, lasciando un quadratino pieno. Il colore
                     # resta diverso dall'ambra delle altre caselle perche'
@@ -2512,7 +2512,7 @@ class ProcessingTab(QWidget):
                     )
                     chk_lay.addWidget(chk)
                 else:
-                    chk.setToolTip(f"Abilita {plugin_name}")
+                    chk.setToolTip(t("processing.tooltip.plugin_enable", name=plugin_name))
                     chk_lay.addWidget(chk)
                 row_lay.addWidget(chk_container)
 
@@ -2559,7 +2559,7 @@ class ProcessingTab(QWidget):
                     # della label plugin, colore diverso). Aggiornata in on_activated().
                     lang_lbl = QLabel(self._bionomen_lang_sigla())
                     lang_lbl.setStyleSheet("font-size: 11px; font-weight: bold; color: #3FA66A;")
-                    lang_lbl.setToolTip("Lingua nome comune BioNomen")
+                    lang_lbl.setToolTip(t("processing.tooltip.bionomen_lang"))
                     row_lay.addWidget(lang_lbl)
                     self._bionomen_lang_label = lang_lbl
                     if short_desc:
@@ -2619,7 +2619,7 @@ class ProcessingTab(QWidget):
 
         lbl = QLabel("📋")
         lbl.setFixedWidth(18)
-        lbl.setToolTip("Contesto prompt LLM")
+        lbl.setToolTip(t("processing.tooltip.prompt_context"))
         row_lay.addWidget(lbl)
 
         from PyQt6.QtWidgets import QComboBox as _QCB
@@ -2631,7 +2631,7 @@ class ProcessingTab(QWidget):
             "QComboBox::drop-down { border: none; }"
             "QComboBox QAbstractItemView { background: #2a2a2a; color: #ccc; }"
         )
-        combo.setToolTip("Preset contesto prompt — arricchisce le descrizioni LLM con istruzioni di dominio")
+        combo.setToolTip(t("processing.tooltip.prompt_preset"))
 
         combo.addItem("⬜ Standard", "")
         for p in presets:
@@ -3848,7 +3848,7 @@ class ProcessingTab(QWidget):
             self,
             t("processing.dialog.select_catalog"),
             str(Path.home()),
-            "Catalogo Lightroom (*.lrcat);;Tutti i file (*.*)"
+            t("processing.filter.lrcat")
         )
         if not path:
             return
@@ -3878,8 +3878,8 @@ class ProcessingTab(QWidget):
 
             # Aggiorna status
             self.scan_label.setText(
-                f"Catalogo: {stats['found_on_disk']} immagini disponibili "
-                f"({stats['total_in_catalog']} nel catalogo)"
+                t("processing.label.catalog_stats", found=stats['found_on_disk'],
+                  total=stats['total_in_catalog'])
             )
             self.images_to_process_count = stats['found_on_disk']
             self.update_start_button_state()
@@ -3906,7 +3906,7 @@ class ProcessingTab(QWidget):
 
         except Exception as e:
             logger.error(f"Errore refresh: {e}")
-            self.scan_label.setText(f"❌ Errore refresh: {e}")
+            self.scan_label.setText(t("processing.label.refresh_error", error=e))
 
     def scan_directory(self):
         """Scansiona directory per contare immagini NON processate"""
@@ -4364,22 +4364,17 @@ class ProcessingTab(QWidget):
         for k in model_keys:
             bar = _bar_map.get(k)
             if bar is not None:
-                bar.setToolTip("Modello non caricato — questa fase viene saltata")
+                bar.setToolTip(t("processing.tooltip.model_not_loaded"))
                 bar.setStyleSheet("""
                     QProgressBar { border: 1px solid #555; background: #2a2a2a;
                                    border-radius: 3px; max-height: 8px; }
                 """)
 
         msg = QMessageBox(self)
-        msg.setWindowTitle("Modelli non disponibili")
+        msg.setWindowTitle(t("processing.msg.models_missing_title"))
         msg.setIcon(QMessageBox.Icon.Warning)
         msg.setText(
-            f"<b>Questi modelli sono selezionati ma non risultano installati:</b>"
-            f"<br><br>{elenco}<br><br>"
-            f"L'elaborazione prosegue <b>saltando</b> queste fasi: i dati "
-            f"corrispondenti non verranno generati.<br><br>"
-            f"Per installarli: apri <b>OffGallery Manager</b> → sezione "
-            f"<b>Modelli AI</b> → pulsante <b>Scarica</b> accanto al modello."
+            t("processing.msg.models_missing", models=elenco)
         )
         msg.setStandardButtons(QMessageBox.StandardButton.Ok)
         msg.exec()
@@ -4408,13 +4403,10 @@ class ProcessingTab(QWidget):
 
         # Popup bloccante — l'utente deve leggere e confermare
         msg = QMessageBox(self)
-        msg.setWindowTitle("Errore GPU — Elaborazione interrotta")
+        msg.setWindowTitle(t("processing.msg.gpu_crash_title"))
         msg.setIcon(QMessageBox.Icon.Critical)
         msg.setText(
-            f"<b>La GPU ha subito un crash (device removed / TDR).</b><br><br>"
-            f"Modello coinvolto: <b>{model_key.upper()}</b><br><br>"
-            f"L'elaborazione è stata interrotta per evitare blocchi indefiniti.<br>"
-            f"Riavvia l'applicazione per ripristinare la GPU."
+            t("processing.msg.gpu_crash", model=model_key.upper())
         )
         msg.setStandardButtons(QMessageBox.StandardButton.Ok)
         msg.exec()

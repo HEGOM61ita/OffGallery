@@ -19,6 +19,7 @@ from PyQt6.QtCore import Qt, QThread, QObject, pyqtSignal
 from PyQt6.QtGui import QFont, QColor, QPainter
 from gui.directory_dialog import DirectoryTreeWidget
 from utils.paths import get_app_dir
+from i18n import t
 
 _MESI_IT = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"]
 
@@ -132,7 +133,8 @@ class StatsWorker(QObject):
         """, pp)
         r = cur.fetchone()
         d["kpi_rating"]          = f"{r[0]:.1f}★" if r[0] else "—"
-        d["kpi_rating_sub"]      = f"su {r[1]:,} foto valutate" if r[0] else "nessun rating assegnato"
+        d["kpi_rating_sub"]      = (t("statstab.kpi.rating_sub", n=f"{r[1]:,}") if r[0]
+                                    else t("statstab.kpi.rating_none"))
 
         cur.execute(f"""
             SELECT AVG(aesthetic_score), COUNT(*) FROM images
@@ -140,7 +142,8 @@ class StatsWorker(QObject):
         """, pp)
         r = cur.fetchone()
         d["kpi_aesthetic"]     = f"{r[0]:.1f}" if r[0] else "—"
-        d["kpi_aesthetic_sub"] = f"su {r[1]:,} foto analizzate" if r[0] else "score non ancora calcolato"
+        d["kpi_aesthetic_sub"] = (t("statstab.kpi.aesthetic_sub", n=f"{r[1]:,}") if r[0]
+                                  else t("statstab.kpi.aesthetic_none"))
         return d
 
     # --- archivio ---
@@ -154,7 +157,7 @@ class StatsWorker(QObject):
         """, pp)
         raw = {int(r[0]): r[1] for r in cur.fetchall()}
         d["rating_chart"] = {
-            ("☆ Nessuno" if s == 0 else "★" * s): raw.get(s, 0)
+            (t("statstab.rating.none") if s == 0 else "★" * s): raw.get(s, 0)
             for s in range(0, 6)
         }
 
@@ -343,7 +346,7 @@ class StatsWorker(QObject):
         d["pattern_ora"] = {r[0]: r[1] for r in cur.fetchall()}
 
         # Mese dell'anno
-        _MESI = ["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"]
+        _MESI = t("statstab.months_short").split(",")
         cur.execute(f"""
             SELECT CAST(strftime('%m', {self._DT}) AS INTEGER) AS m, COUNT(*) AS n
             FROM images WHERE {pf} AND datetime_original IS NOT NULL
@@ -352,7 +355,7 @@ class StatsWorker(QObject):
         d["pattern_mese"] = {_MESI[r[0]-1]: r[1] for r in cur.fetchall() if r[0]}
 
         # Giorno della settimana (SQLite: 0=Dom, 1=Lun, ..., 6=Sab)
-        _GIORNI = {0:"Dom", 1:"Lun", 2:"Mar", 3:"Mer", 4:"Gio", 5:"Ven", 6:"Sab"}
+        _GIORNI = dict(enumerate(t("statstab.weekdays_short").split(",")))
         cur.execute(f"""
             SELECT CAST(strftime('%w', {self._DT}) AS INTEGER) AS wd, COUNT(*) AS n
             FROM images WHERE {pf} AND datetime_original IS NOT NULL
@@ -604,7 +607,7 @@ class ScrollBarChart(QWidget):
                 item.widget().deleteLater()
 
         if not new_data:
-            lbl = QLabel("Nessun dato")
+            lbl = QLabel(t("statstab.label.no_data"))
             lbl.setAlignment(Qt.AlignmentFlag.AlignCenter)
             lbl.setStyleSheet(f"color: {COLORS['grigio_medio']}; font-size: 11px;")
             self._rows_layout.addWidget(lbl)
@@ -745,7 +748,7 @@ class StatsTab(QWidget):
     # --- Filtro directory ---------------------------------------------------
 
     def _create_dir_filter(self):
-        self._dir_group = QGroupBox("📁 Ambito statistiche")
+        self._dir_group = QGroupBox(t("statstab.group.scope"))
         self._dir_group.setCheckable(True)
         self._dir_group.setChecked(False)
         # Stessi colori e stesso SVG delle altre caselle: QGroupBox::indicator
@@ -810,10 +813,10 @@ class StatsTab(QWidget):
         if selected_dirs:
             n = len(selected_dirs)
             self._dir_status_label.setText(
-                f"● {n} director{'ia' if n == 1 else 'ie'} selezionate"
+                t("statstab.dir.selected_one") if n == 1 else t("statstab.dir.selected_many", n=n)
             )
         else:
-            self._dir_status_label.setText("Intero archivio")
+            self._dir_status_label.setText(t("statstab.dir.whole_archive"))
         if self.db_manager:
             self.refresh_stats()
 
@@ -831,13 +834,13 @@ class StatsTab(QWidget):
         layout.setContentsMargins(24, 0, 24, 0)
         layout.setSpacing(0)
 
-        self._info_total = self._add_info_item(layout, "FOTO IN ARCHIVIO")
+        self._info_total = self._add_info_item(layout, t("statstab.info.total"))
         layout.addWidget(self._make_sep())
-        self._info_size = self._add_info_item(layout, "DIMENSIONE")
+        self._info_size = self._add_info_item(layout, t("statstab.info.size"))
         layout.addWidget(self._make_sep())
-        self._info_raw = self._add_info_item(layout, "FILE RAW")
+        self._info_raw = self._add_info_item(layout, t("statstab.info.raw"))
         layout.addWidget(self._make_sep())
-        self._info_last = self._add_info_item(layout, "ULTIMO SCATTO")
+        self._info_last = self._add_info_item(layout, t("statstab.info.last"))
         layout.addStretch()
 
         return bar
@@ -869,9 +872,9 @@ class StatsTab(QWidget):
     def _create_kpi_dashboard(self, layout):
         row = QHBoxLayout()
         row.setSpacing(16)
-        self.kpi_total     = KPICard("Foto nel perimetro", "—", "📁", COLORS['blu_petrolio'])
-        self.kpi_rating    = KPICard("Rating medio",       "—", "⭐", COLORS['ambra'])
-        self.kpi_aesthetic = KPICard("Score estetico",     "—", "🎨", COLORS['viola'])
+        self.kpi_total     = KPICard(t("statstab.kpi.total"), "—", "📁", COLORS['blu_petrolio'])
+        self.kpi_rating    = KPICard(t("statstab.kpi.rating"),       "—", "⭐", COLORS['ambra'])
+        self.kpi_aesthetic = KPICard(t("statstab.kpi.aesthetic"),     "—", "🎨", COLORS['viola'])
         row.addWidget(self.kpi_total)
         row.addWidget(self.kpi_rating)
         row.addWidget(self.kpi_aesthetic)
@@ -903,9 +906,9 @@ class StatsTab(QWidget):
                 color: {COLORS['grigio_chiaro']};
             }}
         """)
-        self.tab_widget.addTab(self._create_archivio_tab(),     "📁 Archivio")
-        self.tab_widget.addTab(self._create_attrezzatura_tab(), "📸 Attrezzatura")
-        self.tab_widget.addTab(self._create_tecnica_tab(),      "🎯 Tecnica")
+        self.tab_widget.addTab(self._create_archivio_tab(),     t("statstab.tab.archive"))
+        self.tab_widget.addTab(self._create_attrezzatura_tab(), t("statstab.tab.gear"))
+        self.tab_widget.addTab(self._create_tecnica_tab(),      t("statstab.tab.technique"))
         self.tab_widget.addTab(self._create_ritmo_tab(),        "📅 Pattern")
         layout.addWidget(self.tab_widget)
 
@@ -964,7 +967,7 @@ class StatsTab(QWidget):
         grid.setSpacing(16)
 
         # Rating distribution
-        rg = QGroupBox("⭐ Distribuzione Rating")
+        rg = QGroupBox(t("statstab.group.rating"))
         rg.setStyleSheet(self._groupbox_style())
         rg_l = QVBoxLayout(rg)
         self.rating_chart = ProBarChart({}, COLORS['ambra'])
@@ -977,40 +980,40 @@ class StatsTab(QWidget):
         cg_l = QVBoxLayout(cg)
         self._color_labels = {}
         for i, (key, icon, name) in enumerate([
-            ("red",    "🔴", "Rossa"),
-            ("yellow", "🟡", "Gialla"),
-            ("green",  "🟢", "Verde"),
-            ("blue",   "🔵", "Blu"),
-            ("purple", "🟣", "Viola"),
-            ("none",   "⬜", "Nessuna"),
+            ("red",    "🔴", t("statstab.color.red")),
+            ("yellow", "🟡", t("statstab.color.yellow")),
+            ("green",  "🟢", t("statstab.color.green")),
+            ("blue",   "🔵", t("statstab.color.blue")),
+            ("purple", "🟣", t("statstab.color.purple")),
+            ("none",   "⬜", t("statstab.color.none")),
         ]):
             cg_l.addWidget(self._metric_row(f"{icon} {name}", key, self._color_labels, i % 2 == 0))
 
         # Metadata completeness
-        mg = QGroupBox("📝 Completezza Metadata")
+        mg = QGroupBox(t("statstab.group.metadata"))
         mg.setStyleSheet(self._groupbox_style())
         mg_l = QVBoxLayout(mg)
         self._metadata = {}
         for i, (label, key) in enumerate([
-            ("Con titolo",      "with_title"),
-            ("Con descrizione", "with_desc"),
-            ("Con tag",         "with_tags"),
-            ("Con rating",      "with_rating"),
-            ("Con GPS",         "with_gps"),
+            (t("statstab.meta.with_title"),      "with_title"),
+            (t("statstab.meta.with_desc"), "with_desc"),
+            (t("statstab.meta.with_tags"),         "with_tags"),
+            (t("statstab.meta.with_rating"),      "with_rating"),
+            (t("statstab.meta.with_gps"),         "with_gps"),
         ]):
             mg_l.addWidget(self._metric_row(label, key, self._metadata, i % 2 == 0))
 
         # Score qualità AI
-        sg = QGroupBox("🎨 Score Qualità AI")
+        sg = QGroupBox(t("statstab.group.scores"))
         sg.setStyleSheet(self._groupbox_style())
         sg_l = QVBoxLayout(sg)
         self._scores = {}
         for i, (label, key) in enumerate([
-            ("Score estetico medio",    "aesth_avg"),
-            ("Foto con score estetico", "aesth_cov"),
-            ("Score tecnico medio",     "tech_avg"),
-            ("Foto con score tecnico",  "tech_cov"),
-            ("Foto in B&N",             "bw_count"),
+            (t("statstab.score.aesth_avg"),    "aesth_avg"),
+            (t("statstab.score.aesth_cov"), "aesth_cov"),
+            (t("statstab.score.tech_avg"),     "tech_avg"),
+            (t("statstab.score.tech_cov"),  "tech_cov"),
+            (t("statstab.score.mono"),             "bw_count"),
         ]):
             sg_l.addWidget(self._metric_row(label, key, self._scores, i % 2 == 0))
 
@@ -1021,7 +1024,7 @@ class StatsTab(QWidget):
         layout.addLayout(grid)
 
         # Timeline — larghezza piena
-        tg = QGroupBox("📅 Distribuzione Temporale")
+        tg = QGroupBox(t("statstab.group.timeline"))
         tg.setStyleSheet(self._groupbox_style())
         tg_l = QVBoxLayout(tg)
         self.timeline_chart = ProBarChart({}, COLORS['blu_petrolio'])
@@ -1045,19 +1048,19 @@ class StatsTab(QWidget):
         charts_row = QHBoxLayout()
         charts_row.setSpacing(16)
 
-        cam_g = QGroupBox("📷 Fotocamere")
+        cam_g = QGroupBox(t("statstab.group.cameras"))
         cam_g.setStyleSheet(self._groupbox_style())
         cam_l = QVBoxLayout(cam_g)
         self.cameras_chart = GearBarChart({}, COLORS['verde'])
         cam_l.addWidget(self.cameras_chart)
 
-        lens_g = QGroupBox("🔍 Obiettivi")
+        lens_g = QGroupBox(t("statstab.group.lenses"))
         lens_g.setStyleSheet(self._groupbox_style())
         lens_l = QVBoxLayout(lens_g)
         self.lenses_chart = GearBarChart({}, COLORS['ambra'])
         lens_l.addWidget(self.lenses_chart)
 
-        focal_g = QGroupBox("📏 Focali")
+        focal_g = QGroupBox(t("statstab.group.focals"))
         focal_g.setStyleSheet(self._groupbox_style())
         focal_l = QVBoxLayout(focal_g)
         self.focal_chart = GearBarChart({}, COLORS['viola'])
@@ -1072,22 +1075,22 @@ class StatsTab(QWidget):
         bottom_row = QHBoxLayout()
         bottom_row.setSpacing(16)
 
-        ap_g = QGroupBox("🎯 Distribuzione Apertura")
+        ap_g = QGroupBox(t("statstab.group.aperture"))
         ap_g.setStyleSheet(self._groupbox_style())
         ap_l = QVBoxLayout(ap_g)
         self.aperture_chart = ProBarChart({}, COLORS['verde'])
         self.aperture_chart.setMinimumHeight(200)
         ap_l.addWidget(self.aperture_chart)
 
-        sum_g = QGroupBox("📋 Riepilogo")
+        sum_g = QGroupBox(t("statstab.group.summary"))
         sum_g.setStyleSheet(self._groupbox_style())
         sum_l = QVBoxLayout(sum_g)
         self._gear_summary = {}
         for i, (label, key) in enumerate([
-            ("Fotocamere diverse", "n_cameras"),
-            ("Obiettivi diversi",  "n_lenses"),
-            ("Focale più usata",   "top_focal"),
-            ("Range focali",       "focal_range"),
+            (t("statstab.gear.n_cameras"), "n_cameras"),
+            (t("statstab.gear.n_lenses"),  "n_lenses"),
+            (t("statstab.gear.top_focal"),   "top_focal"),
+            (t("statstab.gear.focal_range"),       "focal_range"),
         ]):
             sum_l.addWidget(self._metric_row(label, key, self._gear_summary, i % 2 == 0))
 
@@ -1099,27 +1102,27 @@ class StatsTab(QWidget):
         scores_row = QHBoxLayout()
         scores_row.setSpacing(16)
 
-        sc_cam_g = QGroupBox("🏆 Score Estetico per Fotocamera")
+        sc_cam_g = QGroupBox(t("statstab.group.score_camera"))
         sc_cam_g.setStyleSheet(self._groupbox_style())
         sc_cam_l = QVBoxLayout(sc_cam_g)
-        sc_cam_note = QLabel("Media score estetico (min. 5 foto con score)")
+        sc_cam_note = QLabel(t("statstab.label.score_note"))
         sc_cam_note.setStyleSheet(f"color: {COLORS['grigio_medio']}; font-size: 9px; padding: 0 8px 4px 8px;")
         sc_cam_l.addWidget(sc_cam_note)
         self.score_camera_chart = ProBarChart({}, COLORS['verde'], fmt="{:.2f}")
         self.score_camera_chart.setMinimumHeight(220)
         sc_cam_l.addWidget(self.score_camera_chart)
 
-        sc_lens_g = QGroupBox("🏆 Score Estetico per Obiettivo")
+        sc_lens_g = QGroupBox(t("statstab.group.score_lens"))
         sc_lens_g.setStyleSheet(self._groupbox_style())
         sc_lens_l = QVBoxLayout(sc_lens_g)
-        sc_lens_note = QLabel("Media score estetico (min. 5 foto con score)")
+        sc_lens_note = QLabel(t("statstab.label.score_note"))
         sc_lens_note.setStyleSheet(f"color: {COLORS['grigio_medio']}; font-size: 9px; padding: 0 8px 4px 8px;")
         sc_lens_l.addWidget(sc_lens_note)
         self.score_lens_chart = ProBarChart({}, COLORS['viola'], fmt="{:.2f}")
         self.score_lens_chart.setMinimumHeight(220)
         sc_lens_l.addWidget(self.score_lens_chart)
 
-        combo_g = QGroupBox("🔗 Combinazioni Camera + Obiettivo")
+        combo_g = QGroupBox(t("statstab.group.combos"))
         combo_g.setStyleSheet(self._groupbox_style())
         combo_l = QVBoxLayout(combo_g)
         self.combos_chart = GearBarChart({}, COLORS['ambra'])
@@ -1147,7 +1150,7 @@ class StatsTab(QWidget):
         charts_row = QHBoxLayout()
         charts_row.setSpacing(16)
 
-        sh_g = QGroupBox("⏱️ Tempi di Scatto")
+        sh_g = QGroupBox(t("statstab.group.shutter"))
         sh_g.setStyleSheet(self._groupbox_style())
         sh_l = QVBoxLayout(sh_g)
         self.shutter_chart = ProBarChart({}, COLORS['ambra'])
@@ -1167,26 +1170,26 @@ class StatsTab(QWidget):
         bottom_row = QHBoxLayout()
         bottom_row.setSpacing(16)
 
-        firma_g = QGroupBox("✍️ Firma di Scatto")
+        firma_g = QGroupBox(t("statstab.group.signature"))
         firma_g.setStyleSheet(self._groupbox_style())
         firma_l = QVBoxLayout(firma_g)
         self._firma = {}
         for i, (label, key) in enumerate([
-            ("Focale preferita",   "focal_top"),
-            ("Apertura preferita", "aperture_top"),
-            ("ISO più frequente",  "iso_top"),
-            ("Flash usato",        "flash"),
+            (t("statstab.firma.focal"),   "focal_top"),
+            (t("statstab.firma.aperture"), "aperture_top"),
+            (t("statstab.firma.iso"),  "iso_top"),
+            (t("statstab.firma.flash"),        "flash"),
         ]):
             firma_l.addWidget(self._metric_row(label, key, self._firma, i % 2 == 0))
 
-        geo_g = QGroupBox("🌍 Copertura Geografica")
+        geo_g = QGroupBox(t("statstab.group.geo"))
         geo_g.setStyleSheet(self._groupbox_style())
         geo_l = QVBoxLayout(geo_g)
         self._geo = {}
         for i, (label, key) in enumerate([
-            ("Foto con GPS",      "gps_coverage"),
-            ("Paesi visitati",    "countries"),
-            ("Città fotografate", "cities"),
+            (t("statstab.geo.with_gps"),      "gps_coverage"),
+            (t("statstab.geo.countries"),    "countries"),
+            (t("statstab.geo.cities"), "cities"),
             ("Location top",      "top_location"),
         ]):
             geo_l.addWidget(self._metric_row(label, key, self._geo, i % 2 == 0))
@@ -1211,14 +1214,14 @@ class StatsTab(QWidget):
         row1 = QHBoxLayout()
         row1.setSpacing(16)
 
-        ora_g = QGroupBox("🌅 Ora del Giorno")
+        ora_g = QGroupBox(t("statstab.group.hour"))
         ora_g.setStyleSheet(self._groupbox_style())
         ora_l = QVBoxLayout(ora_g)
         self.ora_chart = ProBarChart({}, COLORS['ambra'])
         self.ora_chart.setMinimumHeight(200)
         ora_l.addWidget(self.ora_chart)
 
-        mese_g = QGroupBox("📆 Stagionalità (per Mese)")
+        mese_g = QGroupBox(t("statstab.group.month"))
         mese_g.setStyleSheet(self._groupbox_style())
         mese_l = QVBoxLayout(mese_g)
         self.mese_chart = ProBarChart({}, COLORS['blu_petrolio'])
@@ -1233,14 +1236,14 @@ class StatsTab(QWidget):
         row2 = QHBoxLayout()
         row2.setSpacing(16)
 
-        giorno_g = QGroupBox("📅 Giorno della Settimana")
+        giorno_g = QGroupBox(t("statstab.group.weekday"))
         giorno_g.setStyleSheet(self._groupbox_style())
         giorno_l = QVBoxLayout(giorno_g)
         self.giorno_chart = ProBarChart({}, COLORS['verde'])
         self.giorno_chart.setMinimumHeight(180)
         giorno_l.addWidget(self.giorno_chart)
 
-        exp_g = QGroupBox("🎛️ Modalità Esposizione")
+        exp_g = QGroupBox(t("statstab.group.exposure"))
         exp_g.setStyleSheet(self._groupbox_style())
         exp_l = QVBoxLayout(exp_g)
         self.exp_mode_chart = ProBarChart({}, COLORS['viola'])

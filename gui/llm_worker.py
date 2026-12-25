@@ -29,6 +29,7 @@ import logging
 from pathlib import Path
 
 from PyQt6.QtCore import QThread, pyqtSignal
+from i18n import t
 
 logger = logging.getLogger(__name__)
 
@@ -109,12 +110,12 @@ class LLMWorkerThread(QThread):
 
                 filepath = Path(item.image_data.get('filepath', ''))
                 if not filepath.exists():
-                    self.item_skipped.emit(i, "file non trovato")
+                    self.item_skipped.emit(i, t("llmworker.skip.file_not_found"))
                     continue
 
                 llm_input = self._prepare_image(filepath)
                 if llm_input is None:
-                    self.item_skipped.emit(i, "nessuna immagine estraibile")
+                    self.item_skipped.emit(i, t("llmworker.skip.no_image"))
                     continue
 
                 ctx = self._gather_context(item, conn)
@@ -134,11 +135,11 @@ class LLMWorkerThread(QThread):
                     ) or {}
                 except Exception as e:
                     logger.warning("Generazione fallita per %s: %s", filename, e, exc_info=True)
-                    self.item_skipped.emit(i, f"generazione non riuscita: {e}")
+                    self.item_skipped.emit(i, t("llmworker.skip.failed", error=e))
                     continue
 
                 if not result:
-                    self.item_skipped.emit(i, "il modello non ha prodotto nulla")
+                    self.item_skipped.emit(i, t("llmworker.skip.empty"))
                     continue
 
                 # Il salvataggio avviene nel thread principale, immagine per

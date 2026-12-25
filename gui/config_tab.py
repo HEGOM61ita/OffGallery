@@ -96,7 +96,7 @@ class _LlmVramDetector(QObject):
             # Warm-up: endpoint raggiungibile ma modello non caricato → carichiamolo
             if src == 'estimate' and self.backend == 'ollama':
                 logger.info("[LLM VRAM worker] modello non caricato, avvio warm-up Ollama")
-                self.progress.emit("— (caricamento modello…)")
+                self.progress.emit(t("config.vram.loading"))
                 try:
                     import requests
                     requests.post(
@@ -122,11 +122,11 @@ class _LlmVramDetector(QObject):
             else:
                 empty = {'vram_gb': 0.0, 'source': 'none', 'model_name': self.model}
                 logger.info(f"[LLM VRAM worker] emit result_ready: non raggiungibile")
-                self.result_ready.emit(empty, "— (non raggiungibile)")
+                self.result_ready.emit(empty, t("config.vram.unreachable"))
         except Exception as e:
             logger.exception(f"[LLM VRAM worker] eccezione: {e}")
             empty = {'vram_gb': 0.0, 'source': 'none', 'model_name': self.model}
-            self.result_ready.emit(empty, "— (errore)")
+            self.result_ready.emit(empty, t("config.vram.error"))
 
 
 class _LlmModelsLoader(QObject):
@@ -454,7 +454,7 @@ class ConfigTab(QWidget):
         # Database Path
         layout.addWidget(QLabel(t("config.label.database")), 0, 0)
         self.db_path_edit = QLineEdit()
-        self.db_path_edit.setPlaceholderText("Es: database/offgallery.sqlite")
+        self.db_path_edit.setPlaceholderText(t("config.placeholder.db_path"))
         layout.addWidget(self.db_path_edit, 0, 1)
 
         db_browse_btn = QPushButton("📂")
@@ -465,7 +465,7 @@ class ConfigTab(QWidget):
         # Log Directory
         layout.addWidget(QLabel(t("config.label.logs")), 1, 0)
         self.log_dir_edit = QLineEdit()
-        self.log_dir_edit.setPlaceholderText("Es: logs")
+        self.log_dir_edit.setPlaceholderText(t("config.placeholder.log_dir"))
         layout.addWidget(self.log_dir_edit, 1, 1)
 
         log_browse_btn = QPushButton("📂")
@@ -477,7 +477,7 @@ class ConfigTab(QWidget):
         layout.addWidget(QLabel(t("config.label.models_ai")), 2, 0)
         self.models_dir_edit = QLineEdit()
         self.models_dir_edit.setToolTip(t("config.tooltip.models_dir"))
-        self.models_dir_edit.setPlaceholderText("Es: Models  oppure  D:\\AI\\Models")
+        self.models_dir_edit.setPlaceholderText(t("config.placeholder.models_dir"))
         layout.addWidget(self.models_dir_edit, 2, 1)
 
         models_dir_browse_btn = QPushButton("📂")
@@ -493,7 +493,7 @@ class ConfigTab(QWidget):
         layout.addWidget(QLabel(t("config.label.temp_cache")), 4, 0)
         self.temp_cache_edit = QLineEdit()
         self.temp_cache_edit.setToolTip(t("config.tooltip.temp_cache"))
-        self.temp_cache_edit.setPlaceholderText("Es: temp_cache")
+        self.temp_cache_edit.setPlaceholderText(t("config.placeholder.temp_cache"))
         layout.addWidget(self.temp_cache_edit, 4, 1)
 
         temp_cache_browse_btn = QPushButton("📂")
@@ -548,9 +548,9 @@ class ConfigTab(QWidget):
             # Percorso
             path_edit = QLineEdit()
             if platform.system() == "Windows":
-                path_edit.setPlaceholderText("Seleziona file .exe...")
+                path_edit.setPlaceholderText(t("config.placeholder.editor_exe"))
             else:
-                path_edit.setPlaceholderText("Seleziona eseguibile...")
+                path_edit.setPlaceholderText(t("config.placeholder.editor_bin"))
             path_edit.setObjectName(f"editor_{i}_path")
             path_edit.textChanged.connect(lambda text, idx=i: self.validate_editor_path(text, idx))
             
@@ -726,8 +726,8 @@ class ConfigTab(QWidget):
         auto_btn.clicked.connect(self._on_auto_optimize)
         if not gpu_available:
             auto_btn.setEnabled(False)
-        refresh_btn = QPushButton("🔄 Ricalcola")
-        refresh_btn.setToolTip("Ricalcola VRAM LLM leggendo da config corrente")
+        refresh_btn = QPushButton(t("config.btn.vram_refresh"))
+        refresh_btn.setToolTip(t("config.tooltip.vram_refresh"))
         refresh_btn.setFixedWidth(110)
         refresh_btn.clicked.connect(self._refresh_llm_vram_if_active)
         save_matrix_btn = QPushButton(t("config.btn.store_combo"))
@@ -885,7 +885,7 @@ class ConfigTab(QWidget):
         bk  = _llm.get('backend',  'ollama')
 
         if not enabled:
-            self._llm_vram_label.setText("— (non attivo)")
+            self._llm_vram_label.setText(t("config.vram.inactive"))
             self._llm_vram_info = {'vram_gb': 0.0, 'source': 'none', 'model_name': ''}
             self._update_vram_budget()
             def _unload(ep=ep, mdl=mdl, bk=bk):
@@ -930,16 +930,16 @@ class ConfigTab(QWidget):
         logger.info(f"[LLM VRAM] model='{model}' endpoint='{endpoint}' backend='{backend}'")
         if not model:
             self._llm_vram_info = {'vram_gb': 0.0, 'source': 'none', 'model_name': ''}
-            self._llm_vram_label.setText("— (nessun modello)")
+            self._llm_vram_label.setText(t("config.vram.no_model"))
             self._update_vram_budget()
             return
         if not endpoint:
             self._llm_vram_info = {'vram_gb': 0.0, 'source': 'none', 'model_name': model}
-            self._llm_vram_label.setText("— (nessun endpoint)")
+            self._llm_vram_label.setText(t("config.vram.no_endpoint"))
             self._update_vram_budget()
             return
         logger.info(f"[LLM VRAM] avvio QThread detector con ep={endpoint} mdl={model} bk={backend}")
-        self._llm_vram_label.setText("— (verifica…)")
+        self._llm_vram_label.setText(t("config.vram.checking"))
         self._llm_vram_info = {'vram_gb': 0.0, 'source': 'none', 'model_name': model}
         self._update_vram_budget()
         from PyQt6.QtCore import QThread
@@ -1099,7 +1099,7 @@ class ConfigTab(QWidget):
             QDialogButtonBox.StandardButton.Ok |
             QDialogButtonBox.StandardButton.Cancel |
             QDialogButtonBox.StandardButton.Discard)
-        btns.button(QDialogButtonBox.StandardButton.Discard).setText("Elimina")
+        btns.button(QDialogButtonBox.StandardButton.Discard).setText(t("config.btn.delete"))
         btns.accepted.connect(dialog.accept)
         btns.rejected.connect(dialog.reject)
         def _delete_selected():
@@ -1593,7 +1593,7 @@ class ConfigTab(QWidget):
         self.llm_vision_model.blockSignals(True)
         self.llm_vision_model.clear()
         self.llm_vision_model.lineEdit().setPlaceholderText(
-            f"{backend} non raggiungibile — digita il modello manualmente")
+            t("config.placeholder.backend_unreachable", backend=backend))
         self.llm_vision_model.blockSignals(False)
 
     def _build_llm_vision_with_overlay(self) -> QWidget:
@@ -1716,7 +1716,7 @@ class ConfigTab(QWidget):
         preset_extended_btn.clicked.connect(self.set_extended_formats)
         preset_layout.addWidget(preset_extended_btn)
         
-        preset_all_btn = QPushButton("🌟 Completo")
+        preset_all_btn = QPushButton(t("config.btn.preset_all"))
         preset_all_btn.setToolTip(t("config.tooltip.preset_all"))
         preset_all_btn.clicked.connect(self.set_all_formats)
         preset_layout.addWidget(preset_all_btn)
@@ -1742,11 +1742,7 @@ class ConfigTab(QWidget):
         
         # Info header
         info_label = QLabel(
-            "⚡ Come viene aperto un file RAW per darlo ai modelli. "
-            "Durante l'elaborazione l'immagine viene estratta una volta sola e "
-            "passata a tutti i modelli attivi: le prime due righe dicono come, "
-            "a seconda che si generi anche la descrizione oppure no. "
-            "BioCLIP fa eccezione — estrae la propria immagine.")
+            t("config.label.raw_profiles_info"))
         info_label.setWordWrap(True)
         info_label.setStyleSheet(f"color: {COLORS['grigio_medio']}; font-size: 10px; font-style: italic;")
         layout.addWidget(info_label)
@@ -1784,8 +1780,8 @@ class ConfigTab(QWidget):
         self.profile_widgets = {}
         _llm_installed = self._llm_plugin_installed()
         profiles = [
-            ("llm_vision", "Con descrizione"),
-            ("ai_processing", "Senza descrizione"),
+            ("llm_vision", t("config.profile.with_desc")),
+            ("ai_processing", t("config.profile.without_desc")),
             ("bioclip_classification", "BioCLIP"),
         ]
 
@@ -2007,7 +2003,7 @@ class ConfigTab(QWidget):
                     src = "API" if self._llm_vram_info['source'] == 'ollama_api' else "stima"
                     self._llm_vram_label.setText(f"~{self._llm_vram_info['vram_gb']:.1f} GB ({src})")
                 else:
-                    self._llm_vram_label.setText("— (non attivo)")
+                    self._llm_vram_label.setText(t("config.vram.inactive"))
             else:
                 from device_allocator import detect_external_llm_vram
                 self._llm_vram_info = detect_external_llm_vram(self.config)
@@ -2834,10 +2830,10 @@ class ConfigTab(QWidget):
         """Apri dialog per selezionare editor esterno"""
         file_path, _ = QFileDialog.getOpenFileName(
             self,
-            f"Seleziona Editor {editor_index}",
+            t("config.dialog.select_editor", n=editor_index),
             "",
-            "Eseguibili (*.exe);;Tutti i file (*.*)" if platform.system() == "Windows"
-            else "Tutti i file (*)"
+            t("config.filter.executables_win") if platform.system() == "Windows"
+            else t("config.filter.all_files")
         )
         
         if file_path:

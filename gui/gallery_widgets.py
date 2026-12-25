@@ -1624,20 +1624,20 @@ class ImageCard(QFrame):
                     if _has_ga_plugins:
                         plugin_menu.addSeparator()
                     gps_menu = plugin_menu.addMenu(f"📍 GeoNames")
-                    act_assign = QAction("Assegna posizione...", self)
+                    act_assign = QAction(t("widgets.gps.assign"), self)
                     act_assign.triggered.connect(
                         (lambda ti=target_items, db=_db_path_gn:
                          lambda: _mod_gng.show_assign_dialog(ti, db, self))()
                     )
                     gps_menu.addAction(act_assign)
-                    act_recalc = QAction("Ricalcola gerarchia GPS", self)
+                    act_recalc = QAction(t("widgets.gps.recalc"), self)
                     act_recalc.triggered.connect(
                         (lambda ti=target_items, db=_db_path_gn:
                          lambda: _mod_gng.recalc_hierarchy(ti, db, self))()
                     )
                     gps_menu.addAction(act_recalc)
                     gps_menu.addSeparator()
-                    act_clear = QAction("Cancella dati GPS", self)
+                    act_clear = QAction(t("widgets.gps.clear"), self)
                     act_clear.triggered.connect(
                         (lambda ti=target_items, db=_db_path_gn:
                          lambda: _mod_gng.clear_gps(ti, db, self))()
@@ -2030,7 +2030,7 @@ class ImageCard(QFrame):
             if missing_info:
                 QMessageBox.warning(
                     self, t("widgets.msg.files_unreachable_title"),
-                    f"I seguenti file non sono accessibili:\n\n" + "\n\n".join(missing_info)
+                    t("widgets.msg.files_unreachable", files="\n\n".join(missing_info))
                 )
 
         except Exception as e:
@@ -2089,7 +2089,7 @@ class ImageCard(QFrame):
                 QMessageBox.warning(
                     self,
                     t("widgets.msg.editor_not_found_title"),
-                    f"L'editor {editor['name']} non è disponibile:\n{editor_path}"
+                    t("widgets.msg.editor_not_found", name=editor['name'], path=editor_path)
                 )
                 return
             
@@ -2814,7 +2814,7 @@ class ImageCard(QFrame):
         Per i RAW (non DNG) l'embedded non viene considerato — solo il sidecar conta."""
         try:
             if not XMP_SUPPORT_AVAILABLE:
-                self._show_xmp_dialog("❌ Errore", t("widgets.xmp.no_xmp_manager"))
+                self._show_xmp_dialog(t("widgets.xmp.error_title"), t("widgets.xmp.no_xmp_manager"))
                 return
 
             import textwrap
@@ -2828,7 +2828,7 @@ class ImageCard(QFrame):
 
                 filepath = item.filepath
                 if not filepath.exists():
-                    results.append(f"❌ {filepath.name}: {t('widgets.xmp.file_not_found')}")
+                    results.append(f"❌ {t('widgets.xmp.file_not_found', name=filepath.name)}")
                     continue
 
                 # Categoria formato: determina se l'embedded è rilevante
@@ -3055,7 +3055,7 @@ class ImageCard(QFrame):
                 
         except Exception as e:
             logger.error("Errore analisi XMP: %s", e, exc_info=True)
-            self._show_xmp_dialog("❌ Errore", t("widgets.xmp.analysis_error", error=str(e)))
+            self._show_xmp_dialog(t("widgets.xmp.error_title"), t("widgets.xmp.analysis_error", error=str(e)))
     
     def _import_from_xmp_with_refresh(self, items):
         """Sincronizza XMP/Embedded → DB: titolo, descrizione, tag, stelle, colore."""
@@ -3069,7 +3069,7 @@ class ImageCard(QFrame):
             self._importing_xmp = True  # Flag per prevenire chiamate multiple
 
             if not XMP_SUPPORT_AVAILABLE:
-                self._show_xmp_dialog("❌ Errore", t("widgets.xmp.no_xmp_manager"))
+                self._show_xmp_dialog(t("widgets.xmp.error_title"), t("widgets.xmp.no_xmp_manager"))
                 return
 
             # Conferma utente
@@ -3086,7 +3086,7 @@ class ImageCard(QFrame):
             # Check database availability
             db_manager = self._get_database_manager()
             if not db_manager:
-                self._show_xmp_dialog("❌ Errore", t("widgets.xmp.no_db_manager"))
+                self._show_xmp_dialog(t("widgets.xmp.error_title"), t("widgets.xmp.no_db_manager"))
                 return
             
             success_count = 0
@@ -3335,7 +3335,7 @@ class ImageCard(QFrame):
 
         except Exception as e:
             logger.error(f"Errore globale sincronizzazione XMP → DB: {e}", exc_info=True)
-            self._show_xmp_dialog("❌ Errore", t("widgets.xmp.import_error", error=str(e)))
+            self._show_xmp_dialog(t("widgets.xmp.error_title"), t("widgets.xmp.import_error", error=str(e)))
         finally:
             # Rimuovi flag anche in caso di errore
             if hasattr(self, '_importing_xmp'):
@@ -3353,7 +3353,7 @@ class ImageCard(QFrame):
             self._exporting_xmp = True  # Flag per prevenire chiamate multiple
 
             if not XMP_SUPPORT_AVAILABLE:
-                self._show_xmp_dialog("❌ Errore", t("widgets.xmp.no_xmp_manager"))
+                self._show_xmp_dialog(t("widgets.xmp.error_title"), t("widgets.xmp.no_xmp_manager"))
                 return
 
             # Conferma utente
@@ -3374,7 +3374,7 @@ class ImageCard(QFrame):
                 if xmp_manager is None:
                     raise RuntimeError("XMPManagerExtended non disponibile")
             except Exception as e:
-                self._show_xmp_dialog("❌ Errore", t("widgets.xmp.no_xmp_manager_detail", error=str(e)))
+                self._show_xmp_dialog(t("widgets.xmp.error_title"), t("widgets.xmp.no_xmp_manager_detail", error=str(e)))
                 return
 
             success_count = 0
@@ -3511,7 +3511,7 @@ class ImageCard(QFrame):
 
         except Exception as e:
             logger.error(f"Errore globale sincronizzazione DB → XMP: {e}", exc_info=True)
-            self._show_xmp_dialog("❌ Errore", t("widgets.xmp.export_error", error=str(e)))
+            self._show_xmp_dialog(t("widgets.xmp.error_title"), t("widgets.xmp.export_error", error=str(e)))
         finally:
             # Rimuovi flag anche in caso di errore
             if hasattr(self, '_exporting_xmp'):
@@ -3521,17 +3521,17 @@ class ImageCard(QFrame):
         """Visualizza contenuto XMP dettagliato"""
         try:
             if len(items) != 1:
-                self._show_xmp_dialog("ℹ️ Info", t("widgets.xmp.single_only"))
+                self._show_xmp_dialog(t("widgets.xmp.info_title"), t("widgets.xmp.single_only"))
                 return
                 
             item = items[0]
             if not hasattr(item, 'filepath') or not item.filepath:
-                self._show_xmp_dialog("❌ Errore", t("widgets.xmp.no_path"))
+                self._show_xmp_dialog(t("widgets.xmp.error_title"), t("widgets.xmp.no_path"))
                 return
                 
             filepath = item.filepath
             if not filepath.exists():
-                self._show_xmp_dialog("❌ Errore", t("widgets.xmp.file_not_found", name=filepath.name))
+                self._show_xmp_dialog(t("widgets.xmp.error_title"), t("widgets.xmp.file_not_found", name=filepath.name))
                 return
             
             xmp_manager = _make_xmp_manager()
@@ -3648,23 +3648,23 @@ class ImageCard(QFrame):
                 
         except Exception as e:
             print(f"Errore import XMP: {e}")
-            self._show_xmp_dialog("❌ Errore", t("widgets.xmp.import_error", error=str(e)))
+            self._show_xmp_dialog(t("widgets.xmp.error_title"), t("widgets.xmp.import_error", error=str(e)))
     
     def _show_xmp_content(self, items):
         """Visualizza contenuto XMP dettagliato"""
         try:
             if len(items) != 1:
-                self._show_xmp_dialog("ℹ️ Info", t("widgets.xmp.single_only"))
+                self._show_xmp_dialog(t("widgets.xmp.info_title"), t("widgets.xmp.single_only"))
                 return
                 
             item = items[0]
             if not hasattr(item, 'filepath') or not item.filepath:
-                self._show_xmp_dialog("❌ Errore", t("widgets.xmp.no_path"))
+                self._show_xmp_dialog(t("widgets.xmp.error_title"), t("widgets.xmp.no_path"))
                 return
                 
             filepath = item.filepath
             if not filepath.exists():
-                self._show_xmp_dialog("❌ Errore", t("widgets.xmp.file_not_found", name=filepath.name))
+                self._show_xmp_dialog(t("widgets.xmp.error_title"), t("widgets.xmp.file_not_found", name=filepath.name))
                 return
             
             # Determina sorgente XMP (priorità: sidecar > embedded)
@@ -3778,7 +3778,7 @@ class ImageCard(QFrame):
             
         except Exception as e:
             print(f"Errore visualizzazione XMP: {e}")
-            self._show_xmp_dialog("❌ Errore", t("widgets.xmp.read_error", error=str(e)))
+            self._show_xmp_dialog(t("widgets.xmp.error_title"), t("widgets.xmp.read_error", error=str(e)))
     
     def _read_xmp_with_exiftool(self, xmp_source):
         """Legge metadati XMP usando ExifTool"""
@@ -4050,7 +4050,7 @@ class ImageCard(QFrame):
                         win.status_bar.showMessage(msg, 8000)
                 QTimer.singleShot(0, _do)
 
-            _status(f"▶ {plugin_name}: elaborazione {len(ids)} foto...")
+            _status(t("widgets.plugin.running", name=plugin_name, n=len(ids)))
 
             proc = subprocess.Popen(
                 cmd,
@@ -4070,8 +4070,8 @@ class ImageCard(QFrame):
                         total   = parts[1] if len(parts) > 1 else '?'
                         matched = parts[2] if len(parts) > 2 else '?'
                         skipped = parts[3] if len(parts) > 3 else '?'
-                        msg = (f"✅ {plugin_name}: {matched}/{total} foto arricchite"
-                               + (f", {skipped} saltate" if skipped != '0' else ""))
+                        msg = (t("widgets.plugin.done", name=plugin_name, matched=matched, total=total)
+                               + (t("widgets.plugin.done_skipped", n=skipped) if skipped != '0' else ""))
                         _status(msg)
                         # Rilegge i campi output dal DB e aggiorna image_data di ogni item
                         if output_fields and db_path:
@@ -5063,7 +5063,7 @@ class LLMTagDialog(QDialog):
         _def_words = _auto.get('description', {}).get('max_words', _auto.get('description', {}).get('max', 100))
         _def_title = _auto.get('title', {}).get('max_words', _auto.get('title', {}).get('max', 5))
 
-        params_group = QGroupBox("Parametri")
+        params_group = QGroupBox(t("widgets.llm.group_params"))
         params_layout = QVBoxLayout(params_group)
         params_layout.setSpacing(4)
 
@@ -5106,12 +5106,12 @@ class LLMTagDialog(QDialog):
 
         if self._prompt_presets:
             from PyQt6.QtWidgets import QComboBox as _QCB
-            ctx_group = QGroupBox("Contesto prompt")
+            ctx_group = QGroupBox(t("widgets.llm.group_context"))
             ctx_layout = QHBoxLayout(ctx_group)
             ctx_layout.setContentsMargins(8, 6, 8, 6)
 
             self._prompt_preset_combo = _QCB()
-            self._prompt_preset_combo.addItem("(nessuno)", "")
+            self._prompt_preset_combo.addItem(t("widgets.llm.no_preset"), "")
             active_id = self.config.get('prompt_context', {}).get('active_preset', '')
             sel_idx = 0
             for i, p in enumerate(self._prompt_presets, start=1):

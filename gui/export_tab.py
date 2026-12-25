@@ -1055,14 +1055,8 @@ class ExportTab(QWidget):
                 if self._paths_overlap(src, copy_dest):
                     QMessageBox.critical(
                         self,
-                        "Destinazione non sicura",
-                        f"La directory di destinazione:\n"
-                        f"  {copy_dest}\n\n"
-                        f"coincide o si sovrappone con la directory delle foto originali:\n"
-                        f"  {src}\n\n"
-                        f"OffGallery non può copiare i file nella stessa cartella "
-                        f"da cui provengono — le foto originali potrebbero essere sovrascritte.\n\n"
-                        f"Scegli una directory di destinazione diversa."
+                        t("export.msg.unsafe_dest_title"),
+                        t("export.msg.unsafe_dest", dest=copy_dest, src=src)
                     )
                     return False
 
@@ -1073,13 +1067,8 @@ class ExportTab(QWidget):
                 if self._paths_overlap(src, xmp_dest):
                     reply = QMessageBox.question(
                         self,
-                        "Directory XMP coincide con la sorgente",
-                        f"La directory XMP di output:\n"
-                        f"  {xmp_dest}\n\n"
-                        f"coincide con la directory delle foto originali.\n\n"
-                        f"I file sidecar .xmp esistenti verranno aggiornati con i dati "
-                        f"di OffGallery. Le foto originali non vengono mai toccate.\n\n"
-                        f"Vuoi continuare?",
+                        t("export.msg.xmp_dest_is_source_title"),
+                        t("export.msg.xmp_dest_is_source", dest=xmp_dest),
                         QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
                         QMessageBox.StandardButton.No
                     )
@@ -1117,9 +1106,9 @@ class ExportTab(QWidget):
         if need_output_dir and not options['path']['single_dir']:
             motivi = []
             if options['format']['copy']:
-                motivi.append("copia file")
+                motivi.append(t("export.reason.copy"))
             if options['path']['single']:
-                motivi.append("XMP in directory di output")
+                motivi.append(t("export.reason.xmp_dir"))
             QMessageBox.warning(self, t("export.msg.missing_dir_title"),
                 t("export.msg.missing_dir", reasons=', '.join(motivi)))
             return
@@ -1156,11 +1145,11 @@ class ExportTab(QWidget):
             )
             copy_location = options['path']['single_dir'] or t("export.confirm.no_dir")
             if export_xmp and export_copy:
-                location_msg = f"XMP → {xmp_location}  |  Copia → {copy_location}"
+                location_msg = t("export.confirm.loc_both", xmp=xmp_location, copy=copy_location)
             elif export_xmp:
                 location_msg = f"XMP → {xmp_location}"
             elif export_copy:
-                location_msg = f"Copia → {copy_location}"
+                location_msg = t("export.confirm.loc_copy", copy=copy_location)
             else:
                 location_msg = options['path']['single_dir'] or t("export.confirm.orig_dir")
 
@@ -1178,13 +1167,11 @@ class ExportTab(QWidget):
 
                 kw_mode = t("export.confirm.kw_merge") if adv.get('xmp_merge_keywords', True) else t("export.confirm.kw_replace")
                 xmp_mode_note = (
-                    f"\n\n📋 Comportamento per campo:\n"
-                    f"  • Keywords:     {kw_mode}\n"
-                    f"  • Title:        {_mode('xmp_preserve_title')}\n"
-                    f"  • Descrizione:  {_mode('xmp_preserve_description')}\n"
-                    f"  • Rating:       {_mode('xmp_preserve_rating')}\n"
-                    f"  • Color Label:  {_mode('xmp_preserve_color_label')}\n"
-                    f"  • Namespace Lightroom (crs:, lr:, xmpMM:): sempre preservati"
+                    t("export.confirm.field_behaviour",
+                      kw=kw_mode, title=_mode('xmp_preserve_title'),
+                      desc=_mode('xmp_preserve_description'),
+                      rating=_mode('xmp_preserve_rating'),
+                      color=_mode('xmp_preserve_color_label'))
                 )
 
             reply = QMessageBox.question(

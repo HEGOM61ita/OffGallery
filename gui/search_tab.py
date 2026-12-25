@@ -641,18 +641,11 @@ class SearchTab(QWidget):
         # Va detto subito e senza tirare in ballo i modelli: il colpevole più
         # probabile è l'ambito directory rimasto attivo senza che si veda.
         if n == 0 and _motivo == 'no_candidates':
-            self.results_label.setText("⚠️ 0 — nessuna foto supera i filtri")
+            self.results_label.setText(t("search.label.zero_filters"))
             QMessageBox.information(
                 self,
-                "Nessuna foto supera i filtri",
-                "<b>I filtri attivi escludono tutto l'archivio.</b><br><br>"
-                "Nessun modello AI è coinvolto: la ricerca non ha proprio "
-                "foto su cui lavorare.<br><br>"
-                "<b>Da controllare per primo:</b> il riquadro "
-                "<b>📁 Ambito ricerca — Directory</b> qui sopra. Se è attivo, "
-                "premi <b>Deseleziona tutto</b> oppure togli la spunta al "
-                "riquadro per cercare su tutto l'archivio.<br><br>"
-                "Verifica poi gli altri filtri (Camera, Rating, date)."
+                t("search.msg.zero_filters_title"),
+                t("search.msg.zero_filters")
             )
             self.search_executed.emit(results)
             return
@@ -680,16 +673,12 @@ class SearchTab(QWidget):
                 and _motivo == 'no_embeddings'
                 and not getattr(self, '_avviso_embedding_mostrato', False)):
             self._avviso_embedding_mostrato = True
-            self.results_label.setText("⚠️ 0 — impronta visiva assente")
+            self.results_label.setText(t("search.label.zero_embeddings"))
 
             # Il rimedio dipende dalla causa: se i file di SigLIP sono già sul
             # disco, il modello non c'entra e dire "scaricalo" fa perdere ore e
             # gigabyte (è successo). In quel caso il guasto è nelle librerie.
-            _rimedio = (
-                "<b>Per abilitare la ricerca per frase:</b> apri "
-                "<b>OffGallery Manager</b> → <b>Modelli AI</b> → <b>Scarica</b> "
-                "accanto a SigLIP, poi rielabora le foto."
-            )
+            _rimedio = t("search.msg.remedy_download")
             if self._siglip_presente_su_disco():
                 _rimedio = (
                     "<b>Attenzione: il modello SigLIP è già installato</b>, "
@@ -704,15 +693,8 @@ class SearchTab(QWidget):
 
             QMessageBox.information(
                 self,
-                "Ricerca per frase non disponibile",
-                "<b>Nessuna foto ha l'impronta visiva.</b><br><br>"
-                "L'impronta è generata dal modello <b>SigLIP</b> e serve alla "
-                "ricerca per frase descrittiva. Senza di essa questa modalità "
-                "non può restituire risultati, anche se le foto sono catalogate "
-                "ed etichettate correttamente.<br><br>"
-                "<b>Cosa puoi fare subito:</b> passa a <b>Ricerca per tag</b> "
-                "qui sopra — funziona sulle etichette e non richiede SigLIP."
-                "<br><br>" + _rimedio
+                t("search.msg.no_embeddings_title"),
+                t("search.msg.no_embeddings") + "<br><br>" + _rimedio
             )
 
         self.search_executed.emit(results)
@@ -770,9 +752,9 @@ class SearchTab(QWidget):
         # Se ci sono già risultati parziali, li mostra
         if hasattr(self, 'partial_results') and self.partial_results:
             self.search_executed.emit(self.partial_results)
-            self.results_label.setText(f"Risultati: {len(self.partial_results)} (parziali)")
+            self.results_label.setText(t("search.label.results_partial", n=len(self.partial_results)))
         else:
-            self.results_label.setText("Risultati: -")
+            self.results_label.setText(t("search.label.results"))
 
     def init_ui(self):
         """Inizializza interfaccia con scroll verticale"""
@@ -903,7 +885,7 @@ class SearchTab(QWidget):
 
     def _create_directory_section(self):
         """Pannello collassabile per limitare la ricerca a specifiche directory del DB."""
-        self._dir_group = QGroupBox("📁 Ambito ricerca — Directory")
+        self._dir_group = QGroupBox(t("search.group.dir_scope"))
         self._dir_group.setCheckable(True)
         self._dir_group.setChecked(False)
         # QGroupBox::indicator e' un selettore diverso da QCheckBox::indicator:
@@ -987,7 +969,7 @@ class SearchTab(QWidget):
     def _on_dir_selection_changed(self, selected_dirs: list):
         """Aggiorna il badge nell'header quando cambia la selezione."""
         if selected_dirs:
-            self._dir_status_label.setText(f"● {len(selected_dirs)} {'directory' if len(selected_dirs) == 1 else 'directory'} selezionate")
+            self._dir_status_label.setText(t("search.label.dirs_selected", n=len(selected_dirs)))
         else:
             self._dir_status_label.setText("")
 
@@ -1174,17 +1156,17 @@ class SearchTab(QWidget):
         
         # Aggiorna help e placeholder
         if is_semantic:
-            self.help_label.setText("Cerca con linguaggio naturale (es: 'montagna con neve al tramonto')")
+            self.help_label.setText(t("search.placeholder.semantic_help"))
             self.search_input.setPlaceholderText(t("search.placeholder.semantic"))
         else:
             # Modalità tag - help dipende da includi descrizione
             include_desc = self.description_check.isChecked()
             if include_desc:
-                self.help_label.setText("Cerca nei tag + descrizioni (es: 'vacanza, famiglia' o 'tramonto sul mare')")
-                self.search_input.setPlaceholderText("Inserisci tag o parole da cercare...")
+                self.help_label.setText(t("search.label.help_tags_desc"))
+                self.search_input.setPlaceholderText(t("search.placeholder.tags"))
             else:
-                self.help_label.setText("Cerca nei tag utente + AI (es: 'vacanza, famiglia')")
-                self.search_input.setPlaceholderText("Inserisci tag da cercare...")
+                self.help_label.setText(t("search.label.help_tags"))
+                self.search_input.setPlaceholderText(t("search.placeholder.tags_only"))
         
         # Aggiorna abilitazione Match Text slider
         self.update_deep_search_mode()
@@ -1604,7 +1586,7 @@ class SearchTab(QWidget):
         except Exception:
             _lang = 'it'
 
-        group = QGroupBox("🦎 Tassonomia")
+        group = QGroupBox(t("search.group.taxonomy"))
         layout = QVBoxLayout()
         layout.setSpacing(4)
         layout.setContentsMargins(8, 12, 8, 8)
@@ -2188,7 +2170,7 @@ class SearchTab(QWidget):
     def update_search_progress(self, count):
         """Aggiorna il conteggio dinamico durante la ricerca"""
         if self.search_active and not self.search_cancelled:
-            self.count_label.setText(f"Trovate: {count} immagini")
+            self.count_label.setText(t("search.label.found_count", n=count))
             # Forza l'aggiornamento della UI
             from PyQt6.QtCore import QCoreApplication
             QCoreApplication.processEvents()
