@@ -838,7 +838,17 @@ class ProcessingWorker(QThread):
             self._model_threads = []
 
             # Libera esplicitamente prep_cache: eventuali voci residue (stop anticipato,
-            # immagini saltate) vengono rimosse prima del GC, restituendo memoria al pool Python
+            # immagini saltate) vengono rimosse prima del GC, restituendo memoria al pool Python.
+            # Prima si cancellano le miniature su disco rimaste senza consumatore (stop
+            # anticipato): i nomi sono unici e nessuna sessione successiva le riscriverebbe.
+            for _prep_res in list(prep_cache.values()):
+                _ref_res = _prep_res.get('thumbnail_disk') if _prep_res else None
+                if _ref_res is not None:
+                    try:
+                        _ref_res.path.unlink(missing_ok=True)
+                    except Exception:
+                        logger.warning("Miniatura temporanea non cancellata: %s",
+                                       _ref_res.path, exc_info=True)
             prep_cache.clear()
 
             # Chiude i thread di inferenza persistenti dei modelli
@@ -1192,7 +1202,11 @@ class ProcessingWorker(QThread):
                 try:
                     import tempfile as _tf
                     _disk_dir = temp_dir or Path(_tf.gettempdir())
-                    _disk_path = _disk_dir / f"llmthumb_{fname}.jpg"
+                    # Nome unico per ogni foto elaborata: con il solo nome file, due foto
+                    # omonime in cartelle diverse condividevano lo stesso JPEG e una
+                    # riceveva tag e descrizione dell'altra (issue #22)
+                    import uuid as _uuid
+                    _disk_path = _disk_dir / f"llmthumb_{_uuid.uuid4().hex}_{fname}.jpg"
                     _dt = thumbnail.copy()
                     if _dt.mode not in ('RGB', 'L'):
                         _dt = _dt.convert('RGB')

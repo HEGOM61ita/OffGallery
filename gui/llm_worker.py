@@ -221,10 +221,19 @@ class LLMWorkerThread(QThread):
         # Nome comune, se BioNomen l'ha già trovato
         if conn is not None:
             try:
-                row = conn.execute(
-                    "SELECT vernacular_name FROM images WHERE filename = ?",
-                    (item.image_data.get('filename', ''),)
-                ).fetchone()
+                # Per ID (o percorso completo): col solo nome file si leggeva il nome
+                # comune di un'altra foto omonima in un'altra cartella
+                image_id = item.image_data.get('id')
+                if image_id is not None:
+                    row = conn.execute(
+                        "SELECT vernacular_name FROM images WHERE id = ?",
+                        (image_id,)
+                    ).fetchone()
+                else:
+                    row = conn.execute(
+                        "SELECT vernacular_name FROM images WHERE filepath = ?",
+                        (item.image_data.get('filepath', ''),)
+                    ).fetchone()
                 if row and row[0]:
                     ctx['vernacular_name'] = row[0]
             except Exception as e:

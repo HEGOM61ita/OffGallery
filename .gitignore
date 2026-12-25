@@ -30,6 +30,9 @@ update_beta.*
 !utils/*.py
 !catalog_readers/
 !catalog_readers/*.py
+# Test automatici (file *_test.py: test_*.py resta escluso, sono script locali)
+!tests/
+!tests/*.py
 # ╔══════════════════════════════════════════════════════════════════════╗
 # ║  PLUGIN — dal 2026-07: il CODICE dei plugin è pubblico (repo main).  ║
 # ║  Solo i DATI pesanti (scaricati/generati a runtime) restano esclusi. ║
