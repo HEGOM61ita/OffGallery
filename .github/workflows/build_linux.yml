@@ -153,21 +153,3 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "${{ inputs.tag }}" B_INSTALLER/dist/OffGallerySetup --clobber
-
-  # TEMPORANEO (solo branch ci/): la prova di avvio sotto xvfb e' affidabile?
-  # Il binary v1.0.59 pubblicato, sul sistema per cui e' stato compilato (24.04), deve partire.
-  controllo-prova-avvio:
-    if: startsWith(github.ref, 'refs/heads/ci/')
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Avvia il binary v1.0.59 pubblicato sotto xvfb
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb
-          gh release download v1.0.59 -R "$GITHUB_REPOSITORY" -p OffGallerySetup
-          chmod +x OffGallerySetup
-          set +e
-          xvfb-run -a timeout 20 ./OffGallerySetup > avvio.log 2>&1
-          echo "codice uscita: $?"
-          tail -20 avvio.log
