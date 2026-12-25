@@ -50,8 +50,11 @@ richiede_exiftool = pytest.mark.skipif(_EXIFTOOL is None, reason="ExifTool non d
 
 @pytest.fixture(scope="module")
 def rp():
-    from raw_processor import RAWProcessor
-    return RAWProcessor({})
+    from raw_processor import RAWProcessor, get_exiftool
+    yield RAWProcessor({})
+    # Chiude l'ExifTool stay_open: senza, ogni esecuzione dei test lascia un
+    # processo exiftool.exe orfano (l'app lo chiude alla chiusura della finestra)
+    get_exiftool().close()
 
 
 def _jpg(cartella, nome):
