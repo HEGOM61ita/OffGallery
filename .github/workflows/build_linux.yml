@@ -40,42 +40,44 @@ jobs:
       - name: Checkout codice
         uses: actions/checkout@v4
 
-      # 2. Python 3.12 dall'azione ufficiale: su 22.04 apt ha solo Python 3.10
-      #    (era il motivo del passaggio a 24.04, dove apt ha python3.12)
-      - name: Installa Python 3.12
-        uses: actions/setup-python@v5
+      # 2. Python 3.12 + Tcl/Tk da conda-forge (come nella build locale con conda).
+      #    Non apt: su 22.04 ha solo Python 3.10. Non setup-python: il suo tkinter usa
+      #    il Tk 8.6.12 di Ubuntu 22.04, che con l'interfaccia del Manager va in crash
+      #    (segfault dentro libtk8.6, verificato in CI). conda-forge porta un Tk recente
+      #    compilato per glibc vecchie, quindi non alza i requisiti del binary.
+      - name: Installa Python 3.12, Tk e PyInstaller (conda-forge)
+        uses: mamba-org/setup-micromamba@v2
         with:
-          python-version: '3.12'
+          environment-name: build
+          create-args: >-
+            python=3.12
+            tk
+            pyinstaller
+          init-shell: bash
 
-      # 3. Librerie Tcl/Tk di sistema per tkinter, xvfb per la prova di avvio
-      - name: Installa dipendenze di sistema
+      # 3. xvfb per la prova di avvio (display virtuale)
+      - name: Installa xvfb
+        shell: bash -el {0}
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y tk-dev tcl-dev xvfb
-          python -c "import tkinter, sys; print('Python', sys.version.split()[0], '- Tk', tkinter.TkVersion)"
-          # Diagnostica: quale libtk usa il _tkinter di setup-python
-          ldd "$(python -c 'import _tkinter; print(_tkinter.__file__)')" | grep -Ei "tk|tcl|X11"
-          ls "$pythonLocation/lib" | grep -Ei "tk|tcl" || true
-
-      # 4. Installa PyInstaller in un virtualenv
-      - name: Installa PyInstaller
-        run: |
-          python -m venv .venv
-          .venv/bin/pip install --quiet pyinstaller
+          sudo apt-get install -y -qq xvfb
+          python -c "import tkinter, sys; print('Python', sys.version.split()[0], '- Tk', tkinter.Tcl().eval('info patchlevel'))"
 
       # 5. Esegue la build: PyInstaller legge lo .spec e produce il binary
       - name: Compila OffGallerySetup (Linux)
+        shell: bash -el {0}
         run: |
           cd B_INSTALLER
-          ../.venv/bin/python -m PyInstaller OffGallerySetup_linux.spec --clean --noconfirm
+          python -m PyInstaller OffGallerySetup_linux.spec --clean --noconfirm
           ls -lh dist/OffGallerySetup
 
       # 6. Verifica glibc su TUTTO il contenuto: bootloader e librerie impacchettate.
       #    Guardare solo il bootloader non basta: è libpython (e simili) a chiedere
       #    la glibc più recente. Se il passo fallisce il binary non girerebbe su 22.04.
       - name: Verifica compatibilità glibc
+        shell: bash -el {0}
         run: |
-          .venv/bin/python - B_INSTALLER/dist/OffGallerySetup <<'EOF'
+          python - B_INSTALLER/dist/OffGallerySetup <<'EOF'
           import os, re, sys
           from PyInstaller.archive.readers import CArchiveReader
           limite = int(os.environ["MAX_GLIBC_MINOR"])
@@ -110,7 +112,6 @@ jobs:
         run: |
           set +e
           HOME="$RUNNER_TEMP/home" && mkdir -p "$HOME"
-          # LD_LIBRARY_PATH di setup-python punta al suo libpython: va tolto, l'utente non lo ha
           env -u LD_LIBRARY_PATH xvfb-run -a timeout 20 B_INSTALLER/dist/OffGallerySetup > avvio.log 2>&1
           codice=$?
           cat avvio.log
@@ -126,6 +127,7 @@ jobs:
 
       # 8. Controllo librerie Qt del preflight, eseguito su una vera Linux
       - name: Prova controllo librerie Qt
+        shell: bash -el {0}
         run: |
           cd B_INSTALLER
           python -c "from utils.preflight import check_qt_libs, _distro_family; print(_distro_family(), check_qt_libs())"
@@ -151,3 +153,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "${{ inputs.tag }}" B_INSTALLER/dist/OffGallerySetup --clobber
+
+  # TEMPORANEO (solo branch ci/): la prova di avvio sotto xvfb e' affidabile?
+  # Il binary v1.0.59 pubblicato, sul sistema per cui e' stato compilato (24.04), deve partire.
+  controllo-prova-avvio:
+    if: startsWith(github.ref, 'refs/heads/ci/')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Avvia il binary v1.0.59 pubblicato sotto xvfb
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb
+          gh release download v1.0.59 -R "$GITHUB_REPOSITORY" -p OffGallerySetup
+          chmod +x OffGallerySetup
+          set +e
+          xvfb-run -a timeout 20 ./OffGallerySetup > avvio.log 2>&1
+          echo "codice uscita: $?"
+          tail -20 avvio.log
