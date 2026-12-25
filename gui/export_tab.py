@@ -24,6 +24,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import Qt, pyqtSignal
 from pathlib import Path
+import os
 import yaml
 import shutil
 import json
@@ -485,6 +486,11 @@ class ExportTab(QWidget):
 
         # Radio XMP: compare solo se c'è qualcosa da scrivere come XMP
         self.xmp_dest_widget.setVisible(has_xmp)
+
+        # "Mantieni struttura" vale per la copia e anche per i sidecar XMP scritti in
+        # una directory unica: senza struttura due foto omonime avrebbero lo stesso .xmp
+        self.copy_preserve_structure.setEnabled(
+            has_copy or (self.format_sidecar.isChecked() and self.path_single.isChecked()))
 
         # Picker directory: serve per copia (sempre) e per XMP→directory
         need_dir = has_copy or xmp_to_output
@@ -1205,6 +1211,16 @@ class ExportTab(QWidget):
             failed_count = 0
             skipped_count = 0
 
+            # Sidecar in directory unica: con "Mantieni struttura" seguono le cartelle
+            # originali (come le copie); senza, due foto omonime finirebbero sullo
+            # stesso .xmp e la seconda viene saltata invece di mescolarsi alla prima
+            options['_xmp_common_roots'] = None
+            if (options['format']['sidecar'] and options['path']['single']
+                    and options['format'].get('copy_preserve_structure', False)):
+                options['_xmp_common_roots'] = compute_common_roots(images_to_use)
+            xmp_scritti = {}      # sidecar (normalizzato) → (sorgente normalizzata, sorgente)
+            xmp_omonimi = []      # foto saltate perché il loro .xmp era già di un'altra
+
             if export_xmp:
                 progress = QProgressDialog(
                     t("export.progress.xmp_running"),
@@ -1237,8 +1253,20 @@ class ExportTab(QWidget):
 
                         # XMP sidecar
                         if options['format']['sidecar']:
-                            if self._write_xmp_sidecar(source_path, image_item, options):
+                            _dest = self._sidecar_path_for(source_path, options)
+                            _dkey = os.path.normcase(str(_dest)) if _dest else None
+                            _skey = os.path.normcase(str(source_path))
+                            if (_dkey and options['path']['single']
+                                    and xmp_scritti.get(_dkey, (_skey,))[0] != _skey):
+                                xmp_omonimi.append(str(source_path))
+                                logger.warning(
+                                    "XMP non esportato: %s ha lo stesso nome di %s, "
+                                    "già esportata in %s", source_path,
+                                    xmp_scritti[_dkey][1], _dest)
+                            elif self._write_xmp_sidecar(source_path, image_item, options):
                                 success_count += 1
+                                if _dkey:
+                                    xmp_scritti[_dkey] = (_skey, str(source_path))
                             else:
                                 failed_count += 1
 
@@ -1272,8 +1300,10 @@ class ExportTab(QWidget):
             copy_count = 0
             copy_failed = 0
             copy_skipped = 0
+            copy_omonimi = 0
             if export_copy:
-                copy_count, copy_failed, copy_skipped = self._copy_photos(images_to_use, options)
+                copy_count, copy_failed, copy_skipped, copy_omonimi = \
+                    self._copy_photos(images_to_use, options)
 
             # --- Report finale ---
             try:
@@ -1284,6 +1314,8 @@ class ExportTab(QWidget):
                     report_parts.append(t("export.report.xmp_errors", n=failed_count))
                 if export_xmp and skipped_count > 0:
                     report_parts.append(t("export.report.xmp_skipped", n=skipped_count))
+                if export_xmp and xmp_omonimi:
+                    report_parts.append(t("export.report.xmp_homonyms", n=len(xmp_omonimi)))
                 if export_csv and csv_success:
                     report_parts.append(t("export.report.csv_ok"))
                 elif export_csv and not csv_success:
@@ -1292,6 +1324,8 @@ class ExportTab(QWidget):
                     report_parts.append(t("export.report.photos_copied", n=copy_count))
                 if export_copy and copy_skipped > 0:
                     report_parts.append(t("export.report.photos_skipped", n=copy_skipped))
+                if export_copy and copy_omonimi > 0:
+                    report_parts.append(t("export.report.photos_homonyms", n=copy_omonimi))
                 if export_copy and copy_failed > 0:
                     report_parts.append(t("export.report.photos_failed", n=copy_failed))
 
@@ -1688,6 +1722,30 @@ class ExportTab(QWidget):
             logger.error("Errore scrittura XMP embedded: %s", e, exc_info=True)
             return False
 
+    def _sidecar_path_for(self, image_file: Path, options: dict):
+        """Percorso del sidecar XMP di image_file secondo le opzioni di export.
+
+        Accanto all'originale oppure nella directory unica; in questa, se è stata
+        calcolata la struttura (options['_xmp_common_roots']), nelle stesse
+        sottocartelle usate per le copie. None se la directory unica manca.
+        """
+        naming = options['format'].get('sidecar_naming', 'lightroom')
+        if options['path']['original']:
+            base = image_file
+        else:
+            single_dir = options['path']['single_dir']
+            if not single_dir:
+                return None
+            output_dir = Path(single_dir)
+            common_roots = options.get('_xmp_common_roots')
+            if common_roots:
+                base = compute_dest_path(image_file, output_dir, common_roots)
+            else:
+                base = output_dir / image_file.name
+        if naming == 'darktable':
+            return Path(str(base) + '.xmp')
+        return base.with_suffix('.xmp')
+
     def _write_xmp_sidecar(self, image_file: Path, image_item, options: dict):
         """Scrive XMP sidecar compatibile con Lightroom"""
         try:
@@ -1709,24 +1767,12 @@ class ExportTab(QWidget):
             keywords = _kw_dedup
 
             # Determina path XMP
-            naming = options['format'].get('sidecar_naming', 'lightroom')
-            if options['path']['original']:
-                if naming == 'darktable':
-                    sidecar_path = Path(str(image_file) + '.xmp')
-                else:
-                    sidecar_path = image_file.with_suffix('.xmp')
-            else:
-                single_dir = options['path']['single_dir']
-                if not single_dir:
-                    logger.error("Directory unica non specificata per %s", image_file.name)
-                    return False
-                output_dir = Path(single_dir)
-                if not output_dir.exists():
-                    output_dir.mkdir(parents=True, exist_ok=True)
-                if naming == 'darktable':
-                    sidecar_path = output_dir / (image_file.name + '.xmp')
-                else:
-                    sidecar_path = output_dir / f"{image_file.stem}.xmp"
+            sidecar_path = self._sidecar_path_for(image_file, options)
+            if sidecar_path is None:
+                logger.error("Directory unica non specificata per %s", image_file.name)
+                return False
+            if not options['path']['original']:
+                sidecar_path.parent.mkdir(parents=True, exist_ok=True)
 
             # Comportamento per campo — controllo indipendente
             do_merge_keywords    = options['advanced'].get('xmp_merge_keywords', True)
@@ -1994,11 +2040,11 @@ class ExportTab(QWidget):
         (Windows: C_drive/D_drive, macOS: /Volumes/<Nome>, Linux: /mnt/<nome>).
 
         Returns:
-            tuple: (copy_count, copy_failed, copy_skipped)
+            tuple: (copy_count, copy_failed, copy_skipped, copy_omonimi)
         """
         single_dir = options['path']['single_dir']
         if not single_dir:
-            return 0, 0, 0
+            return 0, 0, 0, 0
 
         output_dir = Path(single_dir)
         output_dir.mkdir(parents=True, exist_ok=True)
@@ -2011,6 +2057,10 @@ class ExportTab(QWidget):
         copy_count = 0
         copy_failed = 0
         copy_skipped = 0
+        # Copia piatta: due foto omonime hanno la stessa destinazione. Quella già
+        # copiata in questo export non va mai sovrascritta, neanche con "sovrascrivi"
+        copy_omonimi = 0
+        copiate = {}   # destinazione (normalizzata) → (sorgente normalizzata, sorgente)
 
         # Pre-calcola radici comuni per device se struttura attiva
         common_roots = {}
@@ -2058,6 +2108,15 @@ class ExportTab(QWidget):
                     # Copia piatta: nome file invariato nella directory di output
                     dest_path = output_dir / source_path.name
 
+                _dkey = os.path.normcase(str(dest_path))
+                _skey = os.path.normcase(str(source_path))
+                if copiate.get(_dkey, (_skey,))[0] != _skey:
+                    logger.warning(
+                        "Foto non copiata: %s ha lo stesso nome di %s, già copiata in %s",
+                        source_path, copiate[_dkey][1], dest_path)
+                    copy_omonimi += 1
+                    continue
+
                 # Gestione conflitti coerente in entrambe le modalità
                 if dest_path.exists():
                     if not overwrite:
@@ -2079,6 +2138,7 @@ class ExportTab(QWidget):
                     import subprocess as _sp
                     _sp.run(strip_cmd, capture_output=True)
 
+                copiate[_dkey] = (_skey, str(source_path))
                 copy_count += 1
 
             except Exception as e:
@@ -2088,7 +2148,7 @@ class ExportTab(QWidget):
         progress.setValue(len(image_items))
         progress.close()
 
-        return copy_count, copy_failed, copy_skipped
+        return copy_count, copy_failed, copy_skipped, copy_omonimi
 
     def _get_file_capabilities(self, filepath):
         """Analizza le capacità di scrittura metadata per tipo file"""
