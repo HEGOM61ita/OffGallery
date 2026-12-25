@@ -16,6 +16,7 @@ from typing import Dict, List, Optional, Any, Union
 from PIL import Image, ImageOps
 from io import BytesIO
 from utils.subprocess_utils import subprocess_creation_kwargs
+from utils.tag_utils import merge_tags_json
 
 # Registra il supporto HEIC/HEIF in Pillow (se pillow-heif è installato)
 try:
@@ -506,10 +507,11 @@ class RAWProcessor:
             # devono puntare al file sorgente (il sidecar è accanto all'originale)
             exif_data = self._extract_with_exiftool(raw_path)
 
-            # ===== ESTRAZIONE XMP SIDECAR (solo per RAW) =====
-            xmp_sidecar_data = {}
-            if self.is_raw_file(raw_path):
-                xmp_sidecar_data = self._extract_xmp_sidecar(raw_path)
+            # ===== ESTRAZIONE XMP SIDECAR (tutti i formati) =====
+            # Anche JPG/TIFF/PNG possono avere un sidecar (digiKam, ACDSee, export di
+            # OffGallery): leggerlo solo per i RAW ignorava i loro tag (issue #21).
+            # Il merge unisce le liste di tag; per i campi singoli vince il sidecar.
+            xmp_sidecar_data = self._extract_xmp_sidecar(raw_path)
 
             # ===== MERGE INTELLIGENTE =====
             # Priorità: Sidecar > Embedded > Default
@@ -1264,8 +1266,15 @@ class RAWProcessor:
         mapped['lr_instructions'] = get_val(['Instructions'])
         
         # ===== KEYWORDS/TAGS =====
-        keywords_raw = get_val(['Keywords', 'Subject'])
-        mapped['tags'] = self._extract_keywords_as_json(keywords_raw)
+        # Keyword da tutti i campi presenti: IPTC:Keywords e XMP dc:subject spesso non
+        # coincidono, e prendere solo il primo trovato faceva perdere l'altro (issue #21)
+        keywords_campi = []
+        for nome in ('Subject', 'Keywords'):
+            for chiave, valore in xmp_data.items():
+                if valore and (chiave == nome or chiave.endswith(':' + nome)):
+                    keywords_campi.append(self._extract_keywords_as_json(valore))
+        mapped['tags'] = (merge_tags_json(*keywords_campi)
+                          if any(keywords_campi) else None)
         
         # ===== EXIF COMPLETO JSON =====
         mapped['exif_json'] = json.dumps(xmp_data, ensure_ascii=False)

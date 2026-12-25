@@ -26,7 +26,7 @@ import queue
 import logging
 
 from utils.paths import get_app_dir, canonical_filepath
-from utils.tag_utils import normalize_tags
+from utils.tag_utils import normalize_tags, merge_tags_json
 from catalog_readers.lightroom_reader import LightroomCatalogReader
 from i18n import t
 from gui.ui_utils import fit_group_title
@@ -1150,6 +1150,13 @@ class ProcessingWorker(QThread):
                 image_exists = db_manager.image_exists(file_hash)
                 if image_exists and processing_mode in ['reprocess_all', 'new_plus_errors']:
                     ai_fields = db_manager.get_ai_fields_status(file_hash)
+                    # Tag umani: unione con quelli già nel DB. Prima venivano sostituiti
+                    # da quelli letti dal file, e i tag aggiunti in OffGallery sparivano
+                    _row_tags = db_manager.conn.execute(
+                        "SELECT tags FROM images WHERE file_hash = ?", (file_hash,)
+                    ).fetchone()
+                    image_data['tags'] = merge_tags_json(
+                        _row_tags[0] if _row_tags else None, image_data.get('tags'))
                     db_manager.update_image(file_hash, image_data)
                     _row = db_manager.conn.execute(
                         "SELECT id FROM images WHERE file_hash = ?", (file_hash,)

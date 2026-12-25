@@ -66,3 +66,27 @@ def normalize_tags(
     result.extend(rest)
 
     return result
+
+
+def merge_tags_json(*campi) -> str:
+    """
+    Unisce più campi tag in un unico JSON array, senza doppioni.
+
+    Ogni campo può essere un JSON array (come nel DB), una lista o None.
+    Ordine: prima i tag del primo campo, poi quelli nuovi degli altri;
+    i doppioni si riconoscono ignorando le maiuscole (vince la prima forma).
+    """
+    import json
+    tutti = []
+    for campo in campi:
+        if not campo:
+            continue
+        valori = campo
+        if isinstance(campo, str):
+            try:
+                valori = json.loads(campo)
+            except (ValueError, TypeError):
+                valori = [campo]
+        if isinstance(valori, list):
+            tutti.extend(v for v in valori if isinstance(v, str))
+    return json.dumps(normalize_tags(tutti), ensure_ascii=False)
