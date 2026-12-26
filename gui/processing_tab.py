@@ -28,7 +28,7 @@ import logging
 from utils.paths import get_app_dir, canonical_filepath
 from utils.tag_utils import normalize_tags, merge_tags_json
 from catalog_readers.lightroom_reader import LightroomCatalogReader
-from i18n import t
+from i18n import t, current_language
 from gui.ui_utils import fit_group_title
 
 logger = logging.getLogger(__name__)
@@ -2474,7 +2474,9 @@ class ProcessingTab(QWidget):
         for manifest in self._discovered_plugins:
                 plugin_id   = manifest.get('id', '')
                 plugin_name = manifest.get('name', plugin_id)
-                plugin_desc = manifest.get('description', '')
+                # Descrizione nella lingua dell'interfaccia (description_en nei manifest)
+                plugin_desc = (manifest.get('description_en') if current_language() == 'en' else None) \
+                    or manifest.get('description', '')
                 is_geo_enricher = manifest.get('plugin_type') == 'geo_enricher'
                 # Descrizione breve: prima frase, max 40 caratteri
                 short_desc = (plugin_desc[:40] + '…') if len(plugin_desc) > 40 else plugin_desc

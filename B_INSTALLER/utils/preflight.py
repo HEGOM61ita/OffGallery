@@ -52,8 +52,8 @@ class PreflightReport:
 
 RAM_WARN_GB   = 8
 RAM_ERROR_GB  = 4
-DISK_WARN_GB  = 20
-DISK_ERROR_GB = 15
+DISK_WARN_GB  = 25
+DISK_ERROR_GB = 20
 NET_WARN_MBPS = 5.0
 
 # File da Cloudflare via HTTP — evita problemi SSL nel bundle PyInstaller
@@ -204,7 +204,7 @@ def check_disk(path: str) -> CheckResult:
         name=T('Spazio disco'),
         severity=Severity.ERROR,
         value=label,
-        message=T('Servono almeno 15 GB liberi. Libera spazio o scegli un altro disco.'),
+        message=T('Servono almeno 20 GB liberi. Libera spazio o scegli un altro disco.'),
         action=T('Cambia disco'),
     )
 
@@ -449,7 +449,7 @@ def run_preflight(install_path: str, profile: str = "leggero") -> PreflightRepor
         size_gb = 10.5  # env CUDA/ROCm (~3.5 GB PyTorch GPU)
     elif has_directml:
         size_gb = 7.5   # env CPU + torch-directml (~500 MB extra)
-    size_gb += 6.7   # modelli AI
+    size_gb += 10.0  # modelli AI
     if has_ollama:
         size_gb += 5.5  # Ollama + qwen3-vl
 

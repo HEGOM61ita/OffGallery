@@ -370,22 +370,46 @@ def _ensure_plugins_dir(install_path: str, log_cb: Optional[Callable]):
     plugins_dir = os.path.join(install_path, "plugins")
     readme_path = os.path.join(plugins_dir, "README_plugins.txt")
     os.makedirs(plugins_dir, exist_ok=True)
-    if not os.path.isfile(readme_path):
+    # Si scrive se manca o se e' la vecchia versione (plugin "via email",
+    # indirizzo di esempio inesistente): istruzioni vere, in italiano e inglese.
+    vecchio = False
+    if os.path.isfile(readme_path):
+        try:
+            with open(readme_path, encoding="utf-8") as f:
+                vecchio = "offgallery@example.com" in f.read()
+        except OSError:
+            vecchio = False
+    if not os.path.isfile(readme_path) or vecchio:
         readme = (
             "PLUGIN OFFGALLERY\n"
             "=================\n\n"
-            "Questa cartella contiene i plugin aggiuntivi di OffGallery.\n\n"
-            "Per installare un plugin:\n"
-            "  1. Ricevi il file ZIP del plugin (es. via email)\n"
-            "  2. Estrai il contenuto dello ZIP direttamente in questa cartella\n"
-            "  3. Riavvia OffGallery\n\n"
-            "Ogni plugin occupa una sottocartella con il proprio nome.\n"
-            "Esempio:\n"
-            "  plugins/\n"
-            "    llm_ollama/\n"
-            "    geonames/\n"
-            "    ...\n\n"
-            "Per informazioni sui plugin disponibili: offgallery@example.com\n"
+            "Questa cartella contiene i plugin di OffGallery. Sono gratuiti e\n"
+            "vengono rilevati da soli all'avvio dell'app.\n\n"
+            "Installare o aggiornare un plugin:\n"
+            "  - Windows e Linux: OffGallery Manager, sezione PLUGIN,\n"
+            "    pulsante Installa o Reinstalla.\n"
+            "  - macOS: i plugin sono gia' inclusi. Per aggiornarne uno scarica lo zip\n"
+            "    da https://offgallery.app/features.html#plugin ed estrai la cartella\n"
+            "    qui dentro, al posto di quella vecchia.\n"
+            "  Poi riavvia OffGallery.\n\n"
+            "Ogni plugin sta in una sottocartella con il proprio nome\n"
+            "(es. plugins/llm_ollama/). I dati che scarica (mappe, elenchi di specie)\n"
+            "restano nella sua cartella data/.\n\n"
+            "Contatti: OffGallery.AI.info@gmail.com\n\n"
+            "-----------------------------------------------------------------\n\n"
+            "This folder holds the OffGallery plugins. They are free and are\n"
+            "detected automatically when the app starts.\n\n"
+            "Installing or updating a plugin:\n"
+            "  - Windows and Linux: OffGallery Manager, PLUGINS section,\n"
+            "    Install or Reinstall button.\n"
+            "  - macOS: the plugins are already included. To update one, download\n"
+            "    its zip from https://offgallery.app/en/features.html#plugin and\n"
+            "    extract the folder here, replacing the old one.\n"
+            "  Then restart OffGallery.\n\n"
+            "Each plugin lives in a subfolder with its own name\n"
+            "(e.g. plugins/llm_ollama/). The data it downloads (maps, species lists)\n"
+            "stays in its data/ folder.\n\n"
+            "Contact: OffGallery.AI.info@gmail.com\n"
         )
         with open(readme_path, "w", encoding="utf-8") as f:
             f.write(readme)

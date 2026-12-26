@@ -98,7 +98,7 @@ class WelcomePage(tk.Frame):
         info_box = tk.Frame(body, bg="#e8f4fd", padx=12, pady=8)
         info_box.pack(fill="x", pady=(0, 16))
         tk.Label(info_box,
-                 text=T('ℹ️  La prima installazione scarica modelli AI e librerie (~8–14 GB).\n    Potrebbe richiedere 30–70 minuti a seconda della connessione.\n    Gli avvii successivi saranno immediati — tutto resta sul tuo computer.\n    La fase ExifTool richiede la password sudo una sola volta.'),
+                 text=T('ℹ️  La prima installazione scarica modelli AI e librerie (~10–15 GB).\n    Potrebbe richiedere 30–70 minuti a seconda della connessione.\n    Gli avvii successivi saranno immediati — tutto resta sul tuo computer.\n    La fase ExifTool richiede la password sudo una sola volta.'),
                  font=FONT_SMALL, bg="#e8f4fd", fg="#0d47a1", justify="left").pack(anchor="w")
 
         tk.Label(body, text=T('Scegli cosa installare:'),
@@ -257,7 +257,7 @@ class PathPage(tk.Frame):
         tk.Label(self, text=T('Dove installare OffGallery?'),
                  font=FONT_TITLE, bg=BG).pack(anchor="w", padx=40, pady=(24, 4))
         tk.Label(self,
-                 text=T('Scegli la cartella in cui verranno copiati tutti i file di OffGallery,\ninclusi i modelli AI (~8 GB). Servono almeno 15 GB di spazio libero.'),
+                 text=T('Scegli la cartella in cui verranno copiati tutti i file di OffGallery,\ninclusi i modelli AI (~10 GB). Servono almeno 20 GB di spazio libero (25 con i tag automatici).'),
                  font=FONT_BODY, bg=BG, justify="left").pack(anchor="w", padx=40)
 
         path_row = tk.Frame(self, bg=BG, padx=40, pady=12)
@@ -745,13 +745,17 @@ def _shortcut_linux(install_path: str, manager_exe: str = ""):
         except Exception:
             pass
 
+    # Descrizioni mostrate nel menu applicazioni, nella lingua scelta
+    comment_app     = T("Catalogazione e ricerca semantica di immagini fotografiche")
+    comment_manager = T("Gestisci i componenti di OffGallery")
+
     entries = [
         (
             "offgallery.desktop",
             "OffGallery.desktop",
             "[Desktop Entry]\n"
             "Name=OffGallery\n"
-            "Comment=Catalogazione e ricerca semantica di immagini fotografiche\n"
+            f"Comment={comment_app}\n"
             f"Exec=bash {launcher_sh}\n"
             f"Icon={icon_path}\n"
             "Terminal=false\n"
@@ -767,7 +771,7 @@ def _shortcut_linux(install_path: str, manager_exe: str = ""):
             "OffGallery Manager.desktop",
             "[Desktop Entry]\n"
             "Name=OffGallery Manager\n"
-            "Comment=Gestisci i componenti di OffGallery\n"
+            f"Comment={comment_manager}\n"
             f"Exec={stable_manager}\n"
             f"Icon={icon_path}\n"
             "Terminal=false\n"

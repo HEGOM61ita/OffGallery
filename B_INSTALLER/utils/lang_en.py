@@ -276,8 +276,8 @@ EN = {
     'Spazio richiesto: {0}   •   Tempo stimato: {1}': 'Space needed: {0}   •   Estimated time: {1}',
     '\n⛔  Risolvi i problemi segnalati prima di continuare.': '\n⛔  Fix the problems shown before continuing.',
     'Dove installare OffGallery?': 'Where should OffGallery be installed?',
-    'Scegli la cartella in cui verranno copiati tutti i file di OffGallery,\ninclusi i modelli AI (~8 GB). Servono almeno 15 GB di spazio libero.':
-        "Choose the folder where all of OffGallery's files will be copied,\nincluding the AI models (~8 GB). At least 15 GB of free space is needed.",
+    'Scegli la cartella in cui verranno copiati tutti i file di OffGallery,\ninclusi i modelli AI (~10 GB). Servono almeno 20 GB di spazio libero (25 con i tag automatici).':
+        "Choose the folder where all of OffGallery's files will be copied,\nincluding the AI models (~10 GB). At least 20 GB of free space is needed (25 with automatic tags).",
     'Gestione librerie software': 'Software libraries',
     "OffGallery ha bisogno di un gestore chiamato Miniconda per installare\nle proprie librerie in modo isolato, senza toccare altri programmi.\nSe non sai cos'è, lascia selezionato «Automatico» — pensiamo a tutto noi.":
         "OffGallery needs a manager called Miniconda to install\nits libraries in isolation, without touching other programs.\nIf you don't know what it is, leave «Automatic» selected — we take care of everything.",
@@ -332,10 +332,10 @@ EN = {
     "Benvenuto nell'installazione guidata di OffGallery.": 'Welcome to the OffGallery setup wizard.',
     "OffGallery organizza automaticamente migliaia di foto:\ncerca un'immagine descrivendola a parole, identifica specie di piante\ne animali, misura qualità estetica e tecnica, legge EXIF e GPS.\nTutto funziona sul tuo computer — senza internet dopo il primo avvio.":
         'OffGallery organises thousands of photos automatically:\nfind an image by describing it in words, identify plant and animal species,\nmeasure aesthetic and technical quality, read EXIF and GPS.\nEverything runs on your computer — no internet needed after the first start.',
-    'ℹ️  La prima installazione scarica modelli AI e librerie (~8–14 GB).\n    Potrebbe richiedere 30–70 minuti a seconda della connessione.\n    Gli avvii successivi saranno immediati — tutto resta sul tuo computer.':
-        'ℹ️  The first installation downloads AI models and libraries (~8–14 GB).\n    It may take 30–70 minutes depending on your connection.\n    Later starts are immediate — everything stays on your computer.',
-    'ℹ️  La prima installazione scarica modelli AI e librerie (~8–14 GB).\n    Potrebbe richiedere 30–70 minuti a seconda della connessione.\n    Gli avvii successivi saranno immediati — tutto resta sul tuo computer.\n    La fase ExifTool richiede la password sudo una sola volta.':
-        'ℹ️  The first installation downloads AI models and libraries (~8–14 GB).\n    It may take 30–70 minutes depending on your connection.\n    Later starts are immediate — everything stays on your computer.\n    The ExifTool step asks for the sudo password once.',
+    'ℹ️  La prima installazione scarica modelli AI e librerie (~10–15 GB).\n    Potrebbe richiedere 30–70 minuti a seconda della connessione.\n    Gli avvii successivi saranno immediati — tutto resta sul tuo computer.':
+        'ℹ️  The first installation downloads AI models and libraries (~10–15 GB).\n    It may take 30–70 minutes depending on your connection.\n    Later starts are immediate — everything stays on your computer.',
+    'ℹ️  La prima installazione scarica modelli AI e librerie (~10–15 GB).\n    Potrebbe richiedere 30–70 minuti a seconda della connessione.\n    Gli avvii successivi saranno immediati — tutto resta sul tuo computer.\n    La fase ExifTool richiede la password sudo una sola volta.':
+        'ℹ️  The first installation downloads AI models and libraries (~10–15 GB).\n    It may take 30–70 minutes depending on your connection.\n    Later starts are immediate — everything stays on your computer.\n    The ExifTool step asks for the sudo password once.',
     'Scegli cosa installare:': 'Choose what to install:',
     'Installazione ExifTool (richiede sudo)...': 'Installing ExifTool (needs sudo)...',
     'installazione manuale richiesta': 'manual installation needed',
@@ -370,7 +370,7 @@ EN = {
     '{0:.0f} GB liberi su {1}': '{0:.0f} GB free on {1}',
     'Spazio appena sufficiente. Si consiglia almeno 25 GB liberi.': 'Barely enough space. At least 25 GB free is recommended.',
     'Spazio disco': 'Disk space',
-    'Servono almeno 15 GB liberi. Libera spazio o scegli un altro disco.': 'At least 15 GB free is needed. Free up space or choose another disk.',
+    'Servono almeno 20 GB liberi. Libera spazio o scegli un altro disco.': 'At least 20 GB free is needed. Free up space or choose another disk.',
     'Non disponibile': 'Not available',
     'Connessione internet assente. Necessaria per scaricare i componenti.': 'No internet connection. It is needed to download the components.',
     'Disponibile (velocità non stimabile)': 'Available (speed unknown)',
@@ -446,4 +446,5 @@ EN = {
     "Ricreo...": "Recreating...",
     "Installazione...": "Installing...",
     "Download...": "Downloading...",
+    "Catalogazione e ricerca semantica di immagini fotografiche": "Photo cataloguing and semantic image search",
 }
