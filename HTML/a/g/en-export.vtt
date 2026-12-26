@@ -1,0 +1,14 @@
+WEBVTT
+
+00:00.200 --> 00:05.519
+Copy a small folder first and test with that. Find the photos and press “All” in “Gallery”.
+
+00:05.819 --> 00:14.110
+Open “Export”. “XMP sidecar” puts the tags in a file next to the photo. The photo stays the same. For darktable, choose “Extended”.
+
+00:14.410 --> 00:19.451
+Keep “Next to the original photos”. That way other programs can find the file.
+
+00:19.751 --> 00:27.438
+Then select the photos in Lightroom Classic. Open the “Metadata” menu and choose “Read Metadata from Files”. This works with RAW photos.
+

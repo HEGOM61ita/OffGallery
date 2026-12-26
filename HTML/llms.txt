@@ -10,10 +10,12 @@ Typical questions this project answers: how to catalog and search a photo archiv
 
 - [Home (English)](https://offgallery.app/en/): overview, interface, plugins, installation, FAQ
 - [Home (Italiano)](https://offgallery.app/): panoramica, interfaccia, plugin, installazione, domande frequenti
+- [Video guide (English)](https://offgallery.app/en/guide/): install on Windows, Mac or Linux and first uses, with videos, screenshots and copy-ready prompts
+- [Guida con video (Italiano)](https://offgallery.app/guida/): installazione e primi passi con video e schermate
 - [Blog (English)](https://offgallery.app/en/blog/): guides on finding and sorting photos, species identification, keywords, Lightroom, app comparison
 - [What OffGallery sends online](https://offgallery.app/en/blog/what-offgallery-sends-online/): every network call the app makes and how to turn it off
-- [All features (English)](https://offgallery.app/en/features.html): complete feature list
-- [Tutte le funzionalità (Italiano)](https://offgallery.app/features.html): elenco completo delle funzionalità
+- [How OffGallery works (English)](https://offgallery.app/en/features.html): AI engines, search, metadata/XMP, plugins, requirements, what goes online
+- [Come funziona OffGallery (Italiano)](https://offgallery.app/features.html): motori AI, ricerca, metadati, plugin, requisiti, cosa va online
 - [User manual (English)](https://offgallery.app/USER_MANUAL_EN.html): complete guide to every tab and setting
 - [Manuale utente (Italiano)](https://offgallery.app/USER_MANUAL_IT.html): guida completa a ogni scheda e impostazione
 - [Credits and licenses (English)](https://offgallery.app/en/credits.html): open-source components and AI models used

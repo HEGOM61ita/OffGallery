@@ -115,6 +115,12 @@ installer/*.bat
 !HTML/en/blog/index.html
 !HTML/en/blog/*/
 !HTML/en/blog/*/index.html
+!HTML/a/g/
+!HTML/a/g/*
+!HTML/guida/
+!HTML/guida/index.html
+!HTML/en/guide/
+!HTML/en/guide/index.html
 !HTML/assets/
 !HTML/assets/*
 !HTML/assets/video/

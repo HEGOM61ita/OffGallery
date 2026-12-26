@@ -1,0 +1,17 @@
+WEBVTT
+
+00:00.200 --> 00:03.708
+Press Cmd and Space. Type “Terminal” and press Enter.
+
+00:04.008 --> 00:10.534
+Copy the command from this page. Paste it in Terminal and press Enter. It downloads OffGallery and starts the setup.
+
+00:10.834 --> 00:17.129
+Type the letter “y” and press Enter. If an Apple window opens, press “Install” and wait. Then come back and press Enter.
+
+00:17.429 --> 00:25.209
+Ollama is only for automatic tags. Type “y” if you want them and have 16 GB of memory. If not, type “n”.
+
+00:25.509 --> 00:31.432
+Double-click “OffGallery.command” on your Desktop. The first start downloads the AI models. Stay online.
+

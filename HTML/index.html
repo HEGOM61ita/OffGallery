@@ -170,8 +170,8 @@ header .btn{min-height:44px;padding:10px 18px;font-size:16px}
 .os{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
 .os p{margin-top:12px;font-size:17px}
 .os code{font-size:14px;overflow-wrap:anywhere}
-.os .go{outline:4px solid var(--navy);outline-offset:14px;border-radius:2px}
-.os .next{font-weight:700}
+.more{margin-top:36px;padding-top:24px;border-top:2px solid var(--navy);font-size:19px}
+.more a{display:inline-flex;align-items:center;min-height:44px;margin-right:24px;font-weight:700}
 .os .btn{width:100%}
 .os p a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
 .need{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-bottom:44px}
@@ -207,39 +207,28 @@ footer ul{list-style:none}
 footer li a{display:inline-flex;align-items:center;min-height:44px}
 .stick{display:none}
 
-.more{padding-inline:6px;color:#fff;font-size:16px;font-weight:600}
-.shots .top,.plugs .top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px 72px;align-items:end;margin-bottom:44px}
-.shots .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px}
-.shots figure,.plugs .clip{margin:0}
-.shots img,.shots video,.plugs .clip video{width:100%;height:auto;aspect-ratio:1280/768;object-fit:cover;border-radius:8px;background:#0E1A2E}
-.shots .fit img,.shots .fit video{object-fit:contain}
-.shots figcaption{font-size:16px;margin-top:10px;line-height:1.4}
-.plugs{background:#0E1A2E}
-.plugs .clip{max-width:900px;margin:0 auto 48px}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
-.cards article{display:flex;flex-direction:column;border:1px solid #33496F;border-radius:8px;padding:22px 22px 18px}
-.cards h3{color:#fff;margin:4px 0 8px}
-.cards p{font-size:16px;line-height:1.5}
-.cards .kind{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--orange)}
-.cards .by{font-size:14px;margin-top:8px;color:#fff}
-.cards a{margin-top:auto;padding-top:14px;display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:600;font-size:16px}
-.free{margin-top:44px;padding:28px 32px;border-radius:8px;background:#F3F6FA;color:var(--ink)}
-.dark .free p,.plugs .free p{color:var(--ink);margin-top:10px;max-width:60em}
-.free code{font-size:15px}
-.free .lic{font-size:15px}
 .news{margin:-16px 0 40px;padding:18px 22px;border-left:4px solid var(--navy);background:rgba(255,255,255,.35);font-size:17px;max-width:52em}
 .news b{display:block}
 .news a{font-weight:700}
 .legal{font-size:14px;padding-top:10px}
-@media(max-width:1100px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:900px){.shots .top,.plugs .top{grid-template-columns:minmax(0,1fr)}.shots .grid{grid-template-columns:minmax(0,1fr);gap:28px}}
-@media(max-width:600px){.cards{grid-template-columns:minmax(0,1fr)}.more{display:none}.free{padding:22px 20px}}
+.deep{background:#EEF2F7}
+.deep .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 72px;align-items:end;margin-bottom:40px}
+.deep .top p{font-size:20px;max-width:32em}
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.doors a{display:flex;flex-direction:column;gap:10px;padding:26px 26px 24px;background:#fff;border:1px solid #C9D3E1;border-radius:8px;text-decoration:none;transition:border-color .15s,transform .15s}
+.doors a:hover{border-color:var(--navy);transform:translateY(-2px)}
+.doors .k{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#B4590A}
+.doors b{font-size:24px;line-height:1.2;font-stretch:92%}
+.doors span:not(.k){font-size:17px;color:#33425C}
+.doors em{margin-top:auto;padding-top:8px;font-style:normal;font-weight:700}
+.doors em::after{content:" \2192"}
+@media(max-width:900px){.deep .top{grid-template-columns:minmax(0,1fr)}.doors{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){
  body{font-size:17px}
  .w{width:calc(100% - 40px)}
  header .w{height:60px}
  header img{width:119px;height:42px}
- header .btn{display:none}
+ header .btn,.guide{display:none}
  .lang a{padding-inline:11px;font-size:15px}
  .hero .cols,.demo .w,.mess .w,.real .top,.home .w,.ask .w,.nature .g{grid-template-columns:minmax(0,1fr)}
  .hero{padding-top:18px}
@@ -276,7 +265,7 @@ footer li a{display:inline-flex;align-items:center;min-height:44px}
 </style>
 </head>
 <body>
-<header><div class="w"><a href="#inizio" aria-label="OffGallery, inizio pagina"><img src="a/logo.webp" width="420" height="148" alt="OffGallery"></a><div class="tools"><a class="more" href="#plugins">Plugin</a><a class="blog" href="en/blog/" hreflang="en">Blog</a><nav class="lang" aria-label="Lingua"><a href="./" lang="it" hreflang="it" aria-current="page">Italiano</a><a href="en/" lang="en" hreflang="en">English</a></nav><a class="btn" href="#scarica">Scarica gratis</a></div></div></header>
+<header><div class="w"><a href="#inizio" aria-label="OffGallery, inizio pagina"><img src="a/logo.webp" width="420" height="148" alt="OffGallery"></a><div class="tools"><a class="blog guide" href="guida/">Guida</a><a class="blog guide" href="features.html">Per esperti</a><a class="blog" href="en/blog/" hreflang="en">Blog</a><nav class="lang" aria-label="Lingua"><a href="./" lang="it" hreflang="it" aria-current="page">Italiano</a><a href="en/" lang="en" hreflang="en">English</a></nav><a class="btn" href="#scarica">Scarica gratis</a></div></div></header>
 
 <main id="inizio">
 <section class="hero dark"><div class="w">
@@ -300,7 +289,7 @@ footer li a{display:inline-flex;align-items:center;min-height:44px}
    <p class="lead">Scrivi cosa ricordi. OffGallery cerca dentro le tue foto, anche se non hai mai messo un tag.</p>
    <a class="btn" data-main href="#scarica">Scarica gratis</a>
    <p class="info" data-info hidden></p>
-   <p class="alt" data-alt><span>Scegli il tuo sistema:</span><a data-os="win" href="https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup.exe">Windows</a><a data-os="mac" href="https://github.com/HEGOM61ita/OffGallery/archive/refs/heads/main.zip">Mac</a><a data-os="lin" href="https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup">Linux</a></p>
+   <p class="alt" data-alt><span>Scegli il tuo sistema:</span><a data-os="win" href="guida/?os=win&amp;dl=1">Windows</a><a data-os="mac" href="guida/?os=mac">Mac</a><a data-os="lin" href="guida/?os=lin&amp;dl=1">Linux</a></p>
    <p class="say">Niente cloud. Niente abbonamento. Niente account.</p>
   </div>
  </div>
@@ -329,25 +318,13 @@ footer li a{display:inline-flex;align-items:center;min-height:44px}
  </div>
 </div></section>
 
-<section class="real band" id="features"><div class="w">
+<section class="real band"><div class="w">
  <div class="top"><h2>“Vedute notturne di città”. Ed eccole.</h2><p>Questa è l’app vera. Scrivi una frase in italiano. OffGallery la confronta con quello che si vede nelle foto. Il nome del file non conta.</p></div>
  <div class="film"><video id="film" poster="a/ricerca.webp" preload="none" playsinline muted width="1280" height="768" aria-label="Video di 36 secondi: ricerca di vedute notturne di città in OffGallery"><source src="a/ricerca.mp4" type="video/mp4"></video><button class="btn" id="play" type="button">Guarda la ricerca, 36 secondi</button></div>
  <div class="three">
   <div><h3>Ricordi solo l’obiettivo?</h3><p>Filtra per obiettivo, focale, ISO, data o voto.</p></div>
   <div><h3>Ne hai una simile?</h3><p>Parti da uno scatto e cerca quelli che gli somigliano.</p></div>
   <div><h3>Odi scrivere parole chiave?</h3><p>Aggiungi Ollama, un programma gratuito che fa girare l’AI sul tuo computer. Scrive titoli, descrizioni e tag. Servono 16 GB di memoria.</p></div>
- </div>
-</div></section>
-
-<section class="shots band" id="screenshots"><div class="w">
- <div class="top"><h2>L’interfaccia.</h2><p>Gallery, elaborazione, statistiche, configurazione ed export. Le clip partono da sole quando arrivi a vederle.</p></div>
- <div class="grid">
-  <figure class="fit"><img src="assets/Gallery.png" width="1582" height="1080" loading="lazy" alt="Gallery: i risultati con voto, specie e luogo su ogni foto"><figcaption>Gallery: i risultati con voto, specie e luogo su ogni foto</figcaption></figure>
-  <figure><video data-demo src="assets/video/processing-demo.mp4" poster="assets/video/processing-demo.jpg" muted loop playsinline preload="none" width="1280" height="720" aria-label="Elaborazione: l’AI analizza le cartelle che scegli"></video><figcaption>Elaborazione: l’AI analizza le cartelle che scegli</figcaption></figure>
-  <figure><video data-demo src="assets/video/stats-demo.mp4" poster="assets/video/stats-demo.jpg" muted loop playsinline preload="none" width="1280" height="720" aria-label="Statistiche dell’archivio: obiettivi, focali, specie, luoghi"></video><figcaption>Statistiche dell’archivio: obiettivi, focali, specie, luoghi</figcaption></figure>
-  <figure><video data-demo src="assets/video/config-demo.mp4" poster="assets/video/config-demo.jpg" muted loop playsinline preload="none" width="1280" height="768" aria-label="Configurazione: modelli, lingue e prestazioni"></video><figcaption>Configurazione: modelli, lingue e prestazioni</figcaption></figure>
-  <figure><video data-demo src="assets/video/export-demo.mp4" poster="assets/video/export-demo.jpg" muted loop playsinline preload="none" width="1280" height="768" aria-label="Export: file XMP per Lightroom, darktable e gli altri"></video><figcaption>Export: file XMP per Lightroom, darktable e gli altri</figcaption></figure>
-  <figure class="fit"><video data-demo src="assets/video/splash-demo.mp4" poster="assets/video/splash-demo.jpg" muted loop playsinline preload="none" width="1500" height="1124" aria-label="Avvio: i modelli AI si caricano sul tuo computer"></video><figcaption>Avvio: i modelli AI si caricano sul tuo computer</figcaption></figure>
  </div>
 </div></section>
 
@@ -366,22 +343,6 @@ footer li a{display:inline-flex;align-items:center;min-height:44px}
  </div>
 </div></section>
 
-<section class="plugs dark band" id="plugins"><div class="w">
- <div class="top"><h2>Plugin gratuiti, per fare di più.</h2><p>OffGallery li riconosce da solo all’avvio. Attiva solo quelli che usi: gli altri non occupano memoria.</p></div>
- <figure class="clip"><video data-demo src="assets/video/plugins-demo.mp4" poster="assets/video/plugins-demo.jpg" muted loop playsinline preload="none" width="1280" height="768" aria-label="Video dimostrativo: la scheda Plugin di OffGallery"></video></figure>
- <div class="cards">
-  <article><p class="kind">Tag automatici</p><h3>Ollama</h3><p>Collega OffGallery a Ollama, il programma gratuito che fa girare l’AI sul tuo computer. Scrive titoli, descrizioni e tag con modelli come Qwen3-VL e Gemma 3.</p><a href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/llm_ollama.zip">Zip per Mac</a></article>
-  <article><p class="kind">Tag automatici</p><h3>LM Studio</h3><p>In alternativa a Ollama: usa LM Studio come server AI locale, con un’interfaccia grafica per scegliere e gestire i modelli.</p><p class="by">Plugin di Riccardo Merlotti</p><a href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/llm_lmstudio.zip">Zip per Mac</a></article>
-  <article><p class="kind">Tag automatici</p><h3>Contesto Prompt</h3><p>Orienta l’AI sul tuo genere di foto: natura, paesaggio, astro, macro, subacquea, reportage. Ci sono preset pronti e puoi crearne di tuoi.</p><a href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/prompt_context.zip">Zip per Mac</a></article>
-  <article><p class="kind">Natura</p><h3>BioNomen</h3><p>Aggiunge il nome comune a quello scientifico: Ardea cinerea diventa “airone cenerino”, “grey heron”, “Graureiher”. Usa i dati GBIF scaricati una volta. Per le specie che mancano può cercarli online, e puoi disattivarlo.</p><a href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/bionomen.zip">Zip per Mac</a></article>
-  <article><p class="kind">Natura</p><h3>GeoSpecies</h3><p>Usa la posizione GPS della foto per considerare solo le specie che vivono in quella zona: meno confusione tra specie simili. Le liste si scaricano da GBIF, poi lavora offline.</p><a href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/geospecies.zip">Zip per Mac</a></article>
-  <article><p class="kind">Luoghi</p><h3>GeoNames</h3><p>Dal GPS ricava il luogo preciso, Continente › Paese › Regione › Città, anche per borghi e frazioni. Usa il database GeoNames, scaricato una volta.</p><a href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/geonames.zip">Zip per Mac</a></article>
-  <article><p class="kind">Luoghi</p><h3>NaturArea</h3><p>Ti dice se la foto è in un’area protetta e in che habitat è stata scattata. Puoi filtrare la ricerca per area o habitat. Interroga un servizio online e scarica le mappe: invia la posizione dello scatto, mai la foto.</p><a href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/naturarea.zip">Zip per Mac</a></article>
-  <article><p class="kind">Luoghi</p><h3>Meteo</h3><p>Recupera il meteo del momento dello scatto da Open-Meteo: temperatura, vento, pioggia, neve. Lo cerchi dai filtri e lo vedi nella Gallery. Invia data e posizione dello scatto, mai la foto.</p><a href="https://github.com/HEGOM61ita/OffGallery/releases/download/plugins-latest/weather_context.zip">Zip per Mac</a></article>
- </div>
- <div class="free" id="beta"><h3>Tutti i plugin sono gratuiti.</h3><p><strong>Windows e Linux:</strong> li installi dall’installer di OffGallery, nella sezione “Plugin”. <strong>Mac:</strong> scarica lo zip dalla scheda del plugin ed estrai la cartella dentro <code>plugins/</code>, nella cartella di OffGallery. Al primo avvio ogni plugin scarica i suoi dati, come mappe e liste di specie.</p><p class="lic">Il codice dell’app è open source, con licenza AGPLv3. I plugin sono gratuiti, con una licenza a parte. <a href="https://github.com/HEGOM61ita/OffGallery/releases/tag/plugins-latest">Tutti gli zip su GitHub</a></p></div>
-</div></section>
-
 <section class="home band"><div class="w">
  <h2>Le tue foto restano a casa tua.</h2>
  <dl>
@@ -395,36 +356,48 @@ footer li a{display:inline-flex;align-items:center;min-height:44px}
  <h2>Parti da una cartella sola.</h2>
  <p class="intro">Installa, scegli una cartella e fai la prima ricerca. L’archivio intero lo lanci dopo, magari di notte.</p>
  <p class="news"><b>Novità della versione 1.0.60</b>L’installer Linux funziona anche su Ubuntu 22.04, Debian 12 e Mint 21. Con la 1.0.59 le foto con lo stesso nome non si scambiano più i tag, i tag dei file XMP separati vengono importati, l’export XMP non duplica più le keyword e l’interfaccia inglese è completa. <a href="https://github.com/HEGOM61ita/OffGallery/releases">Tutte le versioni</a></p>
- <div class="phone"><p>Sei al telefono? OffGallery si installa sul computer.</p><button class="btn navy" type="button" data-send>Mandati il link</button><p class="sent" role="status" style="margin:12px 0 0"></p></div>
+ <div class="phone"><p>Sei al telefono? OffGallery si installa sul computer.</p><button class="btn navy" type="button" data-send>Mandati il link</button><p style="margin:12px 0 0"><a href="guida/">Guarda come si installa</a></p><p class="sent" role="status" style="margin:12px 0 0"></p></div>
  <ul class="need">
   <li><b>Circa 40 minuti</b>per installare, o 70 con i tag automatici. È la stima dell’installer: dipende dalla connessione. Scarichi circa 10 GB di modelli AI, o 15 con i tag automatici, una volta sola</li>
   <li><b>20 GB liberi</b>sul disco, o 25 con i tag automatici. Con una scheda NVIDIA, 5 GB in più. Servono anche 8 GB di memoria. Per i tag automatici ne servono 16</li>
   <li><b>Circa 6 ore</b>per 22.000 foto, in una prova dell’autore. Sul tuo computer può cambiare</li>
  </ul>
  <div class="os">
-  <div data-card="win"><a class="btn navy" href="https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup.exe">Scarica per Windows</a><p>Windows 10 e 11. Può comparire un avviso, perché l’installer non ha ancora una firma a pagamento. Premi “Ulteriori informazioni”, poi “Esegui comunque”. Nella prima schermata, la prima scelta è solo la ricerca. La seconda aggiunge i tag automatici.</p></div>
-  <div data-card="mac"><a class="btn navy" href="https://github.com/HEGOM61ita/OffGallery/archive/refs/heads/main.zip">Scarica per Mac</a><p>macOS 12 o successivo. Scarichi un file ZIP. Aprilo, apri il Terminale in quella cartella e lancia un comando. I modelli AI si scaricano al primo avvio.<br><a href="https://github.com/HEGOM61ita/OffGallery#macos">Leggi i passaggi per Mac</a></p></div>
-  <div data-card="lin"><a class="btn navy" href="https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup">Scarica per Linux</a><p>Ubuntu 22.04 o successivo, Debian 12, Mint 21, Fedora, Arch e simili. Prima di installare controlla le librerie grafiche e ti dice cosa manca. Rendi il file eseguibile e avvialo: <code>chmod +x OffGallerySetup &amp;&amp; ./OffGallerySetup</code><br><a href="https://github.com/HEGOM61ita/OffGallery#linux">Leggi i passaggi per Linux</a></p></div>
+  <div data-card="win"><a class="btn navy" href="guida/?os=win&amp;dl=1">Scarica per Windows</a><p>Windows 10 e 11. Può comparire un avviso, perché l’installer non ha ancora una firma a pagamento. Premi “Ulteriori informazioni”, poi “Esegui comunque”. Nella prima schermata, la prima scelta è solo la ricerca. La seconda aggiunge i tag automatici.</p></div>
+  <div data-card="mac"><a class="btn navy" href="guida/?os=mac">Scarica per Mac</a><p>macOS 12 o successivo. Copi un comando e lo incolli nel Terminale. Scarica e installa tutto. I modelli AI si scaricano al primo avvio.</p></div>
+  <div data-card="lin"><a class="btn navy" href="guida/?os=lin&amp;dl=1">Scarica per Linux</a><p>Ubuntu 22.04 o successivo, Debian 12, Mint 21, Fedora, Arch e simili. Prima di installare controlla le librerie grafiche e ti dice cosa manca. Rendi il file eseguibile e avvialo: <code>chmod +x OffGallerySetup &amp;&amp; ./OffGallerySetup</code></p></div>
  </div>
+ <p class="more">Dopo il download ti guidiamo con video, schermate e un testo pronto per Claude o ChatGPT.<br><a href="guida/#foto">Trova la prima foto</a> <a href="guida/#lightroom">Usa il catalogo Lightroom</a> <a href="guida/#tag">Aggiungi i tag automatici</a> <a href="guida/#specie">Riconosci animali e piante</a></p>
 </div></section>
 
 <section class="ask band"><div class="w"><h2>Prima di provarlo</h2><div><details><summary>Devo mettere io i tag?</summary><p>No. La ricerca guarda cosa c’è nella foto. Vuoi anche titoli, descrizioni e tag scritti in automatico? Su Windows e Linux scegli la seconda opzione nella prima schermata dell’installer. È gratis e gira sul tuo computer.</p></details><details><summary>Ho già messo i miei tag. Li perdo?</summary><p>No. OffGallery legge le keyword già scritte nelle foto, IPTC e XMP, e le unisce. Dalla versione 1.0.59 legge anche i file XMP separati accanto a JPG, TIFF e PNG, come quelli di digiKam, ACDSee o Foto di Windows. Li trovi subito con la ricerca. I tag che aggiungi in OffGallery restano anche se rielabori tutto.</p></details><details><summary>In che lingua è?</summary><p>L’interfaccia è in italiano e in inglese. Titoli, descrizioni e tag scritti dall’AI possono uscire in italiano, inglese, francese, tedesco, spagnolo o portoghese.</p></details><details><summary>Mi sposta o modifica le foto?</summary><p>Non le sposta mai. L’analisi le legge soltanto, e i dati finiscono in un archivio a parte. Di base, la scheda Export scrive un file XMP separato accanto a ogni foto. Altre opzioni di esportazione scrivono dentro il file della foto. Una è quella con il tasto destro nella Gallery, per i JPEG e gli altri file non RAW. Prima di esportare, fai un backup e prova con una cartella. Le foto con lo stesso nome in cartelle diverse non si scambiano più tag e descrizioni: è risolto nella versione 1.0.59.</p></details><details><summary>Legge i RAW?</summary><p>Sì, 19 formati RAW: tra gli altri Nikon NEF, Canon CR2 e CR3, Sony ARW, Fujifilm RAF, Olympus ORF, Panasonic RW2 e DNG. Legge anche JPEG, PNG, TIFF, WebP e HEIC.</p></details><details><summary>Il mio computer ce la fa?</summary><p>Servono almeno 8 GB di memoria, meglio 16. Una scheda NVIDIA lo rende più veloce. Senza, funziona lo stesso ma ci mette di più.</p></details><details><summary>Devo lasciare Lightroom?</summary><p>No. OffGallery legge le foto elencate in un catalogo di Lightroom Classic. Non lo modifica. Tu continui a sviluppare dove sei abituato.</p></details><details><summary>È gratis davvero?</summary><p>Sì. Niente versione a pagamento, niente prova che scade. Il codice dell’app è pubblico. I plugin sono gratuiti, con una licenza a parte. Chi vuole può fare una donazione all’autore.</p></details></div></div></section>
 
+<section class="deep band" id="approfondisci"><div class="w">
+ <div class="top"><h2>Vuoi andare più a fondo?</h2><p>Per partire basta il pulsante qui sopra. Se vuoi sapere come funziona davvero, scegli da dove cominciare.</p></div>
+ <div class="doors">
+  <a href="guida/"><span class="k">Primi passi</span><b>Guida con video</b><span>Installazione su Windows, Mac e Linux, la prima ricerca, il catalogo Lightroom, i tag automatici, le specie e l’export, un passo alla volta.</span><em>Apri la guida</em></a>
+  <a href="features.html"><span class="k">Fotografi esperti e tecnici</span><b>Come funziona OffGallery</b><span>I motori AI, tutti i filtri di ricerca, XMP e Lightroom, requisiti e prestazioni, cosa va online e cosa no.</span><em>Vai ai dettagli</em></a>
+  <a href="features.html#plugin"><span class="k">Gratis</span><b>Plugin</b><span>Nomi comuni delle specie, luoghi precisi, aree protette, meteo dello scatto, backend AI. Con i link per scaricarli.</span><em>Vedi i plugin</em></a>
+ </div>
+</div></section>
+
 <section class="end">
  <picture><source media="(max-width:900px)" srcset="a/finale-s.webp"><img src="a/finale.webp" width="1800" height="1200" loading="lazy" alt="Martin pescatore che esce dall’acqua con un pesce nel becco"></picture>
- <div class="box"><div class="w"><h2>Stasera ritrova una foto che davi per persa.</h2><div class="last"><a class="btn" data-main href="#scarica">Scarica gratis</a><p class="alt" data-alt><span>Scegli il tuo sistema:</span><a data-os="win" href="https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup.exe">Windows</a><a data-os="mac" href="https://github.com/HEGOM61ita/OffGallery/archive/refs/heads/main.zip">Mac</a><a data-os="lin" href="https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup">Linux</a></p></div></div></div>
+ <div class="box"><div class="w"><h2>Stasera ritrova una foto che davi per persa.</h2><div class="last"><a class="btn" data-main href="#scarica">Scarica gratis</a><p class="alt" data-alt><span>Scegli il tuo sistema:</span><a data-os="win" href="guida/?os=win&amp;dl=1">Windows</a><a data-os="mac" href="guida/?os=mac">Mac</a><a data-os="lin" href="guida/?os=lin&amp;dl=1">Linux</a></p></div></div></div>
 </section>
 </main>
 
 <footer><div class="w">
  <div class="social"><a href="https://github.com/HEGOM61ita/OffGallery"><svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>GitHub</a><a href="https://www.youtube.com/@OffGalleryApp"><svg width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#F03"/><path d="M11 5.6v8.8l7.6-4.4z" fill="#fff"/></svg>YouTube</a><a href="mailto:OffGallery.AI.info@gmail.com?subject=OffGallery"><svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="1" width="24" height="18" rx="3"/><path d="M2 3l11 8 11-8"/></svg>Scrivici un’email</a></div>
- <nav aria-label="Link utili"><a href="en/blog/" hreflang="en">Blog (in inglese)</a><a href="USER_MANUAL_IT.html">Manuale</a><a href="features.html">Documentazione tecnica</a><a href="#plugins">Plugin</a><a href="https://github.com/HEGOM61ita/OffGallery/releases">Versioni</a><a href="https://github.com/HEGOM61ita/OffGallery">Codice su GitHub</a><a href="credits.html">Crediti dell’app</a><a href="https://ko-fi.com/offgallery">Fai una donazione</a><a href="en/" lang="en" hreflang="en">English</a></nav>
+ <nav aria-label="Link utili"><a href="guida/">Guida con video</a><a href="en/blog/" hreflang="en">Blog (in inglese)</a><a href="features.html">Per esperti</a><a href="features.html#plugin">Plugin</a><a href="USER_MANUAL_IT.html">Manuale</a><a href="https://github.com/HEGOM61ita/OffGallery/releases">Versioni</a><a href="https://github.com/HEGOM61ita/OffGallery">Codice su GitHub</a><a href="credits.html">Crediti dell’app</a><a href="https://ko-fi.com/offgallery">Fai una donazione</a><a href="en/" lang="en" hreflang="en">English</a></nav>
  <p class="legal">© 2024–2026 OffGallery. Codice dell’app open source con licenza <a href="https://github.com/HEGOM61ita/OffGallery/blob/main/LICENSE">AGPLv3</a>. Plugin gratuiti con licenza a parte.</p>
  <details><summary>Crediti di foto e video</summary><p>Foto da Wikimedia Commons. Immagini ritagliate, alcune mostrate in bianco e nero. Il video di 60 secondi usa le stesse foto ed è condiviso con licenza <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it">CC BY-SA 4.0</a>. Voce, musica ed effetti del video: ElevenLabs. Le schermate sono dell’app OffGallery.</p><ul><li><a href="https://commons.wikimedia.org/wiki/File:Alcedo_atthis_-_Riserve_naturali_e_aree_contigue_della_fascia_fluviale_del_Po.jpg">Martin pescatore in acqua</a>, Luca Casale, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Common_kingfisher_(Alcedo_atthis_ispida)_female.jpg">Martin pescatore sul ramo</a>, Charles J. Sharp, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Merops_apiaster_04.jpg">Gruccioni</a>, Pierre Dalous, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Red_fox_(Vulpes_vulpes_crucigera)_Skalnate_Pleso_2.jpg">Volpe</a>, Charles J. Sharp, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Papilio_machaon_Mitterbach_01.jpg">Macaone</a>, Uoaei1, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Ophrys_apifera_Bienen-Ragwurz_2014.jpg">Ofride fior d’ape</a>, Tuxyso, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Chev%C3%AAche_d%27Ath%C3%A9na_(Athene_noctua).jpg">Civetta</a>, Houssembo, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:Upupa_epops,_Sand_Bath.jpg">Upupa</a>, מינוזיג, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li><li><a href="https://commons.wikimedia.org/wiki/File:%E2%99%82_Geb%C3%A4nderte_Prachtlibelle_Calopteryx_splendens_4.JPG">Libellula splendente</a>, Böhringer Friedrich, <a href="https://creativecommons.org/licenses/by-sa/2.5">CC BY-SA 2.5</a></li></ul></details>
 </div></footer>
 <div class="stick" id="stick"><button class="btn" type="button" data-send>Mandati il link per il computer</button></div>
 
 <script>
+// I vecchi link offgallery.app/#beta e #plugins portano ai plugin.
+if(/^#(beta|plugins)$/.test(location.hash))location.replace('features.html#plugin');
 {
 const Q=[["martin pescatore che esce dall’acqua", ["martin1"], "vacanze 2009 / DSC_4471.NEF"], ["farfalla su un fiore viola", ["macaone0"], "gita lago / DSC_0937.NEF"], ["due uccelli colorati su un ramo", ["gruccione1"], "uccelli 2014 / _LEC3310.NEF"], ["volpe tra l’erba", ["volpe1"], "varie 2 / DSC_1182.NEF"]],$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const LINK=/\.vercel\.app$/.test(location.hostname)?location.origin+'/':'https://offgallery.app/',SHORT=LINK.replace(/^https:\/\/|\/$/g,''),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -455,7 +428,7 @@ const send=async e=>{
 };
 $$('[data-send]').forEach(b=>b.addEventListener('click',send));
 // Bottone di download: riconosce il sistema, altrimenti porta alla scelta in fondo.
-const OS={win:['Windows','Installer per Windows 10 e 11.'],mac:['Mac','File ZIP per macOS 12 o successivo. Si avvia con un comando.'],lin:['Linux','Installer per Ubuntu 22.04 o successivo, Debian, Mint, Fedora, Arch e simili.']};
+const OS={win:['Windows','Installer per Windows 10 e 11.'],mac:['Mac','Un comando scarica e installa tutto. macOS 12 o successivo.'],lin:['Linux','Installer per Ubuntu 22.04 o successivo, Debian, Mint, Fedora, Arch e simili.']};
 const plat=(navigator.userAgentData&&navigator.userAgentData.platform)||'';
 const os=phone||/CrOS|Tizen|Web0S|SMART-TV|aarch64|armv/i.test(ua)||plat==='Chrome OS'?'':/Windows/.test(plat||ua)?'win':/mac/i.test(plat||ua)?'mac':/Linux/.test(plat||ua)?'lin':'';
 if(phone)$$('[data-main]').forEach(a=>{a.textContent='Mandati il link per il computer';a.setAttribute('role','button');a.addEventListener('click',e=>{e.preventDefault();send(e);});});
@@ -463,18 +436,11 @@ if(phone)$$('[data-alt] span').forEach(x=>x.textContent='Per computer:');
 if(phone)$$('[data-alt] a').forEach(a=>a.href='#scarica');
 if(os){
   const url=$(`[data-card=${os}] .btn`).href;
-  $$('[data-main]').forEach(a=>{a.textContent='Scarica gratis per '+OS[os][0];a.href=url;a.addEventListener('click',()=>steps(os));});
+  $$('[data-main]').forEach(a=>{a.textContent='Scarica gratis per '+OS[os][0];a.href=url;});
   $$('[data-info]').forEach(p=>{p.textContent=OS[os][1];p.hidden=false;});
   $$('[data-alt] span').forEach(x=>x.textContent='Altri sistemi:');
   $$(`[data-alt] [data-os=${os}]`).forEach(a=>a.hidden=true);
 }
-if(!phone)$$('[data-alt] a').forEach(a=>a.addEventListener('click',()=>steps(a.dataset.os)));
-function steps(k){ setTimeout(()=>{
-  $$('.os .next').forEach(x=>x.remove());$$('.os .go').forEach(x=>x.classList.remove('go'));
-  const c=$(`[data-card=${k}]`),p=document.createElement('p');c.classList.add('go');p.className='next';p.setAttribute('role','status');
-  p.textContent='Se il download non parte, premi di nuovo qui sopra. Poi segui questi passaggi.';c.querySelector('.btn').after(p);
-  c.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});
-},600); }
 
 // Video in alto: il player ufficiale di YouTube si carica solo dopo il clic.
 const yt=$('#yt'),cover=yt.querySelector('a'),film=$('.film video'),play=$('.film button');
@@ -508,16 +474,6 @@ const bar=$('#stick'),hide=new Set();
 const io=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?hide.add(e.target):hide.delete(e.target));bar.classList.toggle('up',!hide.size)});
 [$('.hero .btn'),$('#scarica'),$('.end .btn')].forEach(x=>io.observe(x));
 }
-</script>
-<script>
-// Clip dimostrative: partono solo quando sono visibili, in silenzio e in loop.
-(function(){
-  var vs=document.querySelectorAll('video[data-demo]');if(!vs.length)return;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){vs.forEach(function(v){v.controls=true;v.removeAttribute('loop');});return;}
-  if(!('IntersectionObserver' in window)){vs.forEach(function(v){var p=v.play();if(p&&p.catch)p.catch(function(){});});return;}
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){});}else{v.pause();}});},{threshold:.35});
-  vs.forEach(function(v){io.observe(v);});
-})();
 </script>
 </body>
 </html>

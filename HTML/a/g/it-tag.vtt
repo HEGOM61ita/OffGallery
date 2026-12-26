@@ -1,0 +1,17 @@
+WEBVTT
+
+00:00.200 --> 00:10.024
+Apri “Configurazione” e scendi a “LLM Vision”. In “Modello LLM” scegli il modello che hai installato. Su Mac cambia sempre questa voce.
+
+00:10.324 --> 00:15.596
+Premi “Test”. Se funziona, scendi in fondo e premi “Salva Configurazione”.
+
+00:15.896 --> 00:21.633
+Torna su “Processing”. Metti la spunta su “Tags”, “Descrizione” e “Titolo”.
+
+00:21.933 --> 00:29.760
+Allora scegli “Completa / Riprocessa tutte”. Poi premi “AVVIA”. Prova prima con poche foto: i tag chiedono più tempo.
+
+00:30.060 --> 00:35.472
+In “Gallery”, ferma il mouse su una foto. Leggi titolo e tag. L’AI può sbagliare.
+
