@@ -443,14 +443,14 @@
   <span class="icon">🔒</span>
   <div class="body">
     <strong>Privacy garantita</strong>
-    <p>Nessun dato, immagine o metadato lascia mai il tuo computer. Tutti i modelli AI girano localmente. La connessione internet è richiesta solo al primo avvio per scaricare i modelli (~6,7 GB).</p>
+    <p>Le foto non lasciano mai il tuo computer: tutti i modelli AI girano in locale. Internet serve al primo avvio per scaricare i modelli (~10 GB), all’avvio per controllare se c’è una nuova versione (disattivabile in Configurazione) e solo per alcuni plugin facoltativi: Meteo e NaturArea inviano la posizione dello scatto, BioNomen può cercare online il nome di una specie, GeoNames e GeoSpecies scaricano i loro dati.</p>
   </div>
 </div>
 
 <!-- ===== PRIMO AVVIO ===== -->
 <h1 id="primo-avvio"><span class="section-number">2</span>Primo Avvio</h1>
 
-<p><strong>Windows</strong>: dopo aver eseguito <code>OffGallerySetup.exe</code>, avvia OffGallery tramite il collegamento creato sul Desktop. <strong>Linux/macOS</strong>: usa il launcher corrispondente (vedi <code>installer/INSTALL_GUIDE_IT.md</code>). Al <strong>primo avvio</strong> l'applicazione scarica automaticamente i modelli AI (~6,7 GB totali). Un pannello di progresso mostra l'avanzamento. Questo passaggio avviene una volta sola.</p>
+<p><strong>Windows</strong>: dopo aver eseguito <code>OffGallerySetup.exe</code>, avvia OffGallery tramite il collegamento creato sul Desktop. <strong>Linux/macOS</strong>: usa il launcher corrispondente (vedi <code>installer/INSTALL_GUIDE_IT.md</code>). Al <strong>primo avvio</strong> l'applicazione scarica automaticamente i modelli AI (~10 GB totali). Un pannello di progresso mostra l'avanzamento. Questo passaggio avviene una volta sola.</p>
 
 <ol class="steps">
   <li><p><strong>Windows</strong>: fai doppio click sul collegamento <strong>OffGallery</strong> sul Desktop, creato da <code>OffGallerySetup.exe</code>. <strong>Linux/macOS</strong>: usa il launcher nella cartella <code>installer/</code>.</p></li>
@@ -1390,13 +1390,13 @@ Destinazione (es. E:\Backup):
     <p>I plugin si installano in modo diverso a seconda del sistema operativo:</p>
     <ul>
       <li><strong>Windows e Linux:</strong> apri l'<strong>installer grafico di OffGallery</strong> e usa la sezione <strong>«Plugin»</strong>. Ogni plugin ha un pulsante <em>Installa</em> che scarica ed estrae il plugin automaticamente.</li>
-      <li><strong>macOS:</strong> scarica lo zip del plugin desiderato dalla sua scheda sul sito <strong><a href="https://offgallery.app/features.html#plugin">offgallery.app</a></strong> (pulsante «Scarica»), poi segui la procedura manuale qui sotto.</li>
+      <li><strong>macOS:</strong> i plugin sono già inclusi nella cartella di OffGallery scaricata dal comando di installazione e compaiono da soli nella scheda Plugin. Lo zip dalla <strong><a href="https://offgallery.app/features.html#plugin">pagina plugin</a></strong> serve solo per aggiornarne uno a mano, con la procedura qui sotto.</li>
     </ul>
     <p style="margin-top:8px; font-size:0.9em;">Gli zip contengono solo il codice del plugin. Al primo utilizzo, ogni plugin che richiede dati (mappe, database specie, ecc.) li scarica dalla propria configurazione.</p>
   </div>
 </div>
 
-<h3>Installazione manuale da zip (macOS)</h3>
+<h3>Aggiornamento manuale da zip</h3>
 
 <ol>
   <li>Estrarre il contenuto dello zip nella cartella <code>plugins/</code> della propria installazione OffGallery.</li>
@@ -1960,7 +1960,7 @@ conda env remove -n OffGallery</code></pre>
 <ol>
   <li>Disinstalla Miniconda dal <strong>Pannello di Controllo → Programmi</strong>.</li>
   <li>Scarica il nuovo <code>OffGallerySetup.exe</code> dal sito.</li>
-  <li>Avvialo: installerà Miniconda, creerà l'ambiente <code>OffGallery</code> e scaricherà tutti i modelli AI (~8 GB).</li>
+  <li>Avvialo: installerà Miniconda, creerà l'ambiente <code>OffGallery</code> e scaricherà tutti i modelli AI (~10 GB).</li>
 </ol>
 
 <h2>macOS — reinstallazione manuale</h2>
@@ -1986,7 +1986,7 @@ conda env remove -n OffGallery</code></pre>
   <span class="icon">ℹ️</span>
   <div class="body">
     <strong>Modelli AI</strong>
-    <p>Se hai conservato la cartella <code>Models/</code> dalla vecchia installazione, puoi copiarla nella nuova cartella app e indicarne il percorso in <strong>Config → Models directory</strong> per evitare di riscaricare ~8 GB.</p>
+    <p>Se hai conservato la cartella <code>Models/</code> dalla vecchia installazione, puoi copiarla nella nuova cartella app e indicarne il percorso in <strong>Config → Models directory</strong> per evitare di riscaricare ~10 GB.</p>
   </div>
 </div>
 

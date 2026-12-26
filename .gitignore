@@ -117,6 +117,10 @@ installer/*.bat
 !HTML/en/blog/*/index.html
 !HTML/a/g/
 !HTML/a/g/*
+!HTML/blog/
+!HTML/blog/index.html
+!HTML/blog/*/
+!HTML/blog/*/index.html
 !HTML/guida/
 !HTML/guida/index.html
 !HTML/en/guide/

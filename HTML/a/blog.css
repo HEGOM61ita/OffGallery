@@ -33,3 +33,5 @@ pre{background:var(--navy);color:#F3F6FA;border-radius:6px;padding:16px 18px;ove
 .list p{font-size:17px;line-height:1.5;margin:0}.cred{font-size:15px;margin-block:56px 0}
 @media(max-width:900px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.list{grid-template-columns:1fr;gap:40px}.bar .btn{padding-inline:14px;font-size:16px}h2{font-size:27px}}
+.hd{display:flex;align-items:center;gap:18px}.lng{color:#fff;font-size:16px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:600px){.hd{gap:12px}.lng{font-size:15px}}

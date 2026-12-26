@@ -14,7 +14,7 @@
 |-----------|---------|-------------|
 | **Operating System** | Windows 10 64-bit / Linux 64-bit / macOS 12+ | Windows 11 / Ubuntu 22.04+ / macOS 13+ |
 | **RAM** | 8 GB | 16 GB |
-| **Disk Space** | 15 GB | 25 GB |
+| **Disk Space** | 20 GB free | 25 GB free (with automatic tags) |
 | **GPU (optional)** | — | NVIDIA with 4+ GB VRAM (Windows/Linux) · Apple Silicon M1+ (macOS) |
 | **Internet Connection** | Required only on first launch | — |
 
@@ -30,26 +30,20 @@
 
 ## Step 0: Download and Extract OffGallery
 
-> **This step is only required if you downloaded the ZIP from GitHub.**
-> If you used `git clone`, skip directly to "Quick Installation".
+> **Only needed for the terminal methods** (`.sh` scripts on Linux or macOS, or the manual install).
+> On **Windows** and **Linux** with the graphical installer, and on **macOS** with the one-line command below, you can skip it.
 
-The GitHub ZIP contains an `OffGallery-main` folder inside — that **is** the application root.
+The GitHub ZIP (https://github.com/HEGOM61ita/OffGallery/archive/refs/heads/main.zip) contains an `OffGallery-main` folder: that folder **is** the application root.
 
-**Common mistake:** doing "Extract all" into a folder already named `OffGallery` creates a double folder:
-```
-OffGallery\
-  OffGallery-main\   ← the real root (contains installer\, gui\, etc.)
-```
-In this case the installer cannot find the files it expects.
+**Common mistake:** extracting the ZIP inside a folder already called `OffGallery` creates a double folder (`OffGallery/OffGallery-main/`) and the scripts can't find the files they expect.
 
 **How to extract correctly:**
 
-1. Choose the **parent folder** where you want OffGallery to live — for example `C:\Programs\` or `C:\Users\YourName\`
-2. Open the ZIP and click **"Extract all"**, setting that parent folder as the destination
-3. `C:\Programs\OffGallery-main\` is created automatically
-4. (Optional) Rename the folder as you prefer, e.g. `OffGallery`
+1. Choose the **parent folder** where OffGallery should live, for example your home folder (`~`)
+2. Extract the ZIP there: `~/OffGallery-main/` is created
+3. (Optional) Rename the folder as you like
 
-The folder that contains `installer\`, `gui\`, `gui_launcher.py` is the correct root. Enter it before proceeding.
+The folder that contains `installer/`, `gui/` and `gui_launcher.py` is the correct root. Go into it before continuing.
 
 ---
 
@@ -61,12 +55,12 @@ The wizard handles everything automatically: Miniconda, Python environment, libr
 
 ### Windows
 
-**[Download OffGallerySetup.exe](https://github.com/HEGOM61ita/OffGallery/releases/latest)**, double-click and follow the wizard.
-No terminal, no manual configuration needed. Automatically installs Miniconda, Python environment, libraries and AI models (~8 GB).
+**[Download OffGallerySetup.exe](https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup.exe)**, double-click it and follow the 5-screen wizard.
+No terminal, no manual configuration. It installs Miniconda, the Python environment, libraries and AI models (~10 GB) and, if you pick the second option, Ollama with the model for automatic tags. The wizard is in Italian for now: "Avanti" and "Continua" mean Next.
 
-> **SmartScreen note**: on first launch Windows may show a security warning. Click **"More info" → "Run anyway"**. The warning is due to the absence of an EV code signing certificate, not a security issue.
-
-> **Alternative method — terminal scripts**: If you downloaded the ZIP from GitHub and prefer the traditional method, open the `installer\` folder and double-click **`INSTALLA_OffGallery.bat`**, then follow the on-screen instructions (answer Y/N).
+> **SmartScreen note**: on first run Windows may show a security warning. Click **"More info" → "Run anyway"**. The warning is due to the missing EV code signature, not to a security problem.
+>
+> **If it stops**: the "Riprova" (Retry) button resumes from the last completed step. If the wizard really won't work, use the [manual Method 2](#installation--method-2-manual-plan-b).
 
 ### Linux
 
@@ -80,18 +74,23 @@ The wizard installs everything graphically — no terminal needed after launch.
 
 ### macOS
 
-1. Open a **Terminal** in the OffGallery folder
-2. Run:
-   ```bash
-   bash installer/install_offgallery_mac_en.sh
-   ```
-3. Follow the on-screen instructions (answer y/n to questions)
+Open **Terminal** (Cmd+Space, type "Terminal", Return), paste this command and press Return:
 
-> **Apple Silicon**: the wizard automatically detects the architecture (arm64 or x86_64) and downloads the correct version of Miniconda.
+```bash
+cd ~ && { [ -f OffGallery-main/installer/install_offgallery_mac_en.sh ] || { curl -fL https://github.com/HEGOM61ita/OffGallery/archive/refs/heads/main.tar.gz -o offgallery.tgz && tar xzf offgallery.tgz; }; } && bash OffGallery-main/installer/install_offgallery_mac_en.sh
+```
+
+The command downloads the official code from GitHub into your home folder (`~/OffGallery-main`) and starts the wizard. Answer **y** to start; to "Install Ollama?" answer **y** only if you want automatic tags and have 16 GB of memory. The installer downloads the same model the app uses by default (`qwen3-vl:8b-instruct-q4_K_M`).
+
+> **Don't move or delete `~/OffGallery-main`**: the app lives there.
 >
-> **Gatekeeper (macOS)**: on the first launch of `OffGallery.app` or `OffGallery.command`, macOS may show a security warning. Use **right-click → Open** to confirm. The installer already removes the quarantine attribute, so the warning normally does not appear.
+> **Already extracted the ZIP?** Open Terminal in that folder and run `bash installer/install_offgallery_mac_en.sh`.
 >
-> **Re-runnable**: if the wizard is interrupted, you can re-run it. Steps already completed are detected and skipped automatically.
+> **Apple Silicon**: the wizard detects the architecture (arm64 or x86_64) and downloads the right Miniconda.
+>
+> **Gatekeeper (macOS)**: on first launch of `OffGallery.app` or `OffGallery.command`, macOS may show a security warning. Use **right-click → Open** to confirm. The installer already removes the quarantine attribute, so the warning normally does not appear.
+>
+> **Re-runnable**: if the wizard is interrupted, run the same command again. Completed steps are detected and skipped.
 
 ### What the wizard installs
 
@@ -104,7 +103,7 @@ The wizard installs everything graphically — no terminal needed after launch.
 | Ollama | Optional | Optional | Optional (via Homebrew or official script) |
 | Shortcut | `OffGallery.lnk` on the Desktop | Entry in the applications menu | `OffGallery.app` in `~/Applications` + `OffGallery.command` on the Desktop |
 
-**Estimated time**: varies depending on connection speed — most of the time is download. On first launch, OffGallery will automatically download ~6.7 GB of AI models. Subsequent launches will be completely offline.
+**Estimated time**: varies depending on connection speed — most of the time is download. On first launch, OffGallery will automatically download ~10 GB of AI models. Subsequent launches will be completely offline.
 
 ---
 
@@ -112,19 +111,22 @@ The wizard installs everything graphically — no terminal needed after launch.
 
 > **Use this method only if the wizard had problems**, or if you prefer to control each step individually. The end result is identical.
 
-### Windows — Separate scripts
+### Windows — Manual commands (Anaconda Prompt)
 
-Run the following scripts in order from the `installer\` folder:
+1. Download and install **Miniconda** from https://docs.conda.io/en/latest/miniconda.html ("Just Me", default path).
+2. Download the code ZIP from GitHub and extract it (see [Step 0](#step-0-download-and-extract-offgallery)).
+3. Open **Anaconda Prompt** from the Start menu and run:
 
-| Step | Script | What it does | Estimated time |
-|------|--------|-------------|----------------|
-| 1 | `01_install_miniconda.bat` | Checks/installs Miniconda | 5 min |
-| 2 | `02_create_env.bat` | Creates Python environment | 2 min |
-| 3 | `03_install_packages.bat` | Installs Python libraries | 15–20 min |
-| 4 | `06_setup_ollama.bat` | Installs local LLM (optional) | 5–10 min |
-| — | **First app launch** | Automatic AI model download | 10–20 min |
+```bat
+cd C:\path\to\OffGallery-main
+conda create -n OffGallery python=3.12 -y
+conda run -n OffGallery pip install -r installer\requirements_offgallery.txt
+conda run -n OffGallery python gui_launcher.py
+```
 
-For details on each step, see the sections below.
+ExifTool for Windows is already included in the `exiftool_files\` folder. On first launch the app downloads the AI models.
+
+**Ollama (optional, for automatic tags):** install it from https://ollama.com/download, then in a Command Prompt run `ollama pull qwen3-vl:8b-instruct-q4_K_M`.
 
 ### Linux — Manual commands
 
@@ -189,107 +191,6 @@ ollama pull qwen3-vl:8b-instruct-q4_K_M
 conda run -n OffGallery python gui_launcher.py
 ```
 
-### Step 1: Install Miniconda
-
-#### What is Miniconda?
-
-Miniconda is a program that lets you install Python and the libraries needed for OffGallery in an isolated way, without interfering with other programs on your computer. It is free and safe.
-
-#### Check if it is already installed
-
-1. **Double-click** `01_install_miniconda.bat`
-2. A black window (terminal) will open
-3. Read the message:
-   - If you see `[OK] Conda already installed` → **Go to Step 2**
-   - If you see `[!!] Conda not found` → **Continue reading below**
-
-#### If Miniconda is NOT installed
-
-##### A) Download Miniconda
-
-1. When the script asks `Do you want to open the download page now? (Y/N):`
-2. Type `Y` and press **ENTER**
-3. The browser will open on the download page
-4. Find the **Windows** section and click **Miniconda3 Windows 64-bit**
-5. Wait for the download to complete (about 80 MB)
-
-##### B) Install Miniconda
-
-1. Go to the **Downloads** folder and **double-click** the downloaded file
-   (the name will be similar to `Miniconda3-latest-Windows-x86_64.exe`)
-
-2. The installer starts. Follow these steps:
-
-   | Screen | What to do |
-   |--------|-----------|
-   | Welcome | Click **Next** |
-   | License Agreement | Click **I Agree** |
-   | Select Installation Type | Select **Just Me (recommended)** → Click **Next** |
-   | Choose Install Location | Leave the default path → Click **Next** |
-   | **Advanced Options** | **IMPORTANT — Check BOTH boxes:** |
-   | | **Add Miniconda3 to my PATH environment variable** |
-   | | **Register Miniconda3 as my default Python 3.x** |
-   | | Then click **Install** |
-   | Installing | Wait for completion (1–2 minutes) |
-   | Completed | Click **Next** then **Finish** |
-
-   > **Warning**: If you do not check "Add to PATH", the subsequent scripts will not work!
-
-##### C) Verify the installation
-
-1. **Close** all open terminal windows
-2. **Double-click** `01_install_miniconda.bat` again
-3. You should now see:
-   ```
-   [OK] Conda already installed on the system
-   conda 24.x.x
-   ```
-4. If you see this message, **Step 1 complete!**
-
-##### Common problems
-
-| Problem | Solution |
-|---------|----------|
-| Still "Conda not found" after installation | Restart the computer and try again |
-| "Add to PATH" was greyed out/disabled | Uninstall Miniconda, reinstall selecting "Just Me" |
-| Error during installation | Temporarily disable antivirus |
-
----
-
-### Step 2: Create the OffGallery Environment
-
-1. **Double-click** `02_create_env.bat`
-2. Wait for the message `[OK] Environment "OffGallery" created successfully!`
-
----
-
-### Step 3: Install Python Packages
-
-This step downloads about **3 GB** of libraries.
-
-1. **Double-click** `03_install_packages.bat`
-2. Wait for completion (depends on your connection)
-3. You will see `[OK] All packages installed successfully!`
-
----
-
-### Step 4: Install Ollama (Optional)
-
-> **Ollama is completely optional.** OffGallery works fully without it for semantic search (CLIP), BioCLIP taxonomy, aesthetic/technical scores, EXIF metadata and geolocation. Install Ollama only if you want to generate **automatic descriptions, tags and titles** with an LLM.
-
-**If the one-click installation fails on this step**, do not worry: finish the main installation, then install Ollama separately with `06_setup_ollama.bat` whenever you want — you will have more control over the process.
-
-**PC with little RAM or very slow?** Consider not installing Ollama: OffGallery without LLM remains a complete tool for semantic indexing and visual similarity search.
-
-1. **Double-click** `06_setup_ollama.bat`
-2. If Ollama is not installed:
-   - Press `Y` to open the download page
-   - Download and install **Ollama for Windows**
-   - Re-run the script
-3. Press `Y` to download the model `qwen3-vl:8b-instruct-q4_K_M` (~5.2 GB, requires 8 GB VRAM)
-
-**Note:** Ollama installs autonomously (`%LOCALAPPDATA%\Programs\Ollama`) and models are saved in `%USERPROFILE%\.ollama\models`. It does not depend on the OffGallery directory — you can install or remove it at any time without touching the rest of the installation.
-
 ---
 
 ## Critical Library Versions (Pinned)
@@ -314,11 +215,8 @@ Then re-import the affected photos (reprocess the same folder with "Reprocess al
 
 The wizard automatically creates the **OffGallery** shortcut on the Desktop:
 - **OffGallerySetup.exe** (preferred method): creates **OffGallery.lnk** (main launcher) and **OffGallery Manager.lnk** (for updates and maintenance)
-- **INSTALLA_OffGallery.bat** (script method): creates **OffGallery.lnk**
 
 **Double-click** the **OffGallery** shortcut to launch the app.
-
-> **Warning**: do not copy or move `OffGallery_Launcher.bat` to the Desktop or other folders — the `.bat` file uses its own path to find the application and will not work if moved. Always use the `.lnk` shortcut. If you have lost it: right-click `installer\OffGallery_Launcher.bat` → **Send to → Desktop (create shortcut)**.
 
 **Method 2 — From Terminal:**
 
@@ -393,7 +291,7 @@ On the **first launch**, OffGallery automatically downloads the required AI mode
 | **BioCLIP v2 + TreeOfLife** | Flora/fauna classification | ~4.2 GB |
 | **Argos Translate** | IT→EN translation | ~92 MB |
 
-**Estimated time**: varies depending on connection (~6.7 GB to download)
+**Estimated time**: varies depending on connection (~10 GB to download)
 
 Models are downloaded from the frozen repository `HEGOM/OffGallery-models` and saved in the **`OffGallery/Models/`** folder (not in the system cache). Subsequent launches will be **completely offline**.
 
@@ -401,55 +299,37 @@ Models are downloaded from the frozen repository `HEGOM/OffGallery-models` and s
 
 ---
 
-## Plugins (beta access)
+## Plugins
 
-OffGallery includes a plugin system to extend analysis and enrichment capabilities. All plugins are distributed separately from the source code during the beta testing period.
+Plugins extend OffGallery with LLM backends and context data. **They are all free** (public code, free proprietary license) and are detected automatically at startup from the `plugins/` folder.
 
 ### LLM Plugins — tag, description and title generation
-
-They enable automatic generation of textual content via local LLM Vision models. Two backends are available:
 
 | Plugin | Backend | Default endpoint |
 |--------|---------|------------------|
 | **Ollama** | Local Ollama | `http://localhost:11434` |
 | **LM Studio** | LM Studio server | `http://localhost:1234` |
 
-**LLM generation is optional.** Without LLM plugins, OffGallery works normally for CLIP, DINOv2, BioCLIP, aesthetic/technical scores, search and geolocation.
+**LLM generation is optional.** Without an LLM plugin, OffGallery works normally for semantic search, DINOv2, BioCLIP, aesthetic/technical scores and geolocation.
 
 ### Data Plugins — contextual enrichment
-
-They add information derived from GPS, date/time and BioCLIP taxonomy to photos already in the database:
 
 | Plugin | Function |
 |--------|----------|
 | **GeoNames** | Full geographic hierarchy from GPS (continent → city) |
 | **GeoSpecies** | BioCLIP restricted to species expected at the GPS location |
 | **NaturArea** | Protected area (WDPA) and habitat (ESA WorldCover) |
-| **Weather** | Historical weather conditions at the time of the shot |
-| **BioNomen** | Common biological names in 6 languages (GBIF) |
+| **Weather** | Historical weather at the time of the shot |
+| **BioNomen** | Common species names in 6 languages (GBIF) |
+| **Prompt Context** | Steers the LLM towards the archive's genre |
 
-### How to receive the plugins
+### How to install them
 
-> **Beta access**: During the beta testing period all plugins are distributed free of charge. To receive them, write to **offgallery.ai.info@gmail.com** stating:
-> - Operating system (Windows / Linux / macOS) and version
-> - System RAM
-> - GPU (model and VRAM) — or "CPU only" if you do not have a dedicated GPU
-> - Desired plugins (LLM: Ollama or LM Studio; data plugins: list which ones)
->
-> The address will be used exclusively for sending plugins and any update notifications, with no other purposes or sharing with third parties.
+- **Windows and Linux**: from the graphical installer or **OffGallery Manager**, «Plugins» section.
+- **macOS and installs from ZIP or terminal**: the plugins are **already included** in the `plugins/` folder of the downloaded code. You'll find them in the app's Plugins tab.
+- **Updating a plugin by hand**: download the zip from the [plugins page](https://github.com/HEGOM61ita/OffGallery/releases/tag/plugins-latest) and extract the folder into `plugins/`, replacing the old one; then restart OffGallery.
 
-### Plugin installation (received zip)
-
-1. Extract the contents of the zip into the `plugins/` folder of your OffGallery installation
-2. The resulting structure must be:
-   ```
-   plugins/
-   └── plugin_name/
-       ├── __init__.py
-       ├── plugin.py       (or main file indicated in the manifest)
-       └── manifest.json
-   ```
-3. Restart OffGallery — the plugin is detected automatically
+The zips contain only code: each plugin downloads its data (maps, species databases) from its own settings on first use.
 
 ---
 
@@ -470,9 +350,9 @@ They add information derived from GPS, date/time and BioCLIP taxonomy to photos 
 - Alternatively, use `python gui_launcher.py --download-models` to force the download
 
 ### Problems with Ollama installation during the wizard
-If the one-click installer fails on the Ollama step (network errors, timeouts, etc.):
-1. **Ignore the error and complete the installation** — OffGallery works without Ollama
-2. When you want to add LLM support, run `06_setup_ollama.bat` manually: you will have more control and can choose the best moment
+If the installer fails on the Ollama step (network errors, timeouts, etc.):
+1. **Ignore the error and finish the installation**: OffGallery works without Ollama
+2. When you want automatic tags: on Windows and Linux open **OffGallery Manager** and use "Installa" on Ollama, then "Scarica" on the model; on macOS run the install command again and answer **y** to the Ollama question. Alternatively install Ollama from https://ollama.com and download the model with `ollama pull qwen3-vl:8b-instruct-q4_K_M`
 
 ### Ollama not responding
 - **Windows**: Make sure Ollama is running (icon in the system tray). Restart Ollama
@@ -532,10 +412,10 @@ If the one-click installer fails on the Ollama step (network errors, timeouts, e
 |-----------|----------|----------|-------------------|
 | Miniconda base | `C:\miniconda3` | ~400 MB | ~400 MB |
 | OffGallery environment | `C:\miniconda3\envs\OffGallery` | ~3.5 GB | ~7 GB |
-| **AI Models** | **`OffGallery\Models\`** | **~6.7 GB** | **~6.7 GB** |
+| **AI Models** | **`OffGallery\Models\`** | **~10 GB** | **~10 GB** |
 | Argos Translate | `%USERPROFILE%\.local\share\argos-translate` | ~92 MB | ~92 MB |
-| Ollama + model | `%LOCALAPPDATA%\Ollama` | ~3.5 GB | ~3.5 GB |
-| **Total** | | **~14 GB** | **~18 GB** |
+| Ollama + model | `%LOCALAPPDATA%\Ollama` | ~6 GB | ~6 GB |
+| **Total** | | **~20 GB** | **~24 GB** |
 
 ### Linux
 
@@ -543,10 +423,10 @@ If the one-click installer fails on the Ollama step (network errors, timeouts, e
 |-----------|----------|----------|-------------------|
 | Miniconda base | `~/miniconda3` | ~400 MB | ~400 MB |
 | OffGallery environment | `~/miniconda3/envs/OffGallery` | ~3.5 GB | ~7 GB |
-| **AI Models** | **`OffGallery/Models/`** | **~6.7 GB** | **~6.7 GB** |
+| **AI Models** | **`OffGallery/Models/`** | **~10 GB** | **~10 GB** |
 | Argos Translate | `~/.local/share/argos-translate` | ~92 MB | ~92 MB |
-| Ollama + model | `~/.ollama` | ~3.5 GB | ~3.5 GB |
-| **Total** | | **~14 GB** | **~18 GB** |
+| Ollama + model | `~/.ollama` | ~6 GB | ~6 GB |
+| **Total** | | **~20 GB** | **~24 GB** |
 
 ### macOS
 
@@ -556,10 +436,10 @@ If the one-click installer fails on the Ollama step (network errors, timeouts, e
 |-----------|----------|------|
 | Miniconda base | `~/miniconda3` | ~400 MB |
 | OffGallery environment | `~/miniconda3/envs/OffGallery` | ~3.5 GB |
-| **AI Models** | **`OffGallery/Models/`** | **~6.7 GB** |
+| **AI Models** | **`OffGallery/Models/`** | **~10 GB** |
 | Argos Translate | `~/Library/Application Support/argos-translate` | ~92 MB |
-| Ollama + model | `~/.ollama` | ~3.5 GB |
-| **Total** | | **~14 GB** |
+| Ollama + model | `~/.ollama` | ~6 GB |
+| **Total** | | **~20 GB** |
 
 ---
 

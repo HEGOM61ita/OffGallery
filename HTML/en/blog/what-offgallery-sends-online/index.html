@@ -4,21 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>What OffGallery sends online, and what it doesn&#x27;t | OffGallery</title>
-<meta name="description" content="A plain list of each time OffGallery goes online, what it sends and how to turn it off. Checked in the source code of version 1.0.58.">
+<meta name="description" content="A plain list of each time OffGallery goes online, what it sends and how to turn it off. Checked in the source code of version 1.0.60.">
 <link rel="canonical" href="https://offgallery.app/en/blog/what-offgallery-sends-online/">
+<link rel="alternate" hreflang="it" href="https://offgallery.app/blog/cosa-invia-online-offgallery/">
+<link rel="alternate" hreflang="en" href="https://offgallery.app/en/blog/what-offgallery-sends-online/">
+<link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/blog/what-offgallery-sends-online/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="What OffGallery sends online, and what it doesn&#x27;t">
-<meta property="og:description" content="A plain list of each time OffGallery goes online, what it sends and how to turn it off. Checked in the source code of version 1.0.58.">
+<meta property="og:description" content="A plain list of each time OffGallery goes online, what it sends and how to turn it off. Checked in the source code of version 1.0.60.">
 <meta property="og:url" content="https://offgallery.app/en/blog/what-offgallery-sends-online/">
 <meta property="og:image" content="https://offgallery.app/a/martin2.webp">
 <meta name="theme-color" content="#011539">
 <link rel="icon" href="../../../a/icona.png">
 <link rel="preload" href="../../../a/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../../a/blog.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "What OffGallery sends online, and what it doesn't", "description": "A plain list of each time OffGallery goes online, what it sends and how to turn it off. Checked in the source code of version 1.0.58.", "mainEntityOfPage": "https://offgallery.app/en/blog/what-offgallery-sends-online/", "datePublished": "2026-12-25", "dateModified": "2026-12-25", "inLanguage": "en", "image": "https://offgallery.app/a/martin2.webp", "author": {"@type": "Organization", "name": "OffGallery", "url": "https://offgallery.app/en/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "OffGallery", "item": "https://offgallery.app/en/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://offgallery.app/en/blog/"}, {"@type": "ListItem", "position": 3, "name": "What OffGallery sends online, and what it doesn't"}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "What OffGallery sends online, and what it doesn't", "description": "A plain list of each time OffGallery goes online, what it sends and how to turn it off. Checked in the source code of version 1.0.60.", "mainEntityOfPage": "https://offgallery.app/en/blog/what-offgallery-sends-online/", "datePublished": "2026-12-25", "dateModified": "2026-12-25", "inLanguage": "en", "image": "https://offgallery.app/a/martin2.webp", "author": {"@type": "Organization", "name": "OffGallery", "url": "https://offgallery.app/en/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "OffGallery", "item": "https://offgallery.app/en/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://offgallery.app/en/blog/"}, {"@type": "ListItem", "position": 3, "name": "What OffGallery sends online, and what it doesn't"}]}]}</script>
 </head>
 <body>
-<div class="top"><header class="w bar"><a href="../../../en/"><img src="../../../a/logo.webp" width="420" height="148" alt="OffGallery home"></a><a class="btn" href="../../../en/#download">Get the free app</a></header></div>
+<div class="top"><header class="w bar"><a href="../../../en/"><img src="../../../a/logo.webp" width="420" height="148" alt="OffGallery home"></a><div class="hd"><a class="lng" href="../../../blog/cosa-invia-online-offgallery/" lang="it" hreflang="it">Italiano</a><a class="btn" href="../../../en/#download">Get the free app</a></div></header></div>
 <main>
 <article>
 <div class="top"><div class="w hero"><div>
@@ -28,9 +31,9 @@
 <figure><img src="../../../a/martin2.webp" width="460" height="460" alt="Kingfisher on a branch, looking down" fetchpriority="high"><figcaption>Your photos stay on your computer. Two plugins can send where you took them. Photo: <a href="https://commons.wikimedia.org/wiki/File:Common_kingfisher_(Alcedo_atthis_ispida)_female.jpg"><bdi>Charles J. Sharp</bdi></a>, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, cropped.</figcaption></figure></div></div>
 <div class="w"><div class="c">
 <p class="lead"><strong>OffGallery does not upload your photos. It goes online to get its AI models and check for a new version. Some optional plugins go online too. Two of them send the place where a photo was taken. You can use the app without any plugin.</strong></p>
-<p>We read the source code of version 1.0.58 to make this list. We did not record network traffic.</p>
+<p>We read the source code of version 1.0.60 to make this list. We did not record network traffic.</p>
 <h2 id="the-full-list">The full list</h2>
-<div class="t"><table><thead><tr><th scope="col">What</th><th scope="col">When</th><th scope="col">What it sends</th><th scope="col">Can you avoid it?</th></tr></thead><tbody><tr><th scope="row">AI model download</th><td data-l="When">First run</td><td data-l="What it sends">A request for the files</td><td data-l="Can you avoid it?">No, but it's once</td></tr><tr><th scope="row">Update check</th><td data-l="When">Each start</td><td data-l="What it sends">A request to GitHub</td><td data-l="Can you avoid it?">Yes, in Configuration</td></tr><tr><th scope="row">Weather plugin</th><td data-l="When">When you run it</td><td data-l="What it sends">Photo location and date</td><td data-l="Can you avoid it?">Yes, don't use it</td></tr><tr><th scope="row">NaturArea plugin</th><td data-l="When">When you run it</td><td data-l="What it sends">Photo location</td><td data-l="Can you avoid it?">Yes, don't use it</td></tr><tr><th scope="row">BioNomen plugin</th><td data-l="When">When a name is not in its local list</td><td data-l="What it sends">The species name</td><td data-l="Can you avoid it?">Yes, turn off online lookup</td></tr><tr><th scope="row">GeoSpecies plugin</th><td data-l="When">When you download a list</td><td data-l="What it sends">The area you pick</td><td data-l="Can you avoid it?">Yes, don't use it</td></tr><tr><th scope="row">GeoNames plugin</th><td data-l="When">When you download a country</td><td data-l="What it sends">The country you pick</td><td data-l="Can you avoid it?">Yes, don't use it</td></tr></tbody></table></div>
+<div class="t"><table><thead><tr><th scope="col">What</th><th scope="col">When</th><th scope="col">What it sends</th><th scope="col">Can you avoid it?</th></tr></thead><tbody><tr><th scope="row">AI model download</th><td data-l="When">First run</td><td data-l="What it sends">A request for the files</td><td data-l="Can you avoid it?">No, but it's once</td></tr><tr><th scope="row">Update check</th><td data-l="When">Each start</td><td data-l="What it sends">A request to GitHub</td><td data-l="Can you avoid it?">Yes, in Settings</td></tr><tr><th scope="row">Weather plugin</th><td data-l="When">When you run it</td><td data-l="What it sends">Photo location and date</td><td data-l="Can you avoid it?">Yes, don't use it</td></tr><tr><th scope="row">NaturArea plugin</th><td data-l="When">When you run it</td><td data-l="What it sends">Photo location</td><td data-l="Can you avoid it?">Yes, don't use it</td></tr><tr><th scope="row">BioNomen plugin</th><td data-l="When">When a name is not in its local list</td><td data-l="What it sends">The species name</td><td data-l="Can you avoid it?">Yes, turn off online lookup</td></tr><tr><th scope="row">GeoSpecies plugin</th><td data-l="When">When you download a list</td><td data-l="What it sends">The area you pick</td><td data-l="Can you avoid it?">Yes, don't use it</td></tr><tr><th scope="row">GeoNames plugin</th><td data-l="When">When you download a country</td><td data-l="What it sends">The country you pick</td><td data-l="Can you avoid it?">Yes, don't use it</td></tr></tbody></table></div>
 <p>As with any website, the other side can also see your internet address.</p>
 <h2 id="your-photos">Your photos</h2>
 <p>The models for search, species and scoring all run on your computer. The app keeps its results in a database on your drive.</p>
@@ -41,7 +44,7 @@
 <p><strong>NaturArea</strong> checks if you were in a nature reserve. It sends the GPS point to a UN map service that lists protected areas. It can also download a land map that covers the area.</p>
 <p>Neither one sends the photo. Still, a location can matter. If you shoot nests, rare plants or a client's home, leave these two off.</p>
 <h2 id="how-to-stay-offline">How to stay offline</h2>
-<ol><li>Install the app and let it download its models.</li><li>Open Configuration and turn off "Check for updates on startup".</li><li>Skip Weather and NaturArea.</li><li>In BioNomen, untick "Ricerca online" (online search). That screen is in Italian.</li><li>Pick a local model in Ollama or LM Studio.</li></ol>
+<ol><li>Install the app and let it download its models.</li><li>Open Settings and turn off "Check for updates on startup".</li><li>Skip Weather and NaturArea.</li><li>In BioNomen, untick "Ricerca online" (online search). That screen is in Italian.</li><li>Pick a local model in Ollama or LM Studio.</li></ol>
 <p>Then turn off your Wi-Fi and run a search. It should still work.</p>
 <p>With the update check off, look at the <a href="https://github.com/HEGOM61ita/OffGallery/releases">releases page</a> now and then.</p>
 <h2 id="when-you-share-files">When you share files</h2>
@@ -59,6 +62,6 @@
 </div></div>
 </article>
 </main>
-<footer class="end"><div class="w"><p>OffGallery is a free, open source photo app for Windows, Mac and Linux.</p><a class="btn" href="../../../en/#download">Get the free app</a><nav aria-label="Useful links"><a href="../../../en/">Home</a><a href="../../../en/blog/">Blog</a><a href="https://offgallery.app/USER_MANUAL_EN.html">Manual</a><a href="https://github.com/HEGOM61ita/OffGallery">Code on GitHub</a><a href="mailto:OffGallery.AI.info@gmail.com?subject=OffGallery">Email us</a></nav></div></footer>
+<footer class="end"><div class="w"><p>OffGallery is a free, open source photo app for Windows, Mac and Linux.</p><a class="btn" href="../../../en/#download">Get the free app</a><nav aria-label="Useful links"><a href="../../../en/">Home</a><a href="../../../en/blog/">Blog</a><a href="../../guide/">Video guide</a><a href="../../features.html">In depth</a><a href="../../../USER_MANUAL_EN.html">Manual</a><a href="https://github.com/HEGOM61ita/OffGallery">Code on GitHub</a><a href="mailto:OffGallery.AI.info@gmail.com?subject=OffGallery">Email us</a></nav></div></footer>
 </body>
 </html>
