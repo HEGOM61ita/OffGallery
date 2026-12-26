@@ -71,11 +71,11 @@ Sei un fotografo che vuole catalogare migliaia di immagini RAW senza affidarle a
 
 | Funzionalità | Descrizione |
 |--------------|-------------|
-| **Installazione one-click (Windows e Linux)** | [`OffGallerySetup.exe`](https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup.exe) (Windows) e [`OffGallerySetup`](https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup) (Linux) installano tutto in automatico: Miniconda, Python, librerie, modelli AI (~8 GB) e Ollama. Nessun terminale. macOS: script guidato incluso nella cartella `installer/` |
-| **100% Offline** | Nessun dato lascia mai il tuo computer. Tutti i modelli AI girano localmente |
-| **Supporto multilingua** | GUI, output LLM e ricerca tag indipendenti: 6 lingue (IT, EN, FR, DE, ES, PT). Tag e descrizioni nella lingua che preferisci, anche diversa dalla lingua dell'interfaccia |
+| **Installazione one-click (Windows e Linux)** | [`OffGallerySetup.exe`](https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup.exe) (Windows) e [`OffGallerySetup`](https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup) (Linux) installano tutto in automatico: Miniconda, Python, librerie, modelli AI (~10 GB) e, se scelto, Ollama. Nessun terminale. macOS: un comando da incollare nel Terminale avvia lo script guidato |
+| **Foto sempre in locale** | Le foto non lasciano mai il computer: tutti i modelli AI girano in locale e, dopo l'installazione, la ricerca funziona senza internet. Solo alcuni plugin facoltativi (Meteo, NaturArea) inviano la posizione dello scatto |
+| **Supporto multilingua** | Interfaccia in italiano e inglese; titoli, descrizioni e tag dell'LLM in 6 lingue (IT, EN, FR, DE, ES, PT), anche diverse dalla lingua dell'interfaccia; ricerca tag indipendente |
 | **Potente ricerca Semantica /tags/Exif/+vari** | Cerca con linguaggio naturale e/o combo complesse; SigLIP multilingua nativo (nessuna traduzione); traduzione automatica query per tag (lingua contenuti); salva e richiama ricerche preferite in un click |
-| **Supporto RAW Nativo** | 25+ formati RAW supportati (Canon CR2/CR3, Nikon NEF, Sony ARW, Fuji RAF...) |
+| **Supporto RAW Nativo** | 19 formati RAW supportati (Canon CR2/CR3, Nikon NEF, Sony ARW, Fuji RAF...) |
 | **Ricerca similarità visiva** | Un semplice click per trovare immagini simili, doppioni, etc. |
 | **Import da catalogo Lightroom** | Elabora direttamente i file indicizzati in un catalogo `.lrcat` come sorgente di input, senza dover specificare cartelle manualmente |
 | **Integrazione con editor fotografici** | Sincronizzazione/export bidirezionale XMP con rating, tag e metadati. Compatibile con **Lightroom** (`.xmp`), **Darktable** (`.EXT.xmp`), **Capture One**, **digiKam**, **ACDSee**, **FastRawViewer** e qualsiasi software che rispetti lo standard XMP. Nessun dato proprietario viene modificato |
@@ -520,11 +520,11 @@ A photographer's tool to catalog thousands of RAW images without sending them to
 
 | Feature | Description |
 |---------|-------------|
-| **One-click installer (Windows & Linux)** | [`OffGallerySetup.exe`](https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup.exe) (Windows) and [`OffGallerySetup`](https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup) (Linux) install everything automatically: Miniconda, Python, libraries, AI models (~8 GB) and Ollama. No terminal needed. macOS: guided script included in the `installer/` folder |
-| **100% Offline** | No data ever leaves your computer. All AI models run locally |
-| **Multilingual** | GUI, LLM output and tag search are independent: 6 languages (IT, EN, FR, DE, ES, PT). Tags and descriptions in any language, different from the UI language if you prefer |
+| **One-click installer (Windows & Linux)** | [`OffGallerySetup.exe`](https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup.exe) (Windows) and [`OffGallerySetup`](https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup) (Linux) install everything automatically: Miniconda, Python, libraries, AI models (~10 GB) and, if chosen, Ollama. No terminal needed. macOS: one command pasted in Terminal starts the guided script |
+| **Photos stay local** | Your photos never leave the computer: all AI models run locally and, after installation, search works without internet. Only some optional plugins (Weather, NaturArea) send the shot's position |
+| **Multilingual** | Interface in English and Italian; LLM titles, descriptions and tags in 6 languages (IT, EN, FR, DE, ES, PT), even different from the interface language; independent tag search |
 | **Powerful Search** | Natural language semantic search + tag/EXIF/score filters; SigLIP multilingual native (no translation needed); automatic query translation for tag matching (content language); save and recall favorite searches in one click |
-| **Native RAW Support** | 25+ RAW formats (Canon CR2/CR3, Nikon NEF, Sony ARW, Fuji RAF…) |
+| **Native RAW Support** | 19 RAW formats (Canon CR2/CR3, Nikon NEF, Sony ARW, Fuji RAF…) |
 | **Visual Similarity** | One click to find similar images or near-duplicates |
 | **Lightroom Catalog Import** | Process files directly from a `.lrcat` catalog — read-only, no catalog modification |
 | **Integration with photo editors** | Bidirectional XMP sync: ratings, tags, metadata. Compatible with **Lightroom** (`.xmp`), **Darktable** (`.EXT.xmp`), **Capture One**, **digiKam**, **ACDSee**, **FastRawViewer** and any XMP-standard compliant software. No proprietary data is modified |
