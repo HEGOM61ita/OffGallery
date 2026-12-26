@@ -56,11 +56,11 @@ The wizard handles everything automatically: Miniconda, Python environment, libr
 ### Windows
 
 **[Download OffGallerySetup.exe](https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup.exe)**, double-click it and follow the 5-screen wizard.
-No terminal, no manual configuration. It installs Miniconda, the Python environment, libraries and AI models (~10 GB) and, if you pick the second option, Ollama with the model for automatic tags. The wizard is in Italian for now: "Avanti" and "Continua" mean Next.
+No terminal, no manual configuration. It installs Miniconda, the Python environment, libraries and AI models (~10 GB) and, if you pick the second option, Ollama with the model for automatic tags. On the first screen choose English: the wizard, OffGallery Manager and OffGallery itself will be in English.
 
 > **SmartScreen note**: on first run Windows may show a security warning. Click **"More info" → "Run anyway"**. The warning is due to the missing EV code signature, not to a security problem.
 >
-> **If it stops**: the "Riprova" (Retry) button resumes from the last completed step. If the wizard really won't work, use the [manual Method 2](#installation--method-2-manual-plan-b).
+> **If it stops**: the "Retry" button resumes from the last completed step. If the wizard really won't work, use the [manual Method 2](#installation--method-2-manual-plan-b).
 
 ### Linux
 

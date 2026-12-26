@@ -36,7 +36,7 @@
 <ul><li>8 GB of memory. 16 GB is better.</li><li>20 GB of free disk space, or 25 GB with automatic tags.</li><li>Windows 10 or 11, macOS 12 or later, or Linux (Ubuntu 22.04 or later, Debian 12, Mint 21, Fedora, Arch).</li><li>A good internet link for the first run.</li><li>A folder with 100 to 300 photos you know well.</li></ul>
 <h2 id="step-1-install">Step 1: install</h2>
 <h3 id="windows">Windows</h3>
-<ol><li>Download <a href="https://github.com/HEGOM61ita/OffGallery/releases/latest">OffGallerySetup.exe</a>.</li><li>Open it. Windows may show a warning, because the installer has no paid signature.</li><li>Check that you got it from the link above. Then click "More info" and "Run anyway".</li><li>The installer is in Italian. "Avanti" and "Continua" mean Next.</li><li>The first option is search only. The second one adds automatic tags.</li></ol>
+<ol><li>Download <a href="https://github.com/HEGOM61ita/OffGallery/releases/latest">OffGallerySetup.exe</a>.</li><li>Open it. Windows may show a warning, because the installer has no paid signature.</li><li>Check that you got it from the link above. Then click "More info" and "Run anyway".</li><li>On the first screen choose English: the installer and OffGallery will be in English.</li><li>The first option is search only. The second one adds automatic tags.</li></ol>
 <h3 id="mac">Mac</h3>
 <ol><li>Open Terminal: press Cmd and Space, type “Terminal” and press Return.</li><li>Paste this command and press Return. It downloads OffGallery into your home folder and starts the install:</li></ol>
 <pre tabindex="0"><code>cd ~ &amp;&amp; { [ -f OffGallery-main/installer/install_offgallery_mac_en.sh ] || { curl -fL https://github.com/HEGOM61ita/OffGallery/archive/refs/heads/main.tar.gz -o offgallery.tgz &amp;&amp; tar xzf offgallery.tgz; }; } &amp;&amp; bash OffGallery-main/installer/install_offgallery_mac_en.sh</code></pre>
@@ -44,10 +44,9 @@
 <h3 id="linux">Linux</h3>
 <ol><li>Download <a href="https://github.com/HEGOM61ita/OffGallery/releases/latest">OffGallerySetup</a>.</li><li>Run this in the download folder:</li></ol>
 <pre tabindex="0"><code>chmod +x OffGallerySetup &amp;&amp; ./OffGallerySetup</code></pre>
-<h2 id="step-2-switch-to-english">Step 2: switch to English</h2>
-<p>The app opens in Italian the first time.</p>
+<h2 id="step-2-switch-to-english">Step 2: check the language</h2>
+<p>If you chose English in the installer, or used the English command on a Mac, OffGallery already opens in English and you can skip this step. Otherwise:</p>
 <ol><li>Pick English in the menu at the top.</li><li>Close the app and open it again.</li><li>In the Settings tab, set "AI output language" to English.</li><li>Set "Search language" to English too.</li><li>Click Save Settings.</li></ol>
-<p>A few plugin screens stay in Italian for now.</p>
 <h2 id="step-3-process-one-folder">Step 3: process one folder</h2>
 <ol><li>Open the Processing tab.</li><li>Under Image Source, choose Directory and pick your test folder.</li><li>Choose "New images only".</li><li>Press Start.</li></ol>
 <p>You can stop at any time. The app saves its work after each photo.</p>

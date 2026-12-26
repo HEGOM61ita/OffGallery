@@ -56,7 +56,7 @@ Il wizard gestisce tutto automaticamente: Miniconda, ambiente Python, librerie, 
 ### Windows
 
 **[Scarica OffGallerySetup.exe](https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup.exe)**, fai doppio click e segui il wizard in 5 schermate.
-Nessun terminale, nessuna configurazione manuale. Installa automaticamente Miniconda, ambiente Python, librerie e modelli AI (~10 GB) e, se scegli la seconda opzione, Ollama con il modello per i tag automatici.
+Nella prima schermata scegli la lingua (italiano o inglese). Nessun terminale, nessuna configurazione manuale. Installa automaticamente Miniconda, ambiente Python, librerie e modelli AI (~10 GB) e, se scegli la seconda opzione, Ollama con il modello per i tag automatici.
 
 > **Nota SmartScreen**: al primo avvio Windows potrebbe mostrare un avviso di sicurezza. Clicca **"Ulteriori informazioni" → "Esegui comunque"**. L'avviso è dovuto all'assenza di firma digitale EV, non a problemi di sicurezza.
 >
