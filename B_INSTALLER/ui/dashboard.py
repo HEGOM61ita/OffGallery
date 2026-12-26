@@ -4,6 +4,7 @@ Frame puro, nessuna finestra propria.
 Vive dentro AppWindow insieme alle pagine del wizard.
 """
 
+from utils.lang import T, switch_language
 import logging
 import os
 import sys
@@ -114,109 +115,52 @@ class _Tooltip:
 TOOLTIP_TEXT: dict[str, str] = {
     # SISTEMA
     "exiftool": (
-        "ExifTool — Lettore metadati fotografici.  (sistema)\n\n"
-        "Legge i dati EXIF/IPTC/XMP dalle immagini: data di scatto, "
-        "fotocamera, obiettivo, impostazioni, GPS.\n\n"
-        "Su Linux viene installato tramite il package manager di sistema "
-        "(apt/dnf/pacman). Richiede una sola volta la password sudo."
+        T('ExifTool — Lettore metadati fotografici.  (sistema)\n\nLegge i dati EXIF/IPTC/XMP dalle immagini: data di scatto, fotocamera, obiettivo, impostazioni, GPS.\n\nSu Linux viene installato tramite il package manager di sistema (apt/dnf/pacman). Richiede una sola volta la password sudo.')
     ),
     # AMBIENTE
     "core": (
-        "Codice principale di OffGallery.\n\n"
-        "Cliccando [Aggiorna] scarica l'ultima versione da GitHub "
-        "preservando configurazione, modelli e database. "
-        "Puoi aggiornare in qualsiasi momento."
+        T("Codice principale di OffGallery.\n\nCliccando [Aggiorna] scarica l'ultima versione da GitHub preservando configurazione, modelli e database. Puoi aggiornare in qualsiasi momento.")
     ),
     "miniconda": (
-        "Gestore di ambienti Python isolati (Anaconda/Miniconda).\n\n"
-        "Permette a OffGallery di avere le proprie librerie senza "
-        "interferire con altri programmi Python installati sul computer."
+        T('Gestore di ambienti Python isolati (Anaconda/Miniconda).\n\nPermette a OffGallery di avere le proprie librerie senza interferire con altri programmi Python installati sul computer.')
     ),
     "conda_env": (
-        "Ambiente Python 3.12 dedicato a OffGallery.\n\n"
-        "Spazio di lavoro isolato che contiene tutte le dipendenze. "
-        "Usa [Ricrea] solo se l'ambiente è corrotto: richiederà poi "
-        "di reinstallare le librerie (~20 min)."
+        T("Ambiente Python 3.12 dedicato a OffGallery.\n\nSpazio di lavoro isolato che contiene tutte le dipendenze. Usa [Ricrea] solo se l'ambiente è corrotto: richiederà poi di reinstallare le librerie (~20 min).")
     ),
     "packages": (
-        "Librerie Python richieste da OffGallery:\n"
-        "PyTorch, Transformers, rawpy, ecc.\n\n"
-        "Include automaticamente la variante GPU (CUDA/ROCm) se rilevata, "
-        "altrimenti CPU-only. "
-        "Si possono reinstallare in qualsiasi momento se qualcosa smette "
-        "di funzionare (~20 min)."
+        T('Librerie Python richieste da OffGallery:\nPyTorch, Transformers, rawpy, ecc.\n\nInclude automaticamente la variante GPU (CUDA/ROCm) se rilevata, altrimenti CPU-only. Si possono reinstallare in qualsiasi momento se qualcosa smette di funzionare (~20 min).')
     ),
     # MODELLI AI
     "model_clip": (
-        "SigLIP so400m (Google) — Ricerca semantica multilingua.  (~1.8 GB)\n\n"
-        "Permette di cercare foto con frasi come \"tramonto sulle Dolomiti\" "
-        "o \"rana verde su foglia\". Multilingua nativo: le query in italiano "
-        "vengono elaborate direttamente senza traduzione."
+        T('SigLIP so400m (Google) — Ricerca semantica multilingua.  (~1.8 GB)\n\nPermette di cercare foto con frasi come "tramonto sulle Dolomiti" o "rana verde su foglia". Multilingua nativo: le query in italiano vengono elaborate direttamente senza traduzione.')
     ),
     "model_dinov2": (
-        "DINOv2 (Meta/Facebook) — Similarità visiva.  (~330 MB)\n\n"
-        "Trova foto con composizione, texture e colori simili a "
-        "un'immagine di riferimento, indipendentemente dal contenuto "
-        "semantico. Utile per raggruppare scatti simili."
+        T("DINOv2 (Meta/Facebook) — Similarità visiva.  (~330 MB)\n\nTrova foto con composizione, texture e colori simili a un'immagine di riferimento, indipendentemente dal contenuto semantico. Utile per raggruppare scatti simili.")
     ),
     "model_aesthetic": (
-        "Aesthetic Scorer — Valutazione estetica.  (~1.7 GB)\n\n"
-        "Assegna un punteggio 0–10 alla qualità artistica di ogni foto: "
-        "luce, composizione, impatto visivo. Permette di filtrare e "
-        "ordinare le foto per qualità estetica."
+        T('Aesthetic Scorer — Valutazione estetica.  (~1.7 GB)\n\nAssegna un punteggio 0–10 alla qualità artistica di ogni foto: luce, composizione, impatto visivo. Permette di filtrare e ordinare le foto per qualità estetica.')
     ),
     "model_bioclip": (
-        "BioCLIP v2 (OpenCLIP) — Classificazione naturalistica.  (~2 GB)\n\n"
-        "Riconosce piante, animali e funghi a livello di specie tra "
-        "~450.000 taxa del TreeOfLife. Richiede anche il modello "
-        "TreeOfLife Embeddings per funzionare."
+        T('BioCLIP v2 (OpenCLIP) — Classificazione naturalistica.  (~2 GB)\n\nRiconosce piante, animali e funghi a livello di specie tra ~450.000 taxa del TreeOfLife. Richiede anche il modello TreeOfLife Embeddings per funzionare.')
     ),
     "model_treeoflife": (
-        "TreeOfLife Embeddings — Database specie.  (~2.6 GB)\n\n"
-        "Vettori pre-calcolati per ~450.000 specie biologiche. "
-        "Necessario per la classificazione tassonomica di BioCLIP. "
-        "Non può essere usato da solo."
+        T('TreeOfLife Embeddings — Database specie.  (~2.6 GB)\n\nVettori pre-calcolati per ~450.000 specie biologiche. Necessario per la classificazione tassonomica di BioCLIP. Non può essere usato da solo.')
     ),
     "model_musiq": (
-        "MUSIQ (Google) — Qualità tecnica.  (~104 MB)\n\n"
-        "Valuta nitidezza, rumore, esposizione e distorsione "
-        "indipendentemente dalla composizione artistica. "
-        "Complementare all'Aesthetic Scorer."
+        T("MUSIQ (Google) — Qualità tecnica.  (~104 MB)\n\nValuta nitidezza, rumore, esposizione e distorsione indipendentemente dalla composizione artistica. Complementare all'Aesthetic Scorer.")
     ),
     "model_argos": (
-        "Argos Translate IT→EN — Traduttore offline.  (~92 MB)\n\n"
-        "Traduce le query di ricerca nella lingua dei tag per il matching "
-        "testuale. SigLIP è multilingua nativo e non richiede traduzione "
-        "per la ricerca semantica."
+        T('Argos Translate IT→EN — Traduttore offline.  (~92 MB)\n\nTraduce le query di ricerca nella lingua dei tag per il matching testuale. SigLIP è multilingua nativo e non richiede traduzione per la ricerca semantica.')
     ),
     # LLM
     "ollama": (
-        "Ollama — Server LLM locale.  (opzionale)\n\n"
-        "Necessario per la generazione automatica di descrizioni, "
-        "titoli e tag AI tramite modello LLM vision "
-        "(qwen3-vl:8b, ~5 GB aggiuntivi).\n\n"
-        "Su Linux viene installato tramite lo script ufficiale ollama.com.\n\n"
-        "Non installato ora? Puoi aggiungerlo in qualsiasi momento "
-        "cliccando [Installa] da questa schermata."
+        T('Ollama — Server LLM locale.  (opzionale)\n\nNecessario per la generazione automatica di descrizioni, titoli e tag AI tramite modello LLM vision (qwen3-vl:8b, ~5 GB aggiuntivi).\n\nSu Linux viene installato tramite lo script ufficiale ollama.com.\n\nNon installato ora? Puoi aggiungerlo in qualsiasi momento cliccando [Installa] da questa schermata.')
     ),
     "lmstudio": (
-        "LM Studio — Interfaccia LLM locale.  (opzionale)\n\n"
-        "Alternativa grafica a Ollama: permette di caricare e gestire "
-        "modelli AI locali tramite un'interfaccia visiva.\n\n"
-        "Su Linux viene installato come AppImage in ~/.local/bin/.\n\n"
-        "Non installato ora? Puoi aggiungerlo in qualsiasi momento "
-        "cliccando [Installa] da questa schermata."
+        T("LM Studio — Interfaccia LLM locale.  (opzionale)\n\nAlternativa grafica a Ollama: permette di caricare e gestire modelli AI locali tramite un'interfaccia visiva.\n\nSu Linux viene installato come AppImage in ~/.local/bin/.\n\nNon installato ora? Puoi aggiungerlo in qualsiasi momento cliccando [Installa] da questa schermata.")
     ),
     "model_llm": (
-        f"Modello LLM vision per la generazione automatica di descrizioni,\n"
-        f"titoli e tag fotografici.\n\n"
-        f"Backend Ollama — Modello: {OLLAMA_MODEL}  (~5.2 GB)\n"
-        f"  Scaricato automaticamente dall'installer.\n\n"
-        "Backend LM Studio — il modello va scaricato manualmente:\n"
-        "  1. Apri LM Studio → Discover → scarica un modello vision\n"
-        "  2. Local Server → carica il modello → Start Server\n"
-        "  3. Torna qui — verrà rilevato automaticamente.\n\n"
-        "Cambia backend con i pulsanti radio qui sopra."
+        T("Modello LLM vision per la generazione automatica di descrizioni,\ntitoli e tag fotografici.\n\nBackend Ollama — Modello: {0}  (~5.2 GB)\n  Scaricato automaticamente dall'installer.\n\nBackend LM Studio — il modello va scaricato manualmente:\n  1. Apri LM Studio → Discover → scarica un modello vision\n  2. Local Server → carica il modello → Start Server\n  3. Torna qui — verrà rilevato automaticamente.\n\nCambia backend con i pulsanti radio qui sopra.").format(OLLAMA_MODEL)
     ),
 }
 
@@ -250,6 +194,8 @@ class DashboardPage(tk.Frame):
         self._version_lbl = tk.Label(header, text="",
                                      font=("sans-serif", 9),
                                      bg=ACCENT, fg="#bbdefb")
+        ttk.Button(header, text=T("🌐 English"),
+                   command=lambda: switch_language(self.app.root)).pack(side="right", padx=(0, 16))
         self._version_lbl.pack(side="right", padx=20)
 
         # Banda di avviso "questo Manager è vecchio": creata sempre, mostrata
@@ -261,7 +207,7 @@ class DashboardPage(tk.Frame):
             self._manager_bar, bg="#fff3cd", fg="#664d03",
             font=("sans-serif", 9), justify="left", anchor="w", wraplength=700)
         self._manager_lbl.pack(side="left", padx=(16, 8), pady=6)
-        ttk.Button(self._manager_bar, text="Scarica",
+        ttk.Button(self._manager_bar, text=T("Scarica"),
                    command=self._open_releases_page).pack(side="right",
                                                           padx=16, pady=6)
 
@@ -274,7 +220,7 @@ class DashboardPage(tk.Frame):
             self._copia_bar, bg="#fff3cd", fg="#664d03",
             font=("sans-serif", 9), justify="left", anchor="w", wraplength=620)
         self._copia_lbl.pack(side="left", padx=(16, 8), pady=6)
-        self._copia_btn = ttk.Button(self._copia_bar, text="Aggiorna la voce di menu",
+        self._copia_btn = ttk.Button(self._copia_bar, text=T('Aggiorna la voce di menu'),
                                      command=self._aggiorna_copia_manager)
         self._copia_btn.pack(side="right", padx=16, pady=6)
 
@@ -304,27 +250,27 @@ class DashboardPage(tk.Frame):
         canvas.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")
 
-        self._build_section("SISTEMA", [
+        self._build_section(T("SISTEMA"), [
             ("exiftool", "ExifTool"),
         ])
-        self._build_section("AMBIENTE", [
-            ("core",      "OffGallery Core"),
+        self._build_section(T("AMBIENTE"), [
+            ("core",      T('OffGallery Core')),
             ("miniconda", "Miniconda"),
-            ("conda_env", "Ambiente Python"),
-            ("packages",  "Librerie Python"),
+            ("conda_env", T('Ambiente Python')),
+            ("packages",  T('Librerie Python')),
         ])
-        self._build_section("MODELLI AI", [
+        self._build_section(T('MODELLI AI'), [
             (f"model_{m.key}", m.label) for m in MODELS
         ])
         # Sezione LLM — costruita manualmente per aggiungere il selettore backend
-        tk.Label(self._comp_frame, text="LLM (opzionale)",
+        tk.Label(self._comp_frame, text=T('LLM (opzionale)'),
                  font=FONT_HEAD, bg=BG, anchor="w", pady=6).pack(fill="x")
 
         backend_row = tk.Frame(self._comp_frame, bg=BG)
         backend_row.pack(fill="x", pady=(0, 4))
         tk.Label(backend_row, text="  Backend:", font=FONT_BODY,
                  bg=BG, width=10, anchor="w").pack(side="left")
-        for val, lbl in [("ollama", "Ollama  (consigliato)"), ("lmstudio", "LM Studio")]:
+        for val, lbl in [("ollama", T('Ollama  (consigliato)')), ("lmstudio", T('LM Studio'))]:
             tk.Radiobutton(backend_row, variable=self._backend_var, value=val,
                            text=lbl, font=FONT_BODY, bg=BG,
                            activebackground=BG,
@@ -332,8 +278,8 @@ class DashboardPage(tk.Frame):
 
         for key, label in [
             ("ollama",    "Ollama"),
-            ("lmstudio",  "LM Studio"),
-            ("model_llm", "Modello LLM"),
+            ("lmstudio",  T('LM Studio')),
+            ("model_llm", T('Modello LLM')),
         ]:
             row = _ComponentRow(self._comp_frame, key=key, label=label,
                                 dashboard=self, tooltip=TOOLTIP_TEXT.get(key, ""))
@@ -342,7 +288,7 @@ class DashboardPage(tk.Frame):
         ttk.Separator(self._comp_frame, orient="horizontal").pack(fill="x", pady=6)
 
         # Sezione PLUGIN (opzionali) — scaricabili singolarmente
-        self._build_section("PLUGIN (opzionali)", [
+        self._build_section(T('PLUGIN (opzionali)'), [
             (f"plugin_{p.key}", f"{p.icon} {p.label}") for p in PLUGINS
         ])
 
@@ -355,7 +301,7 @@ class DashboardPage(tk.Frame):
 
         btn_frame = tk.Frame(right, bg=BG, pady=8)
         btn_frame.pack(fill="x")
-        ttk.Button(btn_frame, text="▶  Avvia OffGallery",
+        ttk.Button(btn_frame, text=T('▶  Avvia OffGallery'),
                    width=26, command=self._launch).pack(side="left", ipadx=10, ipady=4)
 
         # Larghezza della colonna sinistra decisa sul contenuto vero, non su
@@ -415,8 +361,8 @@ class DashboardPage(tk.Frame):
             webbrowser.open(RELEASES_PAGE)
         except Exception:
             messagebox.showinfo(
-                "Scarica OffGallery Manager",
-                f"Apri questo indirizzo nel browser:\n\n{RELEASES_PAGE}")
+                T('Scarica OffGallery Manager'),
+                T('Apri questo indirizzo nel browser:\n\n{0}').format(RELEASES_PAGE))
 
     def _check_manager_version(self):
         """Interroga GitHub in un thread: la rete non deve congelare la finestra."""
@@ -454,9 +400,7 @@ class DashboardPage(tk.Frame):
             self._copia_bar.pack_forget()
             return
         self._copia_lbl.configure(
-            text=("La voce di menu \u00abOffGallery Manager\u00bb apre una versione "
-                  f"vecchia. Aggiornala a {nuova}: l'applicazione non viene "
-                  "toccata."))
+            text=(T("La voce di menu «OffGallery Manager» apre una versione vecchia. Aggiornala a {0}: l'applicazione non viene toccata.").format(nuova)))
         self._copia_bar.pack(fill="x", after=self._header)
 
     def _aggiorna_copia_manager(self):
@@ -467,7 +411,7 @@ class DashboardPage(tk.Frame):
         install_path = sm.install_path
 
         self._copia_btn.configure(state="disabled")
-        self._copia_lbl.configure(text="Scaricamento in corso\u2026")
+        self._copia_lbl.configure(text=T('Scaricamento in corso…'))
 
         def worker():
             try:
@@ -492,11 +436,10 @@ class DashboardPage(tk.Frame):
     def _copia_esito(self, riuscito: bool, testo: str):
         if riuscito:
             self._copia_lbl.configure(
-                text=(f"Fatto. La voce di menu \u00abOffGallery Manager\u00bb ora apre "
-                      f"la versione {testo}."))
+                text=(T('Fatto. La voce di menu «OffGallery Manager» ora apre la versione {0}.').format(testo)))
             self._copia_btn.pack_forget()
         else:
-            self._copia_lbl.configure(text=f"Aggiornamento non riuscito: {testo}")
+            self._copia_lbl.configure(text=T('Aggiornamento non riuscito: {0}').format(testo))
             self._copia_btn.configure(state="normal")
 
     def _show_manager_bar(self, nuova: Optional[str]):
@@ -504,10 +447,7 @@ class DashboardPage(tk.Frame):
             self._manager_bar.pack_forget()
             return
         self._manager_lbl.configure(
-            text=(f"OffGallery Manager {MANAGER_VERSION} è superato: "
-                  f"è disponibile {nuova}. Il Manager non si aggiorna da solo — "
-                  f"scarica il nuovo OffGallerySetup, sostituisci questo file "
-                  f"e riapri."))
+            text=(T('OffGallery Manager {0} è superato: è disponibile {1}. Il Manager non si aggiorna da solo — scarica il nuovo OffGallerySetup, sostituisci questo file e riapri.').format(MANAGER_VERSION, nuova)))
         # Subito sotto l'header, prima del corpo già impacchettato.
         self._manager_bar.pack(fill="x", after=self._header)
 
@@ -531,30 +471,30 @@ class DashboardPage(tk.Frame):
         # Mostrare installata e disponibile insieme: con la sola "versione dev"
         # non si capiva se l'aggiornamento fosse stato applicato davvero.
         if ver and new_ver:
-            _txt = f"versione {ver} → disponibile {new_ver}"
+            _txt = T('versione {0} → disponibile {1}').format(ver, new_ver)
         elif ver:
-            _txt = f"versione {ver}"
+            _txt = T('versione {0}').format(ver)
         else:
             _txt = ""
         self._version_lbl.configure(text=_txt)
         self._check_manager_version()
 
         if new_ver:
-            core_action_label = "Aggiorna"
+            core_action_label = T("Aggiorna")
             core_action       = self._action_update_core
         elif ver:
-            core_action_label = "Riscarica"
+            core_action_label = T("Riscarica")
             core_action       = self._action_redownload_core
         else:
-            core_action_label = "Installa"
+            core_action_label = T("Installa")
             core_action       = self._action_update_core
 
         # ExifTool
         et_ok = exiftool_installed()
         self._set_row("exiftool",
                       "done" if et_ok else "not_installed",
-                      "installato" if et_ok else "—",
-                      action_label=None if et_ok else "Installa",
+                      T("installato") if et_ok else "—",
+                      action_label=None if et_ok else T("Installa"),
                       action=None if et_ok else self._action_install_exiftool)
 
         self._set_row("core",
@@ -568,21 +508,21 @@ class DashboardPage(tk.Frame):
         self._set_row("miniconda",
                       "done" if conda_exe else "not_installed",
                       cver or "—",
-                      action_label=None if conda_exe else "Installa",
+                      action_label=None if conda_exe else T("Installa"),
                       action=None if conda_exe else lambda: self._action_install("miniconda"))
 
         env_ok = bool(conda_exe and os.path.isfile(python_executable(conda_exe)))
         self._set_row("conda_env",
                       "done" if env_ok else "not_installed",
-                      "Python 3.12" if env_ok else "—",
-                      action_label="Ricrea" if env_ok else "Crea",
+                      T('Python 3.12') if env_ok else "—",
+                      action_label=T("Ricrea") if env_ok else T("Crea"),
                       action=self._action_recreate_env)
 
         pkg_ok = sm.is_done("packages")
         self._set_row("packages",
                       "done" if pkg_ok else sm.status("packages"),
                       torch_variant_label(sm.get("packages.torch_variant", "")) if pkg_ok else "—",
-                      action_label="Reinstalla",
+                      action_label=T("Reinstalla"),
                       action=self._action_reinstall_packages)
 
         for m in MODELS:
@@ -591,7 +531,7 @@ class DashboardPage(tk.Frame):
             self._set_row(key,
                           "done" if exists else sm.model_status(m.key),
                           f"{sum(f.size_mb for f in m.files)} MB" if exists else "—",
-                          action_label="Riscarica" if exists else "Scarica",
+                          action_label=T("Riscarica") if exists else T("Scarica"),
                           action=lambda k=m.key, f=exists: self._action_download_model(k, force=f))
 
         for p in PLUGINS:
@@ -599,8 +539,8 @@ class DashboardPage(tk.Frame):
             exists = plugin_exists(sm.install_path, p.key)
             self._set_row(key,
                           "done" if exists else "not_installed",
-                          "installato" if exists else "—",
-                          action_label="Reinstalla" if exists else "Installa",
+                          T("installato") if exists else "—",
+                          action_label=T("Reinstalla") if exists else T("Installa"),
                           action=lambda k=p.key, f=exists: self._action_download_plugin(k, force=f))
 
         ollama_exe = find_ollama()
@@ -609,15 +549,15 @@ class DashboardPage(tk.Frame):
         self._set_row("ollama",
                       "done" if ollama_exe else "not_installed",
                       (f"v{ollama_ver}" + (" ▶" if running else "")) if ollama_ver else "—",
-                      action_label="Aggiorna" if ollama_exe else "Installa",
+                      action_label=T("Aggiorna") if ollama_exe else T("Installa"),
                       action=lambda: self._action_install("ollama"))
 
         lm_exe = find_lmstudio()
         lm_run = lm_running() if lm_exe else False
         self._set_row("lmstudio",
                       "done" if lm_exe else "not_installed",
-                      ("installato" + (" ▶" if lm_run else "")) if lm_exe else "—",
-                      action_label="Reinstalla" if lm_exe else "Installa",
+                      (T("installato") + (" ▶" if lm_run else "")) if lm_exe else "—",
+                      action_label=T("Reinstalla") if lm_exe else T("Installa"),
                       action=lambda: self._action_install("lmstudio"))
 
         backend = self._backend_var.get()
@@ -629,19 +569,19 @@ class DashboardPage(tk.Frame):
                 sm.mark_done("ollama_model")
             self._set_row("model_llm",
                           "done" if model_ok else ("not_installed" if ollama_exe else "pending"),
-                          OLLAMA_MODEL.split(":")[0] if model_ok else ("—" if ollama_exe else "Richiede Ollama"),
-                          action_label="Riscarica" if model_ok else ("Scarica" if ollama_exe else None),
+                          OLLAMA_MODEL.split(":")[0] if model_ok else ("—" if ollama_exe else T('Richiede Ollama')),
+                          action_label=T("Riscarica") if model_ok else (T("Scarica") if ollama_exe else None),
                           action=self._action_pull_llm_model if ollama_exe else None)
         else:
             lms_models = api_models() if lm_exe and lm_run else []
             if not lm_exe:
-                st, val, btn = "pending", "Richiede LM Studio", None
+                st, val, btn = "pending", T('Richiede LM Studio'), None
             elif not lm_run:
-                st, val, btn = "not_installed", "Server non attivo", "Istruzioni"
+                st, val, btn = "not_installed", T('Server non attivo'), T("Istruzioni")
             elif lms_models:
-                st, val, btn = "done", lms_models[0].split("/")[-1], "Istruzioni"
+                st, val, btn = "done", lms_models[0].split("/")[-1], T("Istruzioni")
             else:
-                st, val, btn = "warning", "Nessun modello caricato", "Istruzioni"
+                st, val, btn = "warning", T('Nessun modello caricato'), T("Istruzioni")
             self._set_row("model_llm", st, val,
                           action_label=btn,
                           action=self._action_lms_instructions if btn else None)
@@ -673,10 +613,10 @@ class DashboardPage(tk.Frame):
     def _action_install_exiftool(self):
         def _do():
             try:
-                self._set_row("exiftool", "in_progress", "Installazione (sudo)...")
-                self._panel.set_step_indeterminate("Installazione ExifTool tramite package manager...")
+                self._set_row("exiftool", "in_progress", T('Installazione (sudo)...'))
+                self._panel.set_step_indeterminate(T('Installazione ExifTool tramite package manager...'))
                 ok = install_exiftool(log_cb=self._panel.log)
-                self._panel.set_step_done("ExifTool installato" if ok else "Installazione manuale richiesta")
+                self._panel.set_step_done(T('ExifTool installato') if ok else T('Installazione manuale richiesta'))
                 if ok:
                     self.app.state.mark_done("exiftool_linux")
                 else:
@@ -686,13 +626,12 @@ class DashboardPage(tk.Frame):
         self._run_bg(_do)
 
     def _action_update_core(self):
-        if not messagebox.askyesno("Aggiorna Core",
-                                   "Scarica l'ultima versione da GitHub?\n"
-                                   "Configurazione e modelli non verranno toccati."):
+        if not messagebox.askyesno(T('Aggiorna Core'),
+                                   T("Scarica l'ultima versione da GitHub?\nConfigurazione e modelli non verranno toccati.")):
             return
         def _do():
             try:
-                self._set_row("core", "in_progress", "Download...")
+                self._set_row("core", "in_progress", T("Download..."))
                 result = ensure_core(self.app.state.install_path, force_update=True,
                                      progress_cb=self._panel.on_download_progress,
                                      log_cb=self._panel.log)
@@ -702,13 +641,12 @@ class DashboardPage(tk.Frame):
         self._run_bg(_do)
 
     def _action_redownload_core(self):
-        if not messagebox.askyesno("Riscarica Core",
-                                   "Riscaricàre il codice di OffGallery?\n"
-                                   "Configurazione, modelli e database non verranno toccati."):
+        if not messagebox.askyesno(T('Riscarica Core'),
+                                   T('Riscaricàre il codice di OffGallery?\nConfigurazione, modelli e database non verranno toccati.')):
             return
         def _do():
             try:
-                self._set_row("core", "in_progress", "Download...")
+                self._set_row("core", "in_progress", T("Download..."))
                 result = ensure_core(self.app.state.install_path, force_update=True,
                                      progress_cb=self._panel.on_download_progress,
                                      log_cb=self._panel.log)
@@ -718,8 +656,8 @@ class DashboardPage(tk.Frame):
         self._run_bg(_do)
 
     def _action_reinstall_packages(self):
-        if not messagebox.askyesno("Reinstalla librerie",
-                                   "Reinstallare tutte le librerie Python? (~20 min)"):
+        if not messagebox.askyesno(T('Reinstalla librerie'),
+                                   T('Reinstallare tutte le librerie Python? (~20 min)')):
             return
         def _do():
             try:
@@ -730,9 +668,9 @@ class DashboardPage(tk.Frame):
                 _inst_base = sys._MEIPASS if getattr(sys, "frozen", False) \
                     else os.path.dirname(os.path.dirname(__file__))
                 req_file   = os.path.join(_inst_base, "requirements_offgallery.txt")
-                self._set_row("packages", "in_progress", "Reinstallazione...")
+                self._set_row("packages", "in_progress", T("Reinstallazione..."))
                 self._panel.set_step_indeterminate(
-                    f"Librerie ({torch_variant_label(variant)})...")
+                    T('Librerie ({0})...').format(torch_variant_label(variant)))
                 install_packages(
                     python_exe=python_exe, req_file=req_file,
                     variant=variant, log_cb=self._panel.log,
@@ -741,21 +679,20 @@ class DashboardPage(tk.Frame):
                     ),
                     conda_exe=conda_exe,
                 )
-                self._panel.set_step_done("Librerie installate")
+                self._panel.set_step_done(T('Librerie installate'))
                 sm.mark_done("packages", torch_variant=variant)
             except Exception as exc:
                 self._panel.log(f"❌ {exc}")
         self._run_bg(_do)
 
     def _action_recreate_env(self):
-        if not messagebox.askyesno("Ricrea ambiente",
-                                   "Ricreare l'ambiente Python da zero?\n"
-                                   "Le librerie andranno reinstallate dopo."):
+        if not messagebox.askyesno(T('Ricrea ambiente'),
+                                   T("Ricreare l'ambiente Python da zero?\nLe librerie andranno reinstallate dopo.")):
             return
         def _do():
             try:
                 conda_exe = _find_conda_exe(self.app.state)
-                self._set_row("conda_env", "in_progress", "Ricreo...")
+                self._set_row("conda_env", "in_progress", T("Ricreo..."))
                 ensure_env(conda_exe, log_cb=self._panel.log)
                 self.app.state.mark_done("conda_env")
                 self.app.state.reset_component("packages")
@@ -769,9 +706,8 @@ class DashboardPage(tk.Frame):
             label = spec.label if spec else model_key
             size  = sum(f.size_mb for f in spec.files) if spec else 0
             if not messagebox.askyesno(
-                "Riscarica modello",
-                f"Riscaricàre {label} ({size} MB)?\n"
-                f"I file esistenti verranno eliminati e riscaricati."
+                T('Riscarica modello'),
+                T('Riscaricàre {0} ({1} MB)?\nI file esistenti verranno eliminati e riscaricati.').format(label, size)
             ):
                 return
         def _do():
@@ -795,10 +731,8 @@ class DashboardPage(tk.Frame):
             spec = next((p for p in PLUGINS if p.key == plugin_key), None)
             label = spec.label if spec else plugin_key
             if not messagebox.askyesno(
-                "Reinstalla plugin",
-                f"Reinstallàre {label}?\n"
-                f"Il codice del plugin verrà riscaricato.\n"
-                f"I dati già scaricati (mappe, database, cache) sono preservati."
+                T('Reinstalla plugin'),
+                T('Reinstallàre {0}?\nIl codice del plugin verrà riscaricato.\nI dati già scaricati (mappe, database, cache) sono preservati.').format(label)
             ):
                 return
         def _do():
@@ -811,7 +745,7 @@ class DashboardPage(tk.Frame):
                     force=force,
                 )
                 if not results.get(plugin_key):
-                    self._panel.log(f"❌ {plugin_key}: installazione fallita")
+                    self._panel.log(T('❌ {0}: installazione fallita').format(plugin_key))
             except Exception as exc:
                 self._panel.log(f"❌ {exc}")
             finally:
@@ -823,7 +757,7 @@ class DashboardPage(tk.Frame):
             try:
                 sm = self.app.state
                 if component == "ollama":
-                    self._set_row("ollama", "in_progress", "Installazione...")
+                    self._set_row("ollama", "in_progress", T("Installazione..."))
                     res = ensure_ollama(install_if_missing=True, pull_model_flag=False,
                                         progress_cb=self._panel.on_download_progress,
                                         log_cb=self._panel.log)
@@ -831,7 +765,7 @@ class DashboardPage(tk.Frame):
                 elif component == "lmstudio":
                     reinstall = find_lmstudio() is not None
                     self._set_row("lmstudio", "in_progress",
-                                  "Reinstallazione..." if reinstall else "Installazione...")
+                                  T("Reinstallazione...") if reinstall else T("Installazione..."))
                     ensure_lmstudio(install_if_missing=True,
                                     force_reinstall=reinstall,
                                     progress_cb=self._panel.on_download_progress,
@@ -839,7 +773,7 @@ class DashboardPage(tk.Frame):
                     sm.mark_done("lmstudio")
                 elif component == "miniconda":
                     from components.miniconda import ensure_miniconda, default_install_path
-                    self._set_row("miniconda", "in_progress", "Installazione...")
+                    self._set_row("miniconda", "in_progress", T("Installazione..."))
                     conda_exe, _ = ensure_miniconda(
                         install_path=default_install_path(),
                         progress_cb=self._panel.on_download_progress,
@@ -855,9 +789,9 @@ class DashboardPage(tk.Frame):
         if self.app.state and config_exists(self.app.state.install_path):
             ok = write_llm_backend(self.app.state.install_path, backend)
             if ok:
-                self._panel.log(f"Backend LLM impostato: {backend}")
+                self._panel.log(T('Backend LLM impostato: {0}').format(backend))
             else:
-                self._panel.log("⚠ config_new.yaml non trovato — backend non salvato.")
+                self._panel.log(T('⚠ config_new.yaml non trovato — backend non salvato.'))
         self._sync_backend_rows()
         self._refresh_all()
 
@@ -873,26 +807,25 @@ class DashboardPage(tk.Frame):
                     row.pack_forget()
 
     def _action_lms_instructions(self):
-        messagebox.showinfo("Modello LM Studio", POST_INSTALL_INSTRUCTIONS)
+        messagebox.showinfo(T('Modello LM Studio'), POST_INSTALL_INSTRUCTIONS)
 
     def _action_pull_llm_model(self):
         model_ok = self.app.state.is_done("ollama_model") if self.app.state else False
         if model_ok:
             if not messagebox.askyesno(
-                "Riscarica modello",
-                f"Il modello '{OLLAMA_MODEL}' è già presente.\n"
-                f"Riscaricarlo da zero?"
+                T('Riscarica modello'),
+                T("Il modello '{0}' è già presente.\nRiscaricarlo da zero?").format(OLLAMA_MODEL)
             ):
                 return
         def _do():
             try:
                 ollama_exe = find_ollama()
                 if not ollama_exe:
-                    self._panel.log("❌ Ollama non installato. Installa prima Ollama.")
+                    self._panel.log(T('❌ Ollama non installato. Installa prima Ollama.'))
                     return
-                self._set_row("model_llm", "in_progress", "Download...")
+                self._set_row("model_llm", "in_progress", T("Download..."))
                 if not ollama_running():
-                    self._panel.log("Avvio Ollama...")
+                    self._panel.log(T('Avvio Ollama...'))
                     start_server(ollama_exe, log_cb=self._panel.log)
                 ok = pull_model(ollama_exe, log_cb=self._panel.log,
                                 progress_cb=self._panel.on_download_progress,
@@ -911,7 +844,7 @@ class DashboardPage(tk.Frame):
         try:
             subprocess.Popen([exe, launcher], cwd=sm.install_path, start_new_session=True)
         except Exception as exc:
-            messagebox.showerror("Errore", f"Impossibile avviare OffGallery:\n{exc}")
+            messagebox.showerror(T("Errore"), T('Impossibile avviare OffGallery:\n{0}').format(exc))
 
 
 # ---------------------------------------------------------------------------

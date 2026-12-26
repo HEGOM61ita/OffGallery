@@ -2,6 +2,7 @@
 Creazione, verifica e riparazione dell'ambiente conda 'OffGallery'.
 """
 
+from utils.lang import T
 import os
 import platform
 import subprocess
@@ -80,14 +81,14 @@ def create_env(
     Restituisce il percorso dell'eseguibile Python nell'env.
     """
     if force and env_exists(conda_exe):
-        _log(log_cb, f"Rimozione ambiente esistente '{ENV_NAME}'...")
+        _log(log_cb, T("Rimozione ambiente esistente '{0}'...").format(ENV_NAME))
         _run(conda_exe, ["env", "remove", "-n", ENV_NAME, "-y"], log_cb, timeout=120)
 
     if env_exists(conda_exe) and python_version_ok(conda_exe):
-        _log(log_cb, f"Ambiente '{ENV_NAME}' già presente con Python {PYTHON_VERSION}.")
+        _log(log_cb, T("Ambiente '{0}' già presente con Python {1}.").format(ENV_NAME, PYTHON_VERSION))
         return python_executable(conda_exe)
 
-    _log(log_cb, f"Creazione ambiente '{ENV_NAME}' con Python {PYTHON_VERSION}...")
+    _log(log_cb, T("Creazione ambiente '{0}' con Python {1}...").format(ENV_NAME, PYTHON_VERSION))
 
     _run(conda_exe, [
         "create",
@@ -105,18 +106,18 @@ def create_env(
             f"Ambiente creato ma Python non trovato in: {py}"
         )
 
-    _log(log_cb, f"Ambiente '{ENV_NAME}' pronto. Python: {py}")
+    _log(log_cb, T("Ambiente '{0}' pronto. Python: {1}").format(ENV_NAME, py))
     return py
 
 
 def remove_env(conda_exe: str, log_cb: Optional[callable] = None):
     """Rimuove completamente l'ambiente OffGallery."""
     if not env_exists(conda_exe):
-        _log(log_cb, f"Ambiente '{ENV_NAME}' non presente, nulla da rimuovere.")
+        _log(log_cb, T("Ambiente '{0}' non presente, nulla da rimuovere.").format(ENV_NAME))
         return
-    _log(log_cb, f"Rimozione ambiente '{ENV_NAME}'...")
+    _log(log_cb, T("Rimozione ambiente '{0}'...").format(ENV_NAME))
     _run(conda_exe, ["env", "remove", "-n", ENV_NAME, "-y"], log_cb, timeout=180)
-    _log(log_cb, "Ambiente rimosso.")
+    _log(log_cb, T('Ambiente rimosso.'))
 
 
 # ---------------------------------------------------------------------------
@@ -158,16 +159,15 @@ def ensure_env(
         if python_version_ok(conda_exe):
             py = python_executable(conda_exe)
             if not pip_exists(conda_exe):
-                _log(log_cb, "pip mancante nell'env — installazione...")
+                _log(log_cb, T("pip mancante nell'env — installazione..."))
                 _run(conda_exe, ["install", "-n", ENV_NAME, "pip", "-y",
                                  "--override-channels", "-c", "conda-forge"],
                      log_cb, timeout=120)
-            _log(log_cb, f"Ambiente '{ENV_NAME}' OK (Python {PYTHON_VERSION}).")
+            _log(log_cb, T("Ambiente '{0}' OK (Python {1}).").format(ENV_NAME, PYTHON_VERSION))
             return py
         else:
             _log(log_cb,
-                 f"Ambiente '{ENV_NAME}' esiste ma con versione Python errata. "
-                 f"Ricreo...")
+                 T("Ambiente '{0}' esiste ma con versione Python errata. Ricreo...").format(ENV_NAME))
             return create_env(conda_exe, log_cb=log_cb, force=True)
 
     return create_env(conda_exe, log_cb=log_cb)

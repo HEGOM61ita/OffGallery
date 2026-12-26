@@ -31,9 +31,9 @@ from typing import Optional
 
 from state.state_manager import StateManager
 from state.last_path     import load_last_path, save_last_path
-from ui.dashboard        import DashboardPage
-from ui.wizard           import (WelcomePage, PreflightPage, PathPage,
-                                  InstallPage, DonePage)
+from utils.lang          import set_language, load_language_pref, ask_language
+# Le pagine (ui.*) si importano solo dopo la scelta della lingua: i loro testi
+# vengono letti all'import, quindi la lingua deve essere già decisa.
 
 
 # ---------------------------------------------------------------------------
@@ -112,11 +112,17 @@ class AppWindow:
         self.state:            Optional[StateManager] = None
 
         # Container unico per tutte le pagine
-        container = tk.Frame(self.root)
-        container.pack(fill="both", expand=True)
-
-        # Istanzia tutte le pagine nello stesso container
+        self._container = tk.Frame(self.root)
+        self._container.pack(fill="both", expand=True)
         self._pages: dict[str, tk.Frame] = {}
+
+    def build_pages(self):
+        """Crea wizard e dashboard. Va chiamata dopo la scelta della lingua."""
+        from ui.dashboard import DashboardPage
+        from ui.wizard    import (WelcomePage, PreflightPage, PathPage,
+                                  InstallPage, DonePage)
+        container = self._container
+        # Istanzia tutte le pagine nello stesso container
         for name, cls in [
             ("welcome",   WelcomePage),
             ("preflight", PreflightPage),
@@ -173,6 +179,15 @@ def _find_existing_install() -> Optional[StateManager]:
 
 def main():
     app = AppWindow()
+
+    # Lingua: la sceglie l'utente nella prima schermata; poi viene ricordata
+    # e si cambia dal pulsante 🌐 del benvenuto o della dashboard.
+    lingua = load_language_pref()
+    if lingua:
+        set_language(lingua)
+    else:
+        ask_language(app.root)
+    app.build_pages()
 
     esistente = _find_existing_install()
     if esistente:

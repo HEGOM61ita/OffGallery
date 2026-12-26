@@ -3,6 +3,7 @@ Installazione delle librerie Python nell'ambiente conda OffGallery.
 Rileva la GPU/CUDA e sceglie la variante PyTorch corretta.
 """
 
+from utils.lang import T
 import os
 import platform
 import re
@@ -46,8 +47,8 @@ def detect_torch_variant(log_cb: Optional[callable] = None) -> str:
     result = check_gpu()
 
     # macOS Apple Silicon → MPS
-    if "Apple Silicon" in result.value or "Metal" in result.value:
-        _log(log_cb, f"✓ GPU rilevata: {result.value} → variante mps")
+    if 'Apple Silicon' in result.value or "Metal" in result.value:
+        _log(log_cb, T('✓ GPU rilevata: {0} → variante mps').format(result.value))
         return "mps"
 
     # NVIDIA con CUDA
@@ -59,46 +60,40 @@ def detect_torch_variant(log_cb: Optional[callable] = None) -> str:
             variant = "cuda118"
         else:
             variant = "cpu"
-            _log(log_cb, f"⚠ GPU NVIDIA rilevata ({result.value}) ma driver troppo vecchio"
-                         f" — aggiornare i driver NVIDIA → variante cpu")
+            _log(log_cb, T('⚠ GPU NVIDIA rilevata ({0}) ma driver troppo vecchio — aggiornare i driver NVIDIA → variante cpu').format(result.value))
             return variant
-        _log(log_cb, f"✓ GPU rilevata: {result.value} — {result.message.split('—')[0].strip()}"
-                     f" → variante {variant}")
+        _log(log_cb, T('✓ GPU rilevata: {0} — {1} → variante {2}').format(result.value, result.message.split('—')[0].strip(), variant))
         return variant
 
     # AMD su Linux con ROCm
     if "ROCm" in result.message:
-        _log(log_cb, f"✓ GPU AMD rilevata: {result.value} — {result.message.split('—')[0].strip()}"
-                     f" → variante rocm")
+        _log(log_cb, T('✓ GPU AMD rilevata: {0} — {1} → variante rocm').format(result.value, result.message.split('—')[0].strip()))
         return "rocm"
 
     # AMD su Windows con DirectML
     if "DirectML" in result.message:
-        _log(log_cb, f"✓ GPU AMD rilevata: {result.value} — DirectX 12 compatibile"
-                     f" → variante directml (torch-directml)")
+        _log(log_cb, T('✓ GPU AMD rilevata: {0} — DirectX 12 compatibile → variante directml (torch-directml)').format(result.value))
         return "directml"
 
     # CPU fallback — log con motivo specifico per piattaforma
     if platform.system() == "Windows":
-        _log(log_cb, "⚠ Nessuna GPU NVIDIA o AMD DirectX 12 rilevata"
-                     " → variante cpu")
+        _log(log_cb, T('⚠ Nessuna GPU NVIDIA o AMD DirectX 12 rilevata → variante cpu'))
     elif platform.system() == "Linux":
-        _log(log_cb, "⚠ nvidia-smi e rocminfo non trovati — nessuna GPU dedicata rilevata"
-                     " → variante cpu")
+        _log(log_cb, T('⚠ nvidia-smi e rocminfo non trovati — nessuna GPU dedicata rilevata → variante cpu'))
     else:
-        _log(log_cb, "⚠ Nessuna GPU rilevata → variante cpu")
+        _log(log_cb, T('⚠ Nessuna GPU rilevata → variante cpu'))
     return "cpu"
 
 
 def torch_variant_label(variant: str) -> str:
     """Etichetta leggibile della variante per la UI."""
     return {
-        "cuda121":  "NVIDIA GPU (CUDA 12.1)",
-        "cuda118":  "NVIDIA GPU (CUDA 11.8)",
-        "rocm":     "AMD GPU (ROCm 6.0, Linux)",
-        "directml": "AMD GPU (DirectML, Windows)",
-        "mps":      "Apple Silicon (Metal/MPS)",
-        "cpu":      "CPU (senza GPU)",
+        "cuda121":  T('NVIDIA GPU (CUDA 12.1)'),
+        "cuda118":  T('NVIDIA GPU (CUDA 11.8)'),
+        "rocm":     T('AMD GPU (ROCm 6.0, Linux)'),
+        "directml": T('AMD GPU (DirectML, Windows)'),
+        "mps":      T('Apple Silicon (Metal/MPS)'),
+        "cpu":      T('CPU (senza GPU)'),
     }.get(variant, variant)
 
 
@@ -123,20 +118,20 @@ def install_packages(
     `progress_cb(current, total, package_name)` viene chiamato
     ad ogni pacchetto installato.
     """
-    _log(log_cb, f"Variante PyTorch selezionata: {torch_variant_label(variant)}")
+    _log(log_cb, T('Variante PyTorch selezionata: {0}').format(torch_variant_label(variant)))
 
     # Step 1: PyTorch
     _install_torch(python_exe, variant, log_cb, progress_cb)
 
     # Step 2: requirements completi (pip salta torch già installato)
-    _log(log_cb, f"Installazione librerie da: {req_file}")
+    _log(log_cb, T('Installazione librerie da: {0}').format(req_file))
     _pip_install_requirements(python_exe, req_file, log_cb, progress_cb)
 
     # Step 3: forza versioni pinnate (sovrascrive eventuali versioni diverse)
-    _log(log_cb, "Applicazione versioni pinnate critiche...")
+    _log(log_cb, T('Applicazione versioni pinnate critiche...'))
     _pip_install_packages(python_exe, PINNED_PACKAGES, log_cb)
 
-    _log(log_cb, "Installazione librerie completata.")
+    _log(log_cb, T('Installazione librerie completata.'))
 
 
 def verify_packages(python_exe: str, log_cb: Optional[callable] = None) -> bool:
@@ -160,7 +155,7 @@ def verify_packages(python_exe: str, log_cb: Optional[callable] = None) -> bool:
             ).strip()
             _log(log_cb, f"  ✓ {name}: {out}")
         except Exception:
-            _log(log_cb, f"  ✗ {name}: non importabile")
+            _log(log_cb, T('  ✗ {0}: non importabile').format(name))
             all_ok = False
     return all_ok
 
@@ -179,13 +174,13 @@ def _install_torch(
     # torch-directml non richiede un index-url separato ed è compatibile
     # con PyTorch CPU. Non installare torchvision/torchaudio da whl GPU.
     if variant == "directml":
-        _log(log_cb, "Installazione PyTorch CPU (base per DirectML)...")
+        _log(log_cb, T('Installazione PyTorch CPU (base per DirectML)...'))
         cmd_torch = [python_exe, "-m", "pip", "install",
                      "torch", "torchvision", "torchaudio",
                      "--index-url", TORCH_VARIANTS["cpu"]]
         _run_pip(cmd_torch, log_cb, progress_cb, phase_label="PyTorch")
 
-        _log(log_cb, "Installazione torch-directml (backend AMD/DirectX 12)...")
+        _log(log_cb, T('Installazione torch-directml (backend AMD/DirectX 12)...'))
         cmd_dml = [python_exe, "-m", "pip", "install", "torch-directml"]
         _run_pip(cmd_dml, log_cb, progress_cb, phase_label="torch-directml")
         return
@@ -198,7 +193,7 @@ def _install_torch(
     if index_url:
         cmd += ["--index-url", index_url]
 
-    _log(log_cb, f"Installazione PyTorch ({variant})...")
+    _log(log_cb, T('Installazione PyTorch ({0})...').format(variant))
     _run_pip(cmd, log_cb, progress_cb, phase_label="PyTorch")
 
 
@@ -229,7 +224,7 @@ def _pip_install_packages(
     log_cb:     Optional[callable],
 ):
     cmd = [python_exe, "-m", "pip", "install"] + packages
-    _run_pip(cmd, log_cb, progress_cb=None, phase_label="Versioni pinnate")
+    _run_pip(cmd, log_cb, progress_cb=None, phase_label=T('Versioni pinnate'))
 
 
 # ---------------------------------------------------------------------------
@@ -284,7 +279,7 @@ def _run_pip(
             installed_count = 0
 
         # "  Successfully installed package-1.0 other-2.0"
-        elif "Successfully installed" in line:
+        elif 'Successfully installed' in line:
             installed_count = len(packages_to_install)
             if progress_cb and packages_to_install:
                 progress_cb(installed_count, len(packages_to_install),

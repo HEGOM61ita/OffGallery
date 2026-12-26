@@ -71,3 +71,27 @@ def write_llm_backend(install_path: str, backend: str) -> bool:
         return True
     except Exception:
         return False
+
+
+def write_ui_language(install_path: str, lang: str) -> bool:
+    """
+    Imposta in config_new.yaml la lingua di interfaccia, testi AI e ricerche
+    (ui.user_language, ui.llm_output_language, ui.query_language).
+    Restituisce True se il file è stato modificato.
+    """
+    path = _config_path(install_path)
+    if lang not in ("it", "en") or not os.path.isfile(path):
+        return False
+    try:
+        with open(path, encoding="utf-8") as f:
+            content = f.read()
+        new_content = content
+        for key in ("user_language", "llm_output_language", "query_language"):
+            new_content = re.sub(r"(?m)^(\s+" + key + r":\s*)\S+", lambda m: m.group(1) + lang, new_content, count=1)
+        if new_content == content:
+            return False
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(new_content)
+        return True
+    except Exception:
+        return False

@@ -3,6 +3,7 @@ Controlli preliminari del sistema prima dell'installazione.
 Nessuna dipendenza esterna — solo stdlib.
 """
 
+from utils.lang import T
 import glob
 import os
 import platform
@@ -76,49 +77,49 @@ def check_os() -> CheckResult:
         except (IndexError, ValueError):
             build = 0
         if build >= 22000:
-            label = "Windows 11 64-bit"
+            label = T('Windows 11 64-bit')
         else:
-            label = "Windows 10 64-bit"
+            label = T('Windows 10 64-bit')
         ok = (machine in ("AMD64", "x86_64"))
         return CheckResult(
-            name="Sistema operativo",
+            name=T('Sistema operativo'),
             severity=Severity.OK if ok else Severity.ERROR,
             value=label,
-            message="" if ok else "Richiede Windows 10 a 64-bit o superiore.",
+            message="" if ok else T('Richiede Windows 10 a 64-bit o superiore.'),
         )
 
     if system == "Darwin":
         mac_ver = platform.mac_ver()[0]   # es. "13.5.1"
         is_arm  = (machine == "arm64")
-        chip    = "Apple Silicon" if is_arm else "Intel"
+        chip    = T('Apple Silicon') if is_arm else "Intel"
         try:
             major = int(mac_ver.split(".")[0])
             ok = (major >= 12)
         except (IndexError, ValueError):
             ok = False
-        label = f"macOS {mac_ver} ({chip})"
+        label = T('macOS {0} ({1})').format(mac_ver, chip)
         return CheckResult(
-            name="Sistema operativo",
+            name=T('Sistema operativo'),
             severity=Severity.OK if ok else Severity.ERROR,
             value=label,
-            message="" if ok else "Richiede macOS 12 Monterey o superiore.",
+            message="" if ok else T('Richiede macOS 12 Monterey o superiore.'),
         )
 
     if system == "Linux":
         distro = _linux_distro()
         ok = (machine in ("x86_64", "aarch64"))
         return CheckResult(
-            name="Sistema operativo",
+            name=T('Sistema operativo'),
             severity=Severity.OK if ok else Severity.ERROR,
-            value=f"Linux {distro} 64-bit",
-            message="" if ok else "Richiede Linux a 64-bit.",
+            value=T('Linux {0} 64-bit').format(distro),
+            message="" if ok else T('Richiede Linux a 64-bit.'),
         )
 
     return CheckResult(
-        name="Sistema operativo",
+        name=T('Sistema operativo'),
         severity=Severity.ERROR,
         value=system,
-        message="Sistema operativo non supportato.",
+        message=T('Sistema operativo non supportato.'),
     )
 
 
@@ -126,29 +127,28 @@ def check_ram() -> CheckResult:
     gb = _ram_total_gb()
     if gb is None:
         return CheckResult(
-            name="RAM disponibile",
+            name=T('RAM disponibile'),
             severity=Severity.INFO,
-            value="Non rilevata",
-            message="Impossibile rilevare la RAM. Si procede comunque.",
+            value=T('Non rilevata'),
+            message=T('Impossibile rilevare la RAM. Si procede comunque.'),
         )
 
     label = f"{gb:.0f} GB"
     if gb >= RAM_WARN_GB:
-        return CheckResult(name="RAM disponibile", severity=Severity.OK,
+        return CheckResult(name=T('RAM disponibile'), severity=Severity.OK,
                            value=label, message="")
     if gb >= RAM_ERROR_GB:
         return CheckResult(
-            name="RAM disponibile",
+            name=T('RAM disponibile'),
             severity=Severity.WARNING,
             value=label,
-            message="Con meno di 8 GB l'elaborazione sarà lenta. "
-                    "Si consiglia di non installare Ollama.",
+            message=T("Con meno di 8 GB l'elaborazione sarà lenta. Si consiglia di non installare Ollama."),
         )
     return CheckResult(
-        name="RAM disponibile",
+        name=T('RAM disponibile'),
         severity=Severity.ERROR,
         value=label,
-        message="OffGallery richiede almeno 4 GB di RAM.",
+        message=T('OffGallery richiede almeno 4 GB di RAM.'),
     )
 
 
@@ -181,31 +181,31 @@ def check_disk(path: str) -> CheckResult:
         free_gb = usage.free / (1024 ** 3)
     except OSError:
         return CheckResult(
-            name="Spazio disco",
+            name=T('Spazio disco'),
             severity=Severity.ERROR,
-            value="Errore lettura disco",
-            message=f"Impossibile leggere il disco: {path}",
-            action="Cambia disco",
+            value=T('Errore lettura disco'),
+            message=T('Impossibile leggere il disco: {0}').format(path),
+            action=T('Cambia disco'),
         )
 
-    label = f"{free_gb:.0f} GB liberi su {_drive_label(path)}"
+    label = T('{0:.0f} GB liberi su {1}').format(free_gb, _drive_label(path))
     if free_gb >= DISK_WARN_GB:
-        return CheckResult(name="Spazio disco", severity=Severity.OK,
+        return CheckResult(name=T('Spazio disco'), severity=Severity.OK,
                            value=label, message="")
     if free_gb >= DISK_ERROR_GB:
         return CheckResult(
-            name="Spazio disco",
+            name=T('Spazio disco'),
             severity=Severity.WARNING,
             value=label,
-            message="Spazio appena sufficiente. Si consiglia almeno 25 GB liberi.",
-            action="Cambia disco",
+            message=T('Spazio appena sufficiente. Si consiglia almeno 25 GB liberi.'),
+            action=T('Cambia disco'),
         )
     return CheckResult(
-        name="Spazio disco",
+        name=T('Spazio disco'),
         severity=Severity.ERROR,
         value=label,
-        message="Servono almeno 15 GB liberi. Libera spazio o scegli un altro disco.",
-        action="Cambia disco",
+        message=T('Servono almeno 15 GB liberi. Libera spazio o scegli un altro disco.'),
+        action=T('Cambia disco'),
     )
 
 
@@ -214,31 +214,31 @@ def check_internet() -> CheckResult:
     # 1. Ping rapido
     if not _has_connectivity():
         return CheckResult(
-            name="Connessione internet",
+            name=T('Connessione internet'),
             severity=Severity.ERROR,
-            value="Non disponibile",
-            message="Connessione internet assente. Necessaria per scaricare i componenti.",
+            value=T('Non disponibile'),
+            message=T('Connessione internet assente. Necessaria per scaricare i componenti.'),
         )
 
     # 2. Stima velocità
     mbps = _estimate_speed_mbps()
     if mbps is None:
         return CheckResult(
-            name="Connessione internet",
+            name=T('Connessione internet'),
             severity=Severity.WARNING,
-            value="Disponibile (velocità non stimabile)",
-            message="Impossibile stimare la velocità. I tempi potrebbero essere più lunghi del previsto.",
+            value=T('Disponibile (velocità non stimabile)'),
+            message=T('Impossibile stimare la velocità. I tempi potrebbero essere più lunghi del previsto.'),
         )
 
-    label = f"{mbps:.1f} Mb/s (stimati)"
+    label = T('{0:.1f} Mb/s (stimati)').format(mbps)
     if mbps >= NET_WARN_MBPS:
-        return CheckResult(name="Connessione internet", severity=Severity.OK,
+        return CheckResult(name=T('Connessione internet'), severity=Severity.OK,
                            value=label, message="")
     return CheckResult(
-        name="Connessione internet",
+        name=T('Connessione internet'),
         severity=Severity.WARNING,
         value=label,
-        message="Connessione lenta. Il download dei modelli (~7 GB) potrebbe richiedere ore.",
+        message=T('Connessione lenta. Il download dei modelli (~7 GB) potrebbe richiedere ore.'),
     )
 
 
@@ -252,7 +252,7 @@ def check_gpu() -> CheckResult:
         return CheckResult(
             name="GPU",
             severity=Severity.OK,
-            value="Apple Silicon — Metal/MPS",
+            value=T('Apple Silicon — Metal/MPS'),
             message="",
         )
 
@@ -263,18 +263,18 @@ def check_gpu() -> CheckResult:
             name="GPU",
             severity=Severity.OK,
             value=f"{gpu_name}",
-            message=f"CUDA {cuda_ver} compatibile — PyTorch GPU verrà installato.",
+            message=T('CUDA {0} compatibile — PyTorch GPU verrà installato.').format(cuda_ver),
         )
 
     # AMD su Linux (ROCm)
     amd_name, rocm_ver = _amd_rocm_info()
     if amd_name:
-        rocm_label = f"ROCm {rocm_ver}" if rocm_ver else "ROCm"
+        rocm_label = T('ROCm {0}').format(rocm_ver) if rocm_ver else "ROCm"
         return CheckResult(
             name="GPU",
             severity=Severity.OK,
             value=f"{amd_name}",
-            message=f"{rocm_label} compatibile — PyTorch ROCm verrà installato.",
+            message=T('{0} compatibile — PyTorch ROCm verrà installato.').format(rocm_label),
         )
 
     # AMD su Windows (DirectML — richiede DirectX 12 e driver aggiornati)
@@ -284,16 +284,15 @@ def check_gpu() -> CheckResult:
             name="GPU",
             severity=Severity.OK,
             value=amd_win_name,
-            message="DirectX 12 compatibile — PyTorch DirectML verrà installato "
-                    "(torch-directml). Prestazioni inferiori a CUDA ma superiori a CPU.",
+            message=T('DirectX 12 compatibile — PyTorch DirectML verrà installato (torch-directml). Prestazioni inferiori a CUDA ma superiori a CPU.'),
         )
 
     # Nessuna GPU dedicata — CPU-only, non è un errore
     return CheckResult(
         name="GPU",
         severity=Severity.INFO,
-        value="Non rilevata (CPU-only)",
-        message="OffGallery funziona senza GPU, ma l'elaborazione sarà più lenta.",
+        value=T('Non rilevata (CPU-only)'),
+        message=T("OffGallery funziona senza GPU, ma l'elaborazione sarà più lenta."),
     )
 
 
@@ -386,9 +385,9 @@ def check_qt_libs() -> CheckResult:
     """
     if platform.system() != "Linux":
         return CheckResult(
-            name="Librerie grafiche Qt",
+            name=T('Librerie grafiche Qt'),
             severity=Severity.OK,
-            value="Non applicabile",
+            value=T('Non applicabile'),
             message="",
         )
 
@@ -396,7 +395,7 @@ def check_qt_libs() -> CheckResult:
 
     if not missing:
         return CheckResult(
-            name="Librerie grafiche Qt",
+            name=T('Librerie grafiche Qt'),
             severity=Severity.OK,
             value="Presenti",
             message="",
@@ -407,19 +406,16 @@ def check_qt_libs() -> CheckResult:
 
     if pkgs and family:
         cmd = _INSTALL_CMD[family].format(pkgs=" ".join(pkgs))
-        hint = f"Installale con:\n{cmd}"
+        hint = T('Installale con:\n{0}').format(cmd)
     else:
         # Distro non riconosciuta: si elencano i file, il pacchetto lo trova l'utente
-        hint = ("Distribuzione non riconosciuta: installa i pacchetti che "
-                "forniscono queste librerie:\n" + "\n".join(missing))
+        hint = (T('Distribuzione non riconosciuta: installa i pacchetti che forniscono queste librerie:\n') + "\n".join(missing))
 
     return CheckResult(
-        name="Librerie grafiche Qt",
+        name=T('Librerie grafiche Qt'),
         severity=Severity.WARNING,
-        value=f"{len(missing)} mancanti",
-        message=("OffGallery usa Qt per l'interfaccia e queste librerie di sistema "
-                 "non risultano installate. Senza, l'applicazione si chiude "
-                 "all'apertura della finestra principale.\n" + hint),
+        value=T('{0} mancanti').format(len(missing)),
+        message=(T("OffGallery usa Qt per l'interfaccia e queste librerie di sistema non risultano installate. Senza, l'applicazione si chiude all'apertura della finestra principale.\n") + hint),
     )
 
 
@@ -458,7 +454,7 @@ def run_preflight(install_path: str, profile: str = "leggero") -> PreflightRepor
         size_gb += 5.5  # Ollama + qwen3-vl
 
     # Stima tempo: approssimata, dipende molto dalla connessione
-    net_result = next((r for r in report.results if r.name == "Connessione internet"), None)
+    net_result = next((r for r in report.results if r.name == T('Connessione internet')), None)
     mbps = _parse_mbps(net_result.value) if net_result else None
     if mbps and mbps > 0:
         download_gb = size_gb * 0.85  # ~85% è download
@@ -619,7 +615,7 @@ def _driver_to_cuda(driver_version: str) -> str:
         return "11.8"
     if major >= 450:
         return "11.0"
-    return "< 11.0 (aggiornare i driver)"
+    return T('< 11.0 (aggiornare i driver)')
 
 
 def _has_connectivity() -> bool:

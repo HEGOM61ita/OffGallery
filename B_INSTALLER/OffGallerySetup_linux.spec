@@ -111,6 +111,9 @@ a = Analysis(
         "enum",
         "dataclasses",
         "utils.logger",
+        # Lingua dell'installer (italiano/inglese)
+        "utils.lang",
+        "utils.lang_en",
         # Importato dentro le funzioni della dashboard: PyInstaller
         # analizza solo gli import a livello di modulo e non lo vedrebbe.
         "components.manager_selfcopy",

@@ -3,6 +3,7 @@ Installazione di Argos Translate IT→EN tramite argostranslate.package.
 Installa in ~/.local/share/argos-translate/packages/ — nessun sudo richiesto.
 """
 
+from utils.lang import T
 import subprocess
 from typing import Optional, Callable
 
@@ -73,7 +74,7 @@ def install_argos(
     Scarica dal server Argos ufficiale (~92 MB).
     Restituisce True se l'installazione ha avuto successo.
     """
-    _log(log_cb, "Installazione Argos Translate IT→EN...")
+    _log(log_cb, T('Installazione Argos Translate IT→EN...'))
 
     try:
         proc = subprocess.Popen(
@@ -89,17 +90,17 @@ def install_argos(
         proc.wait(timeout=300)
     except subprocess.TimeoutExpired:
         proc.kill()
-        _log(log_cb, "⚠  Timeout durante l'installazione di Argos.")
+        _log(log_cb, T("⚠  Timeout durante l'installazione di Argos."))
         return False
     except Exception as exc:
-        _log(log_cb, f"⚠  Errore: {exc}")
+        _log(log_cb, T('⚠  Errore: {0}').format(exc))
         return False
 
     if proc.returncode == 0:
-        _log(log_cb, "✓  Argos Translate IT→EN installato.")
+        _log(log_cb, T('✓  Argos Translate IT→EN installato.'))
         return True
 
-    _log(log_cb, "⚠  Installazione Argos fallita — la traduzione automatica non sarà disponibile.")
+    _log(log_cb, T('⚠  Installazione Argos fallita — la traduzione automatica non sarà disponibile.'))
     return False
 
 

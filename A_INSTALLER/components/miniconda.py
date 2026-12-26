@@ -3,6 +3,7 @@ Rilevamento, download e installazione silenziosa di Miniconda.
 Supporta Windows, macOS (arm64 e x86_64) e Linux.
 """
 
+from utils.lang import T
 import os
 import platform
 import subprocess
@@ -163,7 +164,7 @@ def install(
             "-p", install_path,        # prefix
         ]
 
-    _log(log_cb, f"Installazione Miniconda in: {install_path}")
+    _log(log_cb, T('Installazione Miniconda in: {0}').format(install_path))
 
     try:
         proc = subprocess.Popen(
@@ -191,7 +192,7 @@ def install(
             f"Installazione completata ma conda non trovato in: {conda_exe}"
         )
 
-    _log(log_cb, f"Miniconda installato. conda: {conda_exe}")
+    _log(log_cb, T('Miniconda installato. conda: {0}').format(conda_exe))
     return conda_exe
 
 
@@ -218,7 +219,7 @@ def ensure_miniconda(
         conda_exe = conda_executable(user_conda_path)
         if os.path.isfile(conda_exe):
             ver = conda_version(conda_exe) or "?"
-            _log(log_cb, f"Conda indicato dall'utente: {conda_exe} (v{ver})")
+            _log(log_cb, T("Conda indicato dall'utente: {0} (v{1})").format(conda_exe, ver))
             return conda_exe, True
         else:
             raise RuntimeError(
@@ -230,18 +231,18 @@ def ensure_miniconda(
     system_conda = find_conda()
     if system_conda:
         ver = conda_version(system_conda) or "?"
-        _log(log_cb, f"Conda trovato nel sistema: {system_conda} (v{ver})")
+        _log(log_cb, T('Conda trovato nel sistema: {0} (v{1})').format(system_conda, ver))
         return system_conda, True
 
     # 3. Già installato nella nostra cartella da un run precedente?
     if is_installed_at(install_path):
         conda_exe = conda_executable(install_path)
         ver = conda_version(conda_exe) or "?"
-        _log(log_cb, f"Miniconda già installato in: {install_path} (v{ver})")
+        _log(log_cb, T('Miniconda già installato in: {0} (v{1})').format(install_path, ver))
         return conda_exe, True
 
     # 4. Scarica e installa
-    _log(log_cb, "Miniconda non trovato. Avvio download...")
+    _log(log_cb, T('Miniconda non trovato. Avvio download...'))
     with tempfile.TemporaryDirectory() as tmp_dir:
         installer = download_installer(tmp_dir, progress_cb=progress_cb)
         conda_exe = install(installer, install_path,

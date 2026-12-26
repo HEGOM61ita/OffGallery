@@ -10,6 +10,7 @@ Differenza chiave rispetto a Ollama:
   ma il modello va caricato manualmente dall'utente la prima volta.
 """
 
+from utils.lang import T
 import os
 import platform
 import shutil
@@ -42,16 +43,7 @@ _DOWNLOAD_URLS = {
     ("Linux",   "x86_64"):  "https://lmstudio.ai/download/latest/linux/x64",
 }
 
-MANUAL_INSTALL_MESSAGE = f"""\
-⚠  Il download automatico di LM Studio non è disponibile.
-   LM Studio aggiorna frequentemente i propri URL di distribuzione.
-
-   Per installarlo manualmente:
-   1. Apri il browser e vai su: {LM_DOWNLOAD_PAGE}
-   2. Scarica la versione per il tuo sistema operativo
-   3. Esegui l'installer scaricato
-   4. Riapri OffGallery Manager — rileverà LM Studio automaticamente
-"""
+MANUAL_INSTALL_MESSAGE = T("⚠  Il download automatico di LM Studio non è disponibile.\n   LM Studio aggiorna frequentemente i propri URL di distribuzione.\n\n   Per installarlo manualmente:\n   1. Apri il browser e vai su: {0}\n   2. Scarica la versione per il tuo sistema operativo\n   3. Esegui l'installer scaricato\n   4. Riapri OffGallery Manager — rileverà LM Studio automaticamente\n").format(LM_DOWNLOAD_PAGE)
 
 # Percorsi standard dell'eseguibile lmstudio
 _LM_PATHS = {
@@ -73,19 +65,7 @@ _LM_PATHS = {
 }
 
 # Messaggio da mostrare all'utente dopo l'installazione
-POST_INSTALL_INSTRUCTIONS = """\
-LM Studio è stato installato.
-
-Per collegarlo a OffGallery:
-1. Apri LM Studio
-2. Vai nella sezione "Discover" e scarica un modello vision compatibile
-   (es. LLaVA, Qwen2-VL, oppure lo stesso qwen3-vl)
-3. Nella barra laterale sinistra clicca l'icona "<->" (Local Server)
-4. Seleziona il modello scaricato e clicca "Start Server"
-5. Riavvia OffGallery — il plugin LM Studio si connetterà automaticamente
-
-Il server LM Studio gira su localhost:1234.
-"""
+POST_INSTALL_INSTRUCTIONS = T('LM Studio è stato installato.\n\nPer collegarlo a OffGallery:\n1. Apri LM Studio\n2. Vai nella sezione "Discover" e scarica un modello vision compatibile\n   (es. LLaVA, Qwen2-VL, oppure lo stesso qwen3-vl)\n3. Nella barra laterale sinistra clicca l\'icona "<->" (Local Server)\n4. Seleziona il modello scaricato e clicca "Start Server"\n5. Riavvia OffGallery — il plugin LM Studio si connetterà automaticamente\n\nIl server LM Studio gira su localhost:1234.\n')
 
 
 # ---------------------------------------------------------------------------
@@ -159,9 +139,9 @@ def _resolve_url(url: str, log_cb: Optional[Callable]) -> Optional[str]:
             if resp.status == 200:
                 return final_url
     except urllib.error.HTTPError as e:
-        _log(log_cb, f"URL non raggiungibile (HTTP {e.code}): {url}")
+        _log(log_cb, T('URL non raggiungibile (HTTP {0}): {1}').format(e.code, url))
     except Exception as e:
-        _log(log_cb, f"Errore verifica URL: {e}")
+        _log(log_cb, T('Errore verifica URL: {0}').format(e))
     return None
 
 
@@ -185,14 +165,14 @@ def install_lmstudio(
         )
 
     candidate = _DOWNLOAD_URLS[key]
-    _log(log_cb, f"Verifica URL LM Studio...")
+    _log(log_cb, T('Verifica URL LM Studio...'))
     url = _resolve_url(candidate, log_cb)
 
     if url is None:
         raise RuntimeError(MANUAL_INSTALL_MESSAGE)
 
     filename = url.split("/")[-1]
-    _log(log_cb, f"Download LM Studio da: {url}")
+    _log(log_cb, T('Download LM Studio da: {0}').format(url))
 
     with tempfile.TemporaryDirectory() as tmp_dir:
         dest = os.path.join(tmp_dir, filename)
@@ -212,13 +192,13 @@ def install_lmstudio(
             "Potrebbe essere necessario riavviare il sistema."
         )
 
-    _log(log_cb, f"LM Studio installato: {exe}")
+    _log(log_cb, T('LM Studio installato: {0}').format(exe))
     _log(log_cb, POST_INSTALL_INSTRUCTIONS)
     return exe
 
 
 def _install_windows(installer_path: str, log_cb: Optional[Callable]):
-    _log(log_cb, "Installazione LM Studio (Windows)...")
+    _log(log_cb, T('Installazione LM Studio (Windows)...'))
     try:
         proc = subprocess.run(
             [installer_path, "/VERYSILENT", "/NORESTART", "/NOCANCEL"],
@@ -239,7 +219,7 @@ def _install_macos(dmg_path: str, log_cb: Optional[Callable]):
     """Monta il .dmg e copia l'app in ~/Applications."""
     import re
 
-    _log(log_cb, "Installazione LM Studio (macOS)...")
+    _log(log_cb, T('Installazione LM Studio (macOS)...'))
 
     # Monta il DMG
     out = subprocess.check_output(
@@ -270,7 +250,7 @@ def _install_macos(dmg_path: str, log_cb: Optional[Callable]):
         if os.path.exists(app_dst):
             shutil.rmtree(app_dst)
 
-        _log(log_cb, f"Copia {os.path.basename(app_src)} in {apps_dir}...")
+        _log(log_cb, T('Copia {0} in {1}...').format(os.path.basename(app_src), apps_dir))
         shutil.copytree(app_src, app_dst)
 
         # Rimuovi quarantine
@@ -283,7 +263,7 @@ def _install_macos(dmg_path: str, log_cb: Optional[Callable]):
 
 def _install_linux(appimage_path: str, log_cb: Optional[Callable]):
     """Installa LM Studio come AppImage in ~/.local/bin/."""
-    _log(log_cb, "Installazione LM Studio (Linux, AppImage)...")
+    _log(log_cb, T('Installazione LM Studio (Linux, AppImage)...'))
 
     bin_dir  = os.path.join(os.path.expanduser("~"), ".local", "bin")
     os.makedirs(bin_dir, exist_ok=True)
@@ -291,7 +271,7 @@ def _install_linux(appimage_path: str, log_cb: Optional[Callable]):
 
     shutil.copy2(appimage_path, dest)
     os.chmod(dest, 0o755)
-    _log(log_cb, f"LM Studio installato in: {dest}")
+    _log(log_cb, T('LM Studio installato in: {0}').format(dest))
 
     # Crea voce nel menu applicazioni
     _create_linux_desktop_entry(dest)
@@ -348,7 +328,7 @@ def ensure_lmstudio(
 
     if not exe or force_reinstall:
         if not exe and not install_if_missing:
-            _log(log_cb, "LM Studio non trovato e installazione non richiesta.")
+            _log(log_cb, T('LM Studio non trovato e installazione non richiesta.'))
             return result
         exe = install_lmstudio(progress_cb=progress_cb, log_cb=log_cb)
 
@@ -358,11 +338,10 @@ def ensure_lmstudio(
     if is_running():
         result["running"] = True
         result["models"]  = api_models()
-        _log(log_cb, f"LM Studio server attivo. Modelli: {result['models'] or 'nessuno caricato'}")
+        _log(log_cb, T('LM Studio server attivo. Modelli: {0}').format(result['models'] or T('nessuno caricato')))
     else:
         _log(log_cb,
-             "LM Studio installato ma il server locale non è attivo. "
-             "Aprilo e avvia il server dalla sezione 'Local Server'.")
+             T("LM Studio installato ma il server locale non è attivo. Aprilo e avvia il server dalla sezione 'Local Server'."))
 
     return result
 

@@ -3,6 +3,7 @@ Installazione, avvio e gestione di Ollama.
 Supporta Windows, macOS e Linux.
 """
 
+from utils.lang import T
 import json
 import os
 import platform
@@ -171,7 +172,7 @@ def install_ollama(
         raise RuntimeError(f"Piattaforma non supportata per Ollama: {system}")
 
     url = _DOWNLOAD_URLS[system]
-    _log(log_cb, f"Download Ollama da: {url}")
+    _log(log_cb, T('Download Ollama da: {0}').format(url))
 
     with tempfile.TemporaryDirectory() as tmp_dir:
         filename = url.split("/")[-1]
@@ -194,13 +195,13 @@ def install_ollama(
         )
 
     ver = ollama_version(ollama_exe) or "?"
-    _log(log_cb, f"Ollama installato: {ollama_exe} (v{ver})")
+    _log(log_cb, T('Ollama installato: {0} (v{1})').format(ollama_exe, ver))
     return ollama_exe
 
 
 def _install_windows(installer_path: str, log_cb: Optional[Callable]):
     """Installa OllamaSetup.exe in modalità silenziosa."""
-    _log(log_cb, "Installazione Ollama (Windows)...")
+    _log(log_cb, T('Installazione Ollama (Windows)...'))
     try:
         proc = subprocess.run(
             [installer_path, "/SILENT", "/NORESTART"],
@@ -238,7 +239,7 @@ def _install_macos(zip_path: str, log_cb: Optional[Callable]):
     """
     # Prova prima con Homebrew
     if shutil.which("brew"):
-        _log(log_cb, "Installazione Ollama tramite Homebrew...")
+        _log(log_cb, T('Installazione Ollama tramite Homebrew...'))
         try:
             subprocess.run(
                 ["brew", "install", "ollama"],
@@ -247,13 +248,13 @@ def _install_macos(zip_path: str, log_cb: Optional[Callable]):
             )
             return
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
-            _log(log_cb, "Homebrew fallito, uso installer diretto...")
+            _log(log_cb, T('Homebrew fallito, uso installer diretto...'))
 
     # Fallback: estrai .zip in /Applications
     import zipfile
     apps_dir = os.path.join(os.path.expanduser("~"), "Applications")
     os.makedirs(apps_dir, exist_ok=True)
-    _log(log_cb, f"Estrazione Ollama.app in {apps_dir}...")
+    _log(log_cb, T('Estrazione Ollama.app in {0}...').format(apps_dir))
     with zipfile.ZipFile(zip_path, "r") as zf:
         zf.extractall(apps_dir)
 
@@ -265,7 +266,7 @@ def _install_macos(zip_path: str, log_cb: Optional[Callable]):
 
 def _install_linux(script_path: str, log_cb: Optional[Callable]):
     """Installa Ollama su Linux eseguendo lo script ufficiale."""
-    _log(log_cb, "Installazione Ollama (Linux)...")
+    _log(log_cb, T('Installazione Ollama (Linux)...'))
     os.chmod(script_path, 0o755)
     try:
         proc = subprocess.Popen(
@@ -296,15 +297,14 @@ def start_server(
     Restituisce True se il server risponde entro il timeout.
     """
     if is_running():
-        _log(log_cb, "Ollama già in esecuzione.")
+        _log(log_cb, T('Ollama già in esecuzione.'))
         return True
 
     if port_in_use(OLLAMA_PORT):
         _log(log_cb,
-             f"Porta {OLLAMA_PORT} occupata da un altro processo. "
-             "Ollama potrebbe non avviarsi correttamente.")
+             T('Porta {0} occupata da un altro processo. Ollama potrebbe non avviarsi correttamente.').format(OLLAMA_PORT))
 
-    _log(log_cb, "Avvio server Ollama...")
+    _log(log_cb, T('Avvio server Ollama...'))
     subprocess.Popen(
         [ollama_exe, "serve"],
         stdout=subprocess.DEVNULL,
@@ -317,10 +317,10 @@ def start_server(
     for _ in range(30):
         time.sleep(1)
         if is_running():
-            _log(log_cb, "Server Ollama avviato.")
+            _log(log_cb, T('Server Ollama avviato.'))
             return True
 
-    _log(log_cb, "Timeout: il server Ollama non risponde.")
+    _log(log_cb, T('Timeout: il server Ollama non risponde.'))
     return False
 
 
@@ -341,7 +341,7 @@ def pull_model(
     Restituisce True se completato con successo.
     """
     if not force and is_model_pulled(model):
-        _log(log_cb, f"Modello '{model}' già presente.")
+        _log(log_cb, T("Modello '{0}' già presente.").format(model))
         return True
 
     if not is_running():
@@ -349,10 +349,10 @@ def pull_model(
             raise RuntimeError("Impossibile avviare Ollama per il download del modello.")
 
     if force and is_model_pulled(model):
-        _log(log_cb, f"Rimozione modello '{model}' per riscarica...")
+        _log(log_cb, T("Rimozione modello '{0}' per riscarica...").format(model))
         subprocess.run([ollama_exe, "rm", model], capture_output=True)
 
-    _log(log_cb, f"Download modello '{model}' (~5.2 GB)...")
+    _log(log_cb, T("Download modello '{0}' (~5.2 GB)...").format(model))
 
     try:
         proc = subprocess.Popen(
@@ -383,7 +383,7 @@ def pull_model(
         proc.kill()
         raise RuntimeError("Timeout: il download del modello ha impiegato più di 2 ore.")
 
-    _log(log_cb, f"Modello '{model}' scaricato.")
+    _log(log_cb, T("Modello '{0}' scaricato.").format(model))
     return True
 
 
@@ -413,7 +413,7 @@ def ensure_ollama(
 
     if not ollama_exe:
         if not install_if_missing:
-            _log(log_cb, "Ollama non trovato e installazione non richiesta.")
+            _log(log_cb, T('Ollama non trovato e installazione non richiesta.'))
             return result
         ollama_exe = install_ollama(progress_cb=progress_cb, log_cb=log_cb)
 

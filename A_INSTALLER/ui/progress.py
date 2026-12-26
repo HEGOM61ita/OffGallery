@@ -3,6 +3,7 @@ Widget di progresso riutilizzabili per l'installer.
 Thread-safe: gli aggiornamenti da thread secondari usano widget.after().
 """
 
+from utils.lang import T
 import tkinter as tk
 from tkinter import ttk
 from typing import Optional
@@ -43,13 +44,13 @@ def fmt_eta(seconds: float) -> str:
         return "—"
     seconds = int(seconds)
     if seconds < 60:
-        return f"{seconds} sec"
+        return T('{0} sec').format(seconds)
     if seconds < 3600:
         m, s = divmod(seconds, 60)
-        return f"{m} min {s:02d} sec"
+        return T('{0} min {1:02d} sec').format(m, s)
     h, rem = divmod(seconds, 3600)
     m = rem // 60
-    return f"~{h} ore {m} min"
+    return T('~{0} ore {1} min').format(h, m)
 
 
 # ---------------------------------------------------------------------------
@@ -131,7 +132,7 @@ class ProgressBar(tk.Frame):
 
         self._safe(_do)
 
-    def set_complete(self, label: str = "Completato"):
+    def set_complete(self, label: str = T("Completato")):
         def _do():
             self._bar["value"] = 100
             self._size_var.set(label)
@@ -187,7 +188,7 @@ class DownloadPanel(tk.Frame):
         log_frame = tk.Frame(self, bg=bg)
         log_frame.pack(fill="both", expand=True, padx=(12, 4), pady=(4, 12))
 
-        tk.Label(log_frame, text="Dettagli:", anchor="w",
+        tk.Label(log_frame, text=T("Dettagli:"), anchor="w",
                  font=("Segoe UI", 9), bg=bg).pack(anchor="w")
 
         self._log_text = tk.Text(
@@ -207,8 +208,7 @@ class DownloadPanel(tk.Frame):
         Callback da passare a models.download_models().
         Può essere chiamato da qualsiasi thread.
         """
-        title = (f"Modello {p.model_index + 1}/{p.model_count}  —  "
-                 f"{p.model_label}  —  {p.file_name}")
+        title = (T('Modello {0}/{1}  —  {2}  —  {3}').format(p.model_index + 1, p.model_count, p.model_label, p.file_name))
         self._file_bar.set_title(title)
         self._file_bar.update_progress(
             p.bytes_done, p.bytes_total,
@@ -225,8 +225,7 @@ class DownloadPanel(tk.Frame):
 
     def on_plugin_progress(self, p):
         """Callback da passare a plugins.download_plugins()."""
-        title = (f"Plugin {p.plugin_index + 1}/{p.plugin_count}  —  "
-                 f"{p.plugin_label}")
+        title = (T('Plugin {0}/{1}  —  {2}').format(p.plugin_index + 1, p.plugin_count, p.plugin_label))
         self._file_bar.set_title(title)
         self._file_bar.update_progress(
             p.bytes_done, p.bytes_total,
@@ -250,7 +249,7 @@ class DownloadPanel(tk.Frame):
         self._file_bar.set_title(title)
         self._file_bar.set_indeterminate(True)
 
-    def set_step_done(self, label: str = "Completato"):
+    def set_step_done(self, label: str = T("Completato")):
         self._file_bar.set_indeterminate(False)
         self._file_bar.set_complete(label)
 

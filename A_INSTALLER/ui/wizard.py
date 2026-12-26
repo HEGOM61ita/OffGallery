@@ -4,6 +4,7 @@ Tutti i frame ricevono `app` — l'AppWindow da installer.py — come riferiment
 alla finestra principale. Nessuna finestra propria.
 """
 
+from utils.lang import T, get_language, switch_language
 import os
 import platform
 import sys
@@ -22,6 +23,7 @@ from state.state_manager   import StateManager
 from state.last_path       import save_last_path
 from ui.progress           import DownloadPanel, StepIndicator, fmt_bytes, fmt_eta
 from utils.preflight       import run_preflight, Severity
+from utils.config_yaml       import write_ui_language
 from utils.logger          import InstallLogger
 
 if TYPE_CHECKING:
@@ -39,20 +41,20 @@ ACCENT     = "#1565c0"
 ACCENT_LT  = "#e3eaf6"
 SUCCESS    = "#2e7d32"
 ERROR_COL  = "#c62828"
-FONT_TITLE = ("Segoe UI", 18, "bold")
-FONT_HEAD  = ("Segoe UI", 12, "bold")
-FONT_BODY  = ("Segoe UI", 10)
-FONT_SMALL = ("Segoe UI", 9)
+FONT_TITLE = ('Segoe UI', 18, "bold")
+FONT_HEAD  = ('Segoe UI', 12, "bold")
+FONT_BODY  = ('Segoe UI', 10)
+FONT_SMALL = ('Segoe UI', 9)
 
 STEPS = [
-    "Verifica sistema",
+    T('Verifica sistema'),
     "Miniconda",
-    "Ambiente Python",
-    "Codice OffGallery",
-    "Librerie Python",
-    "Modelli AI",
-    "Ollama / LM Studio",
-    "Collegamento desktop",
+    T('Ambiente Python'),
+    T('Codice OffGallery'),
+    T('Librerie Python'),
+    T('Modelli AI'),
+    T('Ollama / LM Studio'),
+    T('Collegamento desktop'),
 ]
 
 
@@ -80,39 +82,32 @@ class WelcomePage(tk.Frame):
         body = tk.Frame(self, bg=BG, padx=40, pady=20)
         body.pack(fill="both", expand=True)
 
-        tk.Label(body, text="Benvenuto nell'installazione guidata di OffGallery.",
+        tk.Label(body, text=T("Benvenuto nell'installazione guidata di OffGallery."),
                  font=FONT_HEAD, bg=BG).pack(anchor="w", pady=(0, 6))
         tk.Label(body,
-                 text="OffGallery organizza automaticamente migliaia di foto:\n"
-                      "cerca un'immagine descrivendola a parole, identifica specie di piante\n"
-                      "e animali, misura qualità estetica e tecnica, legge EXIF e GPS.\n"
-                      "Tutto funziona sul tuo computer — senza internet dopo il primo avvio.",
+                 text=T("OffGallery organizza automaticamente migliaia di foto:\ncerca un'immagine descrivendola a parole, identifica specie di piante\ne animali, misura qualità estetica e tecnica, legge EXIF e GPS.\nTutto funziona sul tuo computer — senza internet dopo il primo avvio."),
                  font=FONT_BODY, bg=BG, justify="left").pack(anchor="w", pady=(0, 16))
 
         # Box informativo processo installazione
         info_box = tk.Frame(body, bg="#e8f4fd", padx=12, pady=8)
         info_box.pack(fill="x", pady=(0, 16))
         tk.Label(info_box,
-                 text="ℹ️  La prima installazione scarica modelli AI e librerie (~8–14 GB).\n"
-                      "    Potrebbe richiedere 30–70 minuti a seconda della connessione.\n"
-                      "    Gli avvii successivi saranno immediati — tutto resta sul tuo computer.",
+                 text=T('ℹ️  La prima installazione scarica modelli AI e librerie (~8–14 GB).\n    Potrebbe richiedere 30–70 minuti a seconda della connessione.\n    Gli avvii successivi saranno immediati — tutto resta sul tuo computer.'),
                  font=FONT_SMALL, bg="#e8f4fd", fg="#0d47a1", justify="left").pack(anchor="w")
 
-        tk.Label(body, text="Scegli cosa installare:",
+        tk.Label(body, text=T('Scegli cosa installare:'),
                  font=FONT_HEAD, bg=BG).pack(anchor="w", pady=(0, 8))
 
         for value, label, desc in [
             ("leggero",
-             "◉  Organizzare e cercare le mie foto  (~14 GB, ~40 min)",
-             "Ricerca per descrizione testuale · Riconoscimento specie · Score estetico e tecnico\n"
-             "Lettura EXIF e GPS · Funziona su qualsiasi PC con 8+ GB di RAM"),
+             T('◉  Organizzare e cercare le mie foto  (~14 GB, ~40 min)'),
+             T('Ricerca per descrizione testuale · Riconoscimento specie · Score estetico e tecnico\nLettura EXIF e GPS · Funziona su qualsiasi PC con 8+ GB di RAM')),
             ("completo",
-             "◉  Anche generare descrizioni e tag automatici con AI  (~20 GB, ~70 min)",
-             "Tutto quanto sopra, più: generazione automatica di titoli, descrizioni e tag\n"
-             "tramite modello LLM vision locale · Richiede PC con 16+ GB di RAM"),
+             T('◉  Anche generare descrizioni e tag automatici con AI  (~20 GB, ~70 min)'),
+             T('Tutto quanto sopra, più: generazione automatica di titoli, descrizioni e tag\ntramite modello LLM vision locale · Richiede PC con 16+ GB di RAM')),
             ("personalizzato",
-             "◉  Personalizzato — sceglierò io cosa installare",
-             "Per utenti avanzati che vogliono scegliere ogni singolo componente"),
+             T('◉  Personalizzato — sceglierò io cosa installare'),
+             T('Per utenti avanzati che vogliono scegliere ogni singolo componente')),
         ]:
             row = tk.Frame(body, bg=ACCENT_LT, padx=12, pady=8)
             row.pack(fill="x", pady=3)
@@ -124,8 +119,10 @@ class WelcomePage(tk.Frame):
 
         footer = tk.Frame(self, bg=BG, pady=16)
         footer.pack(fill="x", side="bottom")
-        ttk.Button(footer, text="Avanti →",
+        ttk.Button(footer, text=T('Avanti →'),
                    command=self._next).pack(side="right", padx=30)
+        ttk.Button(footer, text=T("🌐 English"),
+                   command=lambda: switch_language(self.app.root)).pack(side="left", padx=30)
 
     def _next(self):
         self.app.profile = self._profile_var.get()
@@ -147,7 +144,7 @@ class PreflightPage(tk.Frame):
         self._run_checks()
 
     def _build(self):
-        tk.Label(self, text="Controllo del tuo computer",
+        tk.Label(self, text=T('Controllo del tuo computer'),
                  font=FONT_TITLE, bg=BG).pack(anchor="w", padx=40, pady=(24, 4))
 
         self._checks_frame = tk.Frame(self, bg=BG, padx=40)
@@ -162,9 +159,9 @@ class PreflightPage(tk.Frame):
 
         footer = tk.Frame(self, bg=BG, pady=16)
         footer.pack(fill="x", side="bottom")
-        ttk.Button(footer, text="← Indietro",
+        ttk.Button(footer, text=T('← Indietro'),
                    command=lambda: self.app.show_page("welcome")).pack(side="left", padx=30)
-        self._btn_next = ttk.Button(footer, text="Continua →",
+        self._btn_next = ttk.Button(footer, text=T('Continua →'),
                                     command=self._next, state="disabled")
         self._btn_next.pack(side="right", padx=30)
 
@@ -208,15 +205,15 @@ class PreflightPage(tk.Frame):
                 tk.Label(msg_row, text=f"   {r.message}",
                          font=FONT_SMALL, fg=color, bg=BG,
                          justify="left", anchor="w").pack(side="left")
-                if r.action == "Cambia disco":
-                    ttk.Button(msg_row, text="Cambia disco",
+                if r.action == T('Cambia disco'):
+                    ttk.Button(msg_row, text=T('Cambia disco'),
                                command=lambda: self.app.show_page("path")
                                ).pack(side="left", padx=8)
 
         size_label = f"{report.estimated_size_gb:.0f} GB"
         time_label = fmt_eta(report.estimated_minutes * 60)
         self._summary.configure(
-            text=f"Spazio richiesto: {size_label}   •   Tempo stimato: {time_label}"
+            text=T('Spazio richiesto: {0}   •   Tempo stimato: {1}').format(size_label, time_label)
         )
 
         if report.can_proceed:
@@ -224,7 +221,7 @@ class PreflightPage(tk.Frame):
         else:
             self._summary.configure(
                 text=self._summary["text"] +
-                     "\n⛔  Risolvi i problemi segnalati prima di continuare.",
+                     T('\n⛔  Risolvi i problemi segnalati prima di continuare.'),
                 fg=ERROR_COL,
             )
 
@@ -251,17 +248,16 @@ class PathPage(tk.Frame):
         self._check_conda()
 
     def _build(self):
-        tk.Label(self, text="Dove installare OffGallery?",
+        tk.Label(self, text=T('Dove installare OffGallery?'),
                  font=FONT_TITLE, bg=BG).pack(anchor="w", padx=40, pady=(24, 4))
         tk.Label(self,
-                 text="Scegli la cartella in cui verranno copiati tutti i file di OffGallery,\n"
-                      "inclusi i modelli AI (~8 GB). Servono almeno 15 GB di spazio libero.",
+                 text=T('Scegli la cartella in cui verranno copiati tutti i file di OffGallery,\ninclusi i modelli AI (~8 GB). Servono almeno 15 GB di spazio libero.'),
                  font=FONT_BODY, bg=BG, justify="left").pack(anchor="w", padx=40)
 
         path_row = tk.Frame(self, bg=BG, padx=40, pady=12)
         path_row.pack(fill="x")
         ttk.Entry(path_row, textvariable=self._path_var, width=52).pack(side="left")
-        ttk.Button(path_row, text="Sfoglia...",
+        ttk.Button(path_row, text=T("Sfoglia..."),
                    command=self._browse).pack(side="left", padx=8)
 
         self._disk_label = tk.Label(self, text="", font=FONT_SMALL, fg="#555", bg=BG)
@@ -270,12 +266,10 @@ class PathPage(tk.Frame):
         # Separatore
         ttk.Separator(self, orient="horizontal").pack(fill="x", padx=40, pady=(16, 0))
 
-        tk.Label(self, text="Gestione librerie software",
+        tk.Label(self, text=T('Gestione librerie software'),
                  font=FONT_HEAD, bg=BG).pack(anchor="w", padx=40, pady=(12, 2))
         tk.Label(self,
-                 text="OffGallery ha bisogno di un gestore chiamato Miniconda per installare\n"
-                      "le proprie librerie in modo isolato, senza toccare altri programmi.\n"
-                      "Se non sai cos'è, lascia selezionato «Automatico» — pensiamo a tutto noi.",
+                 text=T("OffGallery ha bisogno di un gestore chiamato Miniconda per installare\nle proprie librerie in modo isolato, senza toccare altri programmi.\nSe non sai cos'è, lascia selezionato «Automatico» — pensiamo a tutto noi."),
                  font=FONT_SMALL, bg=BG, fg="#444", justify="left").pack(anchor="w", padx=40)
 
         self._conda_status = tk.Label(self, text="", font=FONT_SMALL, bg=BG)
@@ -284,11 +278,11 @@ class PathPage(tk.Frame):
         conda_row = tk.Frame(self, bg=BG, padx=40, pady=4)
         conda_row.pack(fill="x")
         tk.Radiobutton(conda_row, variable=self._conda_var, value="auto",
-                       text="Automatico — rileva o installa Miniconda  (consigliato)",
+                       text=T('Automatico — rileva o installa Miniconda  (consigliato)'),
                        font=FONT_BODY, bg=BG,
                        command=self._on_conda_choice).pack(anchor="w")
         tk.Radiobutton(conda_row, variable=self._conda_var, value="manual",
-                       text="Ho già Anaconda/Miniconda — indica il percorso",
+                       text=T('Ho già Anaconda/Miniconda — indica il percorso'),
                        font=FONT_BODY, bg=BG,
                        command=self._on_conda_choice).pack(anchor="w")
 
@@ -297,20 +291,20 @@ class PathPage(tk.Frame):
         self._conda_entry = ttk.Entry(manual_row, textvariable=self._conda_manual_var,
                                       width=42, state="disabled")
         self._conda_entry.pack(side="left")
-        self._conda_browse_btn = ttk.Button(manual_row, text="Sfoglia...",
+        self._conda_browse_btn = ttk.Button(manual_row, text=T("Sfoglia..."),
                                             state="disabled",
                                             command=self._browse_conda)
         self._conda_browse_btn.pack(side="left", padx=8)
 
         footer = tk.Frame(self, bg=BG, pady=16)
         footer.pack(fill="x", side="bottom")
-        ttk.Button(footer, text="← Indietro",
+        ttk.Button(footer, text=T('← Indietro'),
                    command=lambda: self.app.show_page("preflight")).pack(side="left", padx=30)
-        ttk.Button(footer, text="Continua →",
+        ttk.Button(footer, text=T('Continua →'),
                    command=self._next).pack(side="right", padx=30)
 
     def _browse(self):
-        path = filedialog.askdirectory(title="Scegli la cartella di installazione",
+        path = filedialog.askdirectory(title=T('Scegli la cartella di installazione'),
                                        initialdir=self._path_var.get())
         if path:
             if os.path.basename(path) != "OffGallery":
@@ -319,7 +313,7 @@ class PathPage(tk.Frame):
             self._update_disk_label()
 
     def _browse_conda(self):
-        path = filedialog.askdirectory(title="Cartella Anaconda / Miniconda")
+        path = filedialog.askdirectory(title=T('Cartella Anaconda / Miniconda'))
         if path:
             self._conda_manual_var.set(path)
 
@@ -332,10 +326,10 @@ class PathPage(tk.Frame):
         found = find_conda()
         if found:
             self._conda_status.configure(
-                text=f"✅  Conda trovato: {found}", fg=SUCCESS)
+                text=T('✅  Conda trovato: {0}').format(found), fg=SUCCESS)
         else:
             self._conda_status.configure(
-                text="○  Non rilevato — verrà installato Miniconda.", fg="#555")
+                text=T('○  Non rilevato — verrà installato Miniconda.'), fg="#555")
 
     def _update_disk_label(self):
         import shutil
@@ -343,14 +337,14 @@ class PathPage(tk.Frame):
             path  = self._path_var.get()
             drive = os.path.splitdrive(path)[0] + os.sep if platform.system() == "Windows" else "/"
             free  = shutil.disk_usage(drive).free
-            self._disk_label.configure(text=f"Spazio libero: {fmt_bytes(free)}")
+            self._disk_label.configure(text=T('Spazio libero: {0}').format(fmt_bytes(free)))
         except Exception:
             pass
 
     def _next(self):
         path = self._path_var.get().strip()
         if not path:
-            messagebox.showerror("Errore", "Scegli una cartella di installazione.")
+            messagebox.showerror(T("Errore"), T('Scegli una cartella di installazione.'))
             return
         self.app.install_path = path
         save_last_path(path)
@@ -405,7 +399,7 @@ class InstallPage(tk.Frame):
         sidebar = tk.Frame(self, bg=ACCENT_LT, width=180)
         sidebar.pack(side="left", fill="y")
         sidebar.pack_propagate(False)
-        tk.Label(sidebar, text="Installazione", font=FONT_HEAD,
+        tk.Label(sidebar, text=T("Installazione"), font=FONT_HEAD,
                  bg=ACCENT_LT, pady=12).pack()
         self._steps = StepIndicator(sidebar, STEPS, bg=ACCENT_LT)
         self._steps.pack(fill="x", padx=8, pady=4)
@@ -417,7 +411,7 @@ class InstallPage(tk.Frame):
 
         footer = tk.Frame(main, bg=BG, pady=12)
         footer.pack(fill="x", side="bottom")
-        self._footer_btn = ttk.Button(footer, text="Annulla", command=self._cancel)
+        self._footer_btn = ttk.Button(footer, text=T("Annulla"), command=self._cancel)
         self._footer_btn.pack(side="right", padx=20)
 
     def _step(self, name, status, detail=""):
@@ -437,7 +431,7 @@ class InstallPage(tk.Frame):
             # Miniconda
             if not sm.is_done("miniconda"):
                 self._step("Miniconda", "in_progress")
-                self._panel.set_step_indeterminate("Download Miniconda...")
+                self._panel.set_step_indeterminate(T('Download Miniconda...'))
                 conda_exe, found = ensure_miniconda(
                     install_path=default_install_path(),
                     user_conda_path=self.app.user_conda_path,
@@ -447,49 +441,54 @@ class InstallPage(tk.Frame):
                 sm.mark_done("miniconda",
                              path=os.path.dirname(os.path.dirname(conda_exe)),
                              found_in_system=found)
-                self._step("Miniconda", "done", "trovato" if found else "installato")
+                self._step("Miniconda", "done", T("trovato") if found else T("installato"))
                 self._results["Gestore Python (Miniconda)"] = True
             else:
                 conda_exe = conda_executable(sm.get("miniconda.path", default_install_path()))
-                self._step("Miniconda", "done", "(già presente)")
+                self._step("Miniconda", "done", T('(già presente)'))
                 self._results["Gestore Python (Miniconda)"] = True
 
             # Ambiente Python
             if not sm.is_done("conda_env"):
-                self._step("Ambiente Python", "in_progress")
-                self._panel.set_step_indeterminate("Creazione ambiente Python 3.12...")
+                self._step(T('Ambiente Python'), "in_progress")
+                self._panel.set_step_indeterminate(T('Creazione ambiente Python 3.12...'))
                 python_exe = ensure_env(conda_exe, log_cb=self._log)
                 sm.mark_done("conda_env", python_version="3.12")
-                self._step("Ambiente Python", "done", "Python 3.12")
+                self._step(T('Ambiente Python'), "done", T('Python 3.12'))
                 self._results["Ambiente Python (Python 3.12)"] = True
             else:
                 python_exe = python_executable(conda_exe)
-                self._step("Ambiente Python", "done", "(già presente)")
+                self._step(T('Ambiente Python'), "done", T('(già presente)'))
                 self._results["Ambiente Python (Python 3.12)"] = True
 
             # Codice OffGallery
             if not sm.is_done("core"):
-                self._step("Codice OffGallery", "in_progress")
+                self._step(T('Codice OffGallery'), "in_progress")
                 result = ensure_core(self.app.install_path,
                                      progress_cb=self._panel.on_download_progress,
                                      log_cb=self._log)
                 sm.mark_done("core", version=result["version"])
-                self._step("Codice OffGallery", "done", f"v{result['version']}")
+                self._step(T('Codice OffGallery'), "done", f"v{result['version']}")
                 self._results["Codice OffGallery"] = True
             else:
-                self._step("Codice OffGallery", "done", "(già presente)")
+                self._step(T('Codice OffGallery'), "done", T('(già presente)'))
                 self._results["Codice OffGallery"] = True
+
+            # Lingua scelta nella prima schermata: OffGallery parte già in inglese
+            # (interfaccia, testi AI e lingua delle ricerche)
+            if get_language() == "en" and write_ui_language(self.app.install_path, "en"):
+                self._log("config_new.yaml: user_language, llm_output_language, query_language = en")
 
             # Librerie Python
             if not sm.is_done("packages"):
-                self._step("Librerie Python", "in_progress")
-                self._panel.set_step_indeterminate("Rilevamento GPU...")
+                self._step(T('Librerie Python'), "in_progress")
+                self._panel.set_step_indeterminate(T('Rilevamento GPU...'))
                 variant  = detect_torch_variant(log_cb=self._log)
                 _inst_base = sys._MEIPASS if getattr(sys, "frozen", False) \
                     else os.path.dirname(os.path.dirname(__file__))
                 req_file = os.path.join(_inst_base, "requirements_offgallery.txt")
                 self._panel.set_step_indeterminate(
-                    f"Librerie ({torch_variant_label(variant)})...")
+                    T('Librerie ({0})...').format(torch_variant_label(variant)))
                 install_packages(
                     python_exe=python_exe, req_file=req_file,
                     variant=variant, log_cb=self._log,
@@ -497,15 +496,15 @@ class InstallPage(tk.Frame):
                         self._panel.update_step_progress(p, c, t),
                     ),
                 )
-                self._panel.set_step_done("Librerie installate")
+                self._panel.set_step_done(T('Librerie installate'))
                 sm.mark_done("packages", torch_variant=variant)
                 self._results["Librerie Python"] = True
-                self._step("Librerie Python", "done")
+                self._step(T('Librerie Python'), "done")
             else:
-                self._step("Librerie Python", "done", "(già installate)")
+                self._step(T('Librerie Python'), "done", T('(già installate)'))
 
             # Modelli AI
-            self._step("Modelli AI", "in_progress")
+            self._step(T('Modelli AI'), "in_progress")
             pending = [m.key for m in MODELS if not sm.is_model_done(m.key)]
             if pending:
                 results = download_models(
@@ -517,40 +516,40 @@ class InstallPage(tk.Frame):
                 for key, ok in results.items():
                     sm.set_model_status(key, "done" if ok else "error")
                 failed = [k for k, ok in results.items() if not ok]
-                self._step("Modelli AI",
+                self._step(T('Modelli AI'),
                            "error" if failed else "done",
-                           f"{len(failed)} falliti" if failed else "")
+                           T('{0} falliti').format(len(failed)) if failed else "")
                 self._results["Modelli AI"] = not bool(failed)
             else:
-                self._step("Modelli AI", "done", "(già presenti)")
+                self._step(T('Modelli AI'), "done", T('(già presenti)'))
 
             # Ollama / LM Studio
             if self.app.profile == "completo":
-                self._step("Ollama / LM Studio", "in_progress")
+                self._step(T('Ollama / LM Studio'), "in_progress")
                 res = ensure_ollama(install_if_missing=True, pull_model_flag=True,
                                     progress_cb=self._panel.on_download_progress,
                                     log_cb=self._log)
                 if res["model_ok"]:
                     sm.mark_done("ollama", version=res.get("version", ""))
-                    self._step("Ollama / LM Studio", "done")
+                    self._step(T('Ollama / LM Studio'), "done")
                     self._results["Ollama + modello LLM vision"] = True
                 else:
-                    sm.mark_error("ollama", "Pull modello fallito")
-                    self._step("Ollama / LM Studio", "error", "riprova dopo")
+                    sm.mark_error("ollama", T('Pull modello fallito'))
+                    self._step(T('Ollama / LM Studio'), "error", T('riprova dopo'))
                     self._results["Ollama + modello LLM vision"] = False
             else:
                 sm.mark_skipped("ollama")
                 sm.mark_skipped("lmstudio")
-                self._step("Ollama / LM Studio", "skipped", "(non selezionato)")
+                self._step(T('Ollama / LM Studio'), "skipped", T('(non selezionato)'))
                 self._results["Ollama (non installato — opzionale)"] = True
 
             # Collegamento desktop
-            self._step("Collegamento desktop", "in_progress")
+            self._step(T('Collegamento desktop'), "in_progress")
             _create_shortcut(self.app.install_path, log_cb=self._log,
                              manager_exe=sys.executable,
                              python_exe=_python_exe_from_state(sm))
             sm.mark_done("shortcut")
-            self._step("Collegamento desktop", "done")
+            self._step(T('Collegamento desktop'), "done")
             self._results["Collegamento desktop"] = True
 
             if self._logger:
@@ -559,18 +558,18 @@ class InstallPage(tk.Frame):
             self.after(500, lambda: self.app.show_page("done"))
 
         except Exception as exc:
-            self._log(f"\n❌ ERRORE: {exc}")
+            self._log(T('\n❌ ERRORE: {0}').format(exc))
             if self._logger:
                 self._logger.log(f"❌ ERRORE FATALE: {exc}")
                 self._logger.close()
             self.after(0, self._on_error, str(exc))
 
     def _on_error(self, msg: str):
-        self._panel.set_step_done("Interrotto")
-        self._footer_btn.configure(text="Riprova", command=self._retry, state="normal")
+        self._panel.set_step_done(T("Interrotto"))
+        self._footer_btn.configure(text=T("Riprova"), command=self._retry, state="normal")
         messagebox.showerror(
-            "Errore installazione",
-            f"{msg}\n\nPremi 'Riprova' per riprendere dall'ultimo punto completato."
+            T('Errore installazione'),
+            T("{0}\n\nPremi 'Riprova' per riprendere dall'ultimo punto completato.").format(msg)
         )
 
     def _retry(self):
@@ -578,9 +577,8 @@ class InstallPage(tk.Frame):
         self.on_enter()
 
     def _cancel(self):
-        if messagebox.askyesno("Annulla",
-                               "Vuoi annullare?\n"
-                               "Potrai riprendere in seguito dall'ultimo punto completato."):
+        if messagebox.askyesno(T("Annulla"),
+                               T("Vuoi annullare?\nPotrai riprendere in seguito dall'ultimo punto completato.")):
             self.app.root.destroy()
 
 
@@ -615,10 +613,10 @@ class DonePage(tk.Frame):
             else:
                 # Fallback statico se i risultati non sono disponibili
                 for line in [
-                    "✅  Gestore Python installato",
-                    "✅  Ambiente OffGallery configurato",
-                    "✅  Modelli AI scaricati",
-                    "✅  Librerie Python installate",
+                    T('✅  Gestore Python installato'),
+                    T('✅  Ambiente OffGallery configurato'),
+                    T('✅  Modelli AI scaricati'),
+                    T('✅  Librerie Python installate'),
                 ]:
                     tk.Label(self._summary_frame, text=line, font=FONT_BODY,
                              bg=ACCENT_LT, anchor="w").pack(fill="x")
@@ -626,7 +624,7 @@ class DonePage(tk.Frame):
         # Percorso log
         if install_page and install_page._logger:
             self._log_path_var.set(
-                f"📄 Log installazione salvato in:\n{install_page._logger.path}"
+                T('📄 Log installazione salvato in:\n{0}').format(install_page._logger.path)
             )
 
     def _find_install_page(self) -> Optional["InstallPage"]:
@@ -640,11 +638,10 @@ class DonePage(tk.Frame):
         frame.place(relx=0.5, rely=0.45, anchor="center")
 
         tk.Label(frame, text="🎉", font=("Segoe UI", 48), bg=BG).pack()
-        tk.Label(frame, text="Installazione completata con successo!",
+        tk.Label(frame, text=T('Installazione completata con successo!'),
                  font=FONT_TITLE, bg=BG, fg=SUCCESS).pack(pady=(4, 2))
         tk.Label(frame,
-                 text="OffGallery è pronto all'uso sul tuo computer.\n"
-                      "Trovi il collegamento direttamente sul Desktop.",
+                 text=T("OffGallery è pronto all'uso sul tuo computer.\nTrovi il collegamento direttamente sul Desktop."),
                  font=FONT_BODY, bg=BG, justify="center").pack(pady=(0, 12))
 
         # Riepilogo — popolato dinamicamente in on_enter() con i risultati reali
@@ -658,12 +655,12 @@ class DonePage(tk.Frame):
 
         btn_frame = tk.Frame(frame, bg=BG)
         btn_frame.pack()
-        ttk.Button(btn_frame, text="▶  Avvia OffGallery",
+        ttk.Button(btn_frame, text=T('▶  Avvia OffGallery'),
                    command=self._launch).pack(side="left", padx=8, ipadx=10, ipady=4)
-        ttk.Button(btn_frame, text="Gestisci componenti",
+        ttk.Button(btn_frame, text=T('Gestisci componenti'),
                    command=lambda: self.app.show_page("dashboard")
                    ).pack(side="left", padx=8)
-        ttk.Button(btn_frame, text="Chiudi",
+        ttk.Button(btn_frame, text=T("Chiudi"),
                    command=self.app.root.destroy).pack(side="left", padx=8)
 
     def _launch(self):
@@ -677,7 +674,7 @@ class DonePage(tk.Frame):
                              start_new_session=True)
             self.app.root.destroy()
         except Exception as exc:
-            messagebox.showerror("Errore avvio", f"Impossibile avviare OffGallery:\n{exc}")
+            messagebox.showerror(T('Errore avvio'), T('Impossibile avviare OffGallery:\n{0}').format(exc))
 
 
 # ---------------------------------------------------------------------------
@@ -703,12 +700,12 @@ def _create_shortcut(install_path: str, log_cb=None, manager_exe: str = "", pyth
         results = _shortcut_windows(install_path, manager_exe=manager_exe, log_cb=log_cb, python_exe=python_exe)
         if log_cb:
             if results:
-                log_cb(f"Collegamento desktop creato: {', '.join(results)}")
+                log_cb(T('Collegamento desktop creato: {0}').format(', '.join(results)))
             else:
-                log_cb("Attenzione: nessun collegamento creato (percorso desktop non trovato)")
+                log_cb(T('Attenzione: nessun collegamento creato (percorso desktop non trovato)'))
     except Exception as exc:
         if log_cb:
-            log_cb(f"Attenzione: collegamento non creato: {exc}")
+            log_cb(T('Attenzione: collegamento non creato: {0}').format(exc))
 
 
 def _shortcut_windows(install_path: str, manager_exe: str = "", log_cb=None, python_exe: str = ""):
@@ -755,7 +752,7 @@ def _shortcut_windows(install_path: str, manager_exe: str = "", log_cb=None, pyt
                 # In VBS le virgolette si raddoppiano
                 return s.replace('"', '""')
 
-            icon_line = f'sc.IconLocation = "{_vbs_str(icon_path)}"' if icon_path else ""
+            icon_line = 'sc.IconLocation = "{0}"'.format(_vbs_str(icon_path)) if icon_path else ""
             vbs = "\n".join(filter(None, [
                 'Set ws = CreateObject("WScript.Shell")',
                 f'Set sc = ws.CreateShortcut("{_vbs_str(lnk_path)}")',
@@ -780,10 +777,10 @@ def _shortcut_windows(install_path: str, manager_exe: str = "", log_cb=None, pyt
             if result.returncode == 0 and os.path.isfile(lnk_path):
                 return True
             if log_cb:
-                log_cb(f"  VBScript rc={result.returncode}: {result.stderr.strip()}")
+                log_cb(T('  VBScript rc={0}: {1}').format(result.returncode, result.stderr.strip()))
         except Exception as e:
             if log_cb:
-                log_cb(f"  VBScript fallito ({os.path.basename(lnk_path)}): {e}")
+                log_cb(T('  VBScript fallito ({0}): {1}').format(os.path.basename(lnk_path), e))
         return False
 
     # Usa SHGetSpecialFolderPathW (CSIDL_DESKTOP=0) per trovare il desktop reale
@@ -799,7 +796,7 @@ def _shortcut_windows(install_path: str, manager_exe: str = "", log_cb=None, pyt
         desktop = os.path.join(os.environ.get("USERPROFILE", os.path.expanduser("~")), "Desktop")
 
     if log_cb:
-        log_cb(f"  Desktop rilevato: {desktop}")
+        log_cb(T('  Desktop rilevato: {0}').format(desktop))
 
     # Ricava pythonw.exe dalla stessa directory di python_exe (nessuna finestra console)
     pythonw = ""
@@ -807,7 +804,7 @@ def _shortcut_windows(install_path: str, manager_exe: str = "", log_cb=None, pyt
         candidate = os.path.join(os.path.dirname(python_exe), "pythonw.exe")
         pythonw = candidate if os.path.isfile(candidate) else python_exe
     if log_cb:
-        log_cb(f"  Python rilevato: {pythonw or '(non trovato)'}")
+        log_cb(T('  Python rilevato: {0}').format(pythonw or T('(non trovato)')))
 
     launcher = os.path.join(install_path, "gui_launcher.py")
     created = []
@@ -819,12 +816,12 @@ def _shortcut_windows(install_path: str, manager_exe: str = "", log_cb=None, pyt
             target      = pythonw,
             arguments   = f'"{launcher}"',
             workdir     = install_path,
-            description = "Avvia OffGallery",
+            description = T('Avvia OffGallery'),
         ):
             created.append("OffGallery.lnk")
     else:
         if log_cb:
-            log_cb(f"  OffGallery.lnk saltato: pythonw={pythonw!r}, launcher={launcher!r}")
+            log_cb(T('  OffGallery.lnk saltato: pythonw={0!r}, launcher={1!r}').format(pythonw, launcher))
 
     # Collegamento OffGallery Manager — punta al binario .exe stabile
     if os.path.isfile(stable_manager):
@@ -833,7 +830,7 @@ def _shortcut_windows(install_path: str, manager_exe: str = "", log_cb=None, pyt
             target      = stable_manager,
             arguments   = "",
             workdir     = install_path,
-            description = "Gestisci i componenti di OffGallery",
+            description = T('Gestisci i componenti di OffGallery'),
         ):
             created.append("OffGallery Manager.lnk")
 

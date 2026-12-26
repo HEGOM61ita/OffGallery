@@ -10,6 +10,7 @@ Struttura zip attesa: <plugin_id>/... (la cartella del plugin come radice).
 Estrazione in <app_dir>/plugins/<plugin_id>/.
 """
 
+from utils.lang import T
 import os
 import shutil
 import zipfile
@@ -54,42 +55,42 @@ class PluginSpec:
 PLUGINS: list[PluginSpec] = [
     PluginSpec(
         key="bionomen", label="BioNomen", icon="🔤",
-        description="Nomi comuni biologici (GBIF, iNaturalist, Wikidata).",
+        description=T('Nomi comuni biologici (GBIF, iNaturalist, Wikidata).'),
         size_mb=1,
     ),
     PluginSpec(
         key="geonames", label="GeoNames", icon="📍",
-        description="Geolocalizzazione precisa: coordinate GPS e gerarchia luoghi.",
+        description=T('Geolocalizzazione precisa: coordinate GPS e gerarchia luoghi.'),
         size_mb=1,
     ),
     PluginSpec(
         key="geospecies", label="GeoSpecies", icon="🌍",
-        description="Affina BioCLIP con le specie attese nell'area geografica.",
+        description=T("Affina BioCLIP con le specie attese nell'area geografica."),
         size_mb=1,
     ),
     PluginSpec(
         key="naturarea", label="NaturArea", icon="🏞",
-        description="Area protetta (WDPA) e habitat (ESA WorldCover) da GPS.",
+        description=T('Area protetta (WDPA) e habitat (ESA WorldCover) da GPS.'),
         size_mb=1,
     ),
     PluginSpec(
-        key="weather_context", label="Meteo", icon="🌤",
-        description="Contesto meteo storico delle foto (Open-Meteo).",
+        key="weather_context", label=T("Meteo"), icon="🌤",
+        description=T('Contesto meteo storico delle foto (Open-Meteo).'),
         size_mb=1,
     ),
     PluginSpec(
-        key="llm_ollama", label="Ollama LLM Vision", icon="🧠",
-        description="Backend LLM Vision via Ollama (qwen3-vl, LLaVA, Gemma3).",
+        key="llm_ollama", label=T('Ollama LLM Vision'), icon="🧠",
+        description=T('Backend LLM Vision via Ollama (qwen3-vl, LLaVA, Gemma3).'),
         size_mb=1,
     ),
     PluginSpec(
-        key="llm_lmstudio", label="LM Studio LLM Server", icon="🧩",
-        description="Backend LLM Vision via LM Studio.",
+        key="llm_lmstudio", label=T('LM Studio LLM Server'), icon="🧩",
+        description=T('Backend LLM Vision via LM Studio.'),
         size_mb=1,
     ),
     PluginSpec(
-        key="prompt_context", label="Contesto Prompt", icon="📋",
-        description="Inietta un blocco CONTEXT personalizzato nel prompt vision.",
+        key="prompt_context", label=T('Contesto Prompt'), icon="📋",
+        description=T('Inietta un blocco CONTEXT personalizzato nel prompt vision.'),
         size_mb=1,
     ),
 ]
@@ -142,11 +143,11 @@ def download_plugins(
 
         # Se già presente e non forzato, skip
         if not force and _plugin_complete(dest_dir):
-            _log(log_cb, f"[{spec.label}] già presente, skip.")
+            _log(log_cb, T('[{0}] già presente, skip.').format(spec.label))
             results[spec.key] = True
             continue
 
-        _log(log_cb, f"[{spec.label}] Download...")
+        _log(log_cb, T('[{0}] Download...').format(spec.label))
 
         # Scarica lo zip in una directory temporanea
         tmp_dir = tempfile.mkdtemp(prefix=f"offgallery_plugin_{spec.key}_")
@@ -174,13 +175,13 @@ def download_plugins(
                 progress_cb=_cb,
             )
             _extract_plugin(zip_path, plugins_root, spec.key, force=force)
-            _log(log_cb, f"[{spec.label}] installato.")
+            _log(log_cb, T('[{0}] installato.').format(spec.label))
             results[spec.key] = True
         except DownloadError as exc:
-            _log(log_cb, f"[{spec.label}] download fallito: {exc}")
+            _log(log_cb, T('[{0}] download fallito: {1}').format(spec.label, exc))
             results[spec.key] = False
         except (zipfile.BadZipFile, OSError) as exc:
-            _log(log_cb, f"[{spec.label}] estrazione fallita: {exc}")
+            _log(log_cb, T('[{0}] estrazione fallita: {1}').format(spec.label, exc))
             results[spec.key] = False
         finally:
             shutil.rmtree(tmp_dir, ignore_errors=True)
@@ -250,7 +251,7 @@ def _extract_plugin(zip_path: str, plugins_root: str, key: str, force: bool):
     with zipfile.ZipFile(zip_path) as zf:
         names = [n for n in zf.namelist() if not n.endswith("/")]
         if not names:
-            raise zipfile.BadZipFile("archivio vuoto")
+            raise zipfile.BadZipFile(T('archivio vuoto'))
 
         # Rileva se tutti i file sono sotto una cartella radice "<key>/"
         prefix = f"{key}/"
@@ -279,7 +280,7 @@ def _extract_plugin(zip_path: str, plugins_root: str, key: str, force: bool):
             target = os.path.join(dest_dir, rel)
             # Protezione path traversal
             if not os.path.abspath(target).startswith(os.path.abspath(dest_dir)):
-                raise zipfile.BadZipFile(f"percorso non sicuro nello zip: {name}")
+                raise zipfile.BadZipFile(T('percorso non sicuro nello zip: {0}').format(name))
             os.makedirs(os.path.dirname(target) or dest_dir, exist_ok=True)
             with zf.open(name) as src, open(target, "wb") as out:
                 shutil.copyfileobj(src, out)

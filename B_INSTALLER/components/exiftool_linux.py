@@ -16,6 +16,7 @@ Motivi della scelta:
 SourceForge e GitHub restano come fallback se HF è irraggiungibile.
 """
 
+from utils.lang import T
 import os
 import shutil
 import stat
@@ -79,29 +80,29 @@ def install_exiftool(log_cb: Optional[Callable] = None) -> bool:
     Restituisce True se l'installazione ha avuto successo.
     """
     if is_installed():
-        _log(log_cb, "ExifTool già installato.")
+        _log(log_cb, T('ExifTool già installato.'))
         return True
 
     version = EXIFTOOL_VERSION
-    _log(log_cb, f"ExifTool versione {version}")
+    _log(log_cb, T('ExifTool versione {0}').format(version))
 
     try:
         with tempfile.TemporaryDirectory() as tmp_dir:
             tar_path = os.path.join(tmp_dir, f"Image-ExifTool-{version}.tar.gz")
             if not _download_from_mirrors(tar_path, version, log_cb):
-                _log(log_cb, "⚠  Nessun mirror raggiungibile per ExifTool.")
+                _log(log_cb, T('⚠  Nessun mirror raggiungibile per ExifTool.'))
                 return False
             _extract_and_install(tar_path, log_cb)
 
     except Exception as exc:
-        _log(log_cb, f"⚠  Errore installazione ExifTool: {exc}")
+        _log(log_cb, T('⚠  Errore installazione ExifTool: {0}').format(exc))
         return False
 
     if is_installed():
-        _log(log_cb, f"✓  ExifTool installato: {_BIN_WRAPPER}")
+        _log(log_cb, T('✓  ExifTool installato: {0}').format(_BIN_WRAPPER))
         return True
 
-    _log(log_cb, "⚠  Installazione completata ma exiftool non trovato nel PATH.")
+    _log(log_cb, T('⚠  Installazione completata ma exiftool non trovato nel PATH.'))
     return False
 
 
@@ -117,7 +118,7 @@ def _download_from_mirrors(dest: str, version: str, log_cb: Optional[Callable]) 
     """
     for name, template in _MIRRORS:
         url = template.format(version=version)
-        _log(log_cb, f"Download da {name}...")
+        _log(log_cb, T('Download da {0}...').format(name))
         try:
             download_file(
                 url=url,
@@ -125,12 +126,12 @@ def _download_from_mirrors(dest: str, version: str, log_cb: Optional[Callable]) 
                 expected_sha256=EXIFTOOL_SHA256,
                 progress_cb=None,
             )
-            _log(log_cb, f"  ✓ scaricato da {name} ({os.path.getsize(dest) // 1024} KB)")
+            _log(log_cb, T('  ✓ scaricato da {0} ({1} KB)').format(name, os.path.getsize(dest) // 1024))
             return True
         except HashMismatchError:
             # Il mirror ha servito un file diverso da quello atteso: va scartato,
             # ma l'utente deve poterlo distinguere da un guasto di rete.
-            _log(log_cb, f"  ✗ {name}: checksum non corrispondente, mirror scartato")
+            _log(log_cb, T('  ✗ {0}: checksum non corrispondente, mirror scartato').format(name))
         except DownloadError as exc:
             _log(log_cb, f"  ✗ {name}: {exc}")
 
@@ -164,7 +165,7 @@ def _extract_and_install(tar_path: str, log_cb: Optional[Callable]):
     os.makedirs(_INSTALL_DIR, exist_ok=True)
     os.makedirs(os.path.dirname(_BIN_WRAPPER), exist_ok=True)
 
-    _log(log_cb, f"Estrazione in {_INSTALL_DIR}...")
+    _log(log_cb, T('Estrazione in {0}...').format(_INSTALL_DIR))
     extracted = 0
 
     with tarfile.open(tar_path, "r:gz") as tf:
@@ -179,7 +180,7 @@ def _extract_and_install(tar_path: str, log_cb: Optional[Callable]):
             # finirebbe fuori da _INSTALL_DIR.
             dest = os.path.realpath(os.path.join(_INSTALL_DIR, rel))
             if not dest.startswith(os.path.realpath(_INSTALL_DIR) + os.sep):
-                _log(log_cb, f"  ⚠ voce sospetta ignorata: {member.name}")
+                _log(log_cb, T('  ⚠ voce sospetta ignorata: {0}').format(member.name))
                 continue
             if member.isdir():
                 os.makedirs(dest, exist_ok=True)
@@ -203,7 +204,7 @@ def _extract_and_install(tar_path: str, log_cb: Optional[Callable]):
     with open(_BIN_WRAPPER, "w") as f:
         f.write(f'#!/bin/sh\nexec perl "{_INSTALL_DIR}/exiftool" "$@"\n')
     os.chmod(_BIN_WRAPPER, 0o755)
-    _log(log_cb, f"  wrapper: {_BIN_WRAPPER}")
+    _log(log_cb, T('  wrapper: {0}').format(_BIN_WRAPPER))
 
 
 def _log(cb: Optional[Callable], msg: str):

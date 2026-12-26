@@ -56,12 +56,9 @@ from typing import Optional
 
 from state.state_manager import StateManager
 from state.last_path     import load_last_path, save_last_path
-from ui.dashboard        import DashboardPage
-from ui.wizard           import (WelcomePage, PreflightPage, PathPage,
-                                  InstallPage, DonePage)
-from components.miniconda  import find_conda, conda_version, conda_executable
-from components.conda_env  import env_exists, python_version_ok
-from components.models     import MODELS, model_exists
+from utils.lang          import set_language, load_language_pref, ask_language
+# Pagine (ui.*) e componenti si importano solo dopo la scelta della lingua:
+# i loro testi vengono letti all'import, quindi la lingua deve essere già decisa.
 
 
 # ---------------------------------------------------------------------------
@@ -177,11 +174,17 @@ class AppWindow:
         self.state:            Optional[StateManager] = None
 
         # Container unico per tutte le pagine
-        container = tk.Frame(self.root)
-        container.pack(fill="both", expand=True)
-
-        # Istanzia tutte le pagine nello stesso container
+        self._container = tk.Frame(self.root)
+        self._container.pack(fill="both", expand=True)
         self._pages: dict[str, tk.Frame] = {}
+
+    def build_pages(self):
+        """Crea wizard e dashboard. Va chiamata dopo la scelta della lingua."""
+        from ui.dashboard import DashboardPage
+        from ui.wizard    import (WelcomePage, PreflightPage, PathPage,
+                                  InstallPage, DonePage)
+        container = self._container
+        # Istanzia tutte le pagine nello stesso container
         for name, cls in [
             ("welcome",   WelcomePage),
             ("preflight", PreflightPage),
@@ -219,6 +222,10 @@ def _detect_legacy_install(install_path: str) -> Optional[StateManager]:
     # Condizione minima: gui_launcher.py nella cartella
     if not os.path.isfile(os.path.join(install_path, "gui_launcher.py")):
         return None
+
+    from components.miniconda import find_conda, conda_version
+    from components.conda_env import env_exists, python_version_ok
+    from components.models    import MODELS, model_exists
 
     # Cerca conda nel sistema
     conda_exe = find_conda()
@@ -318,6 +325,15 @@ def _find_existing_install() -> Optional[StateManager]:
 
 def main():
     app = AppWindow()
+
+    # Lingua: la sceglie l'utente nella prima schermata; poi viene ricordata
+    # e si cambia dal pulsante 🌐 del benvenuto o della dashboard.
+    lingua = load_language_pref()
+    if lingua:
+        set_language(lingua)
+    else:
+        ask_language(app.root)
+    app.build_pages()
 
     # Se OffGallery e' gia' installato si va dritti alla dashboard, dove il
     # pulsante Aggiorna e' subito visibile. Il wizard resta la strada per chi

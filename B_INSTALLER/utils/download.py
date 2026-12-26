@@ -3,6 +3,7 @@ Download chunked con resume, verifica hash SHA256 e callback di progresso.
 Nessuna dipendenza esterna — solo stdlib.
 """
 
+from utils.lang import T
 import hashlib
 import os
 import time
@@ -106,7 +107,7 @@ def download_file(
             continue
 
     raise DownloadError(
-        f"Download fallito dopo {MAX_RETRIES} tentativi: {last_error}"
+        T('Download fallito dopo {0} tentativi: {1}').format(MAX_RETRIES, last_error)
     )
 
 
@@ -117,7 +118,7 @@ def download_text(url: str, headers: Optional[dict] = None) -> str:
         with urllib.request.urlopen(req, timeout=CONNECT_TIMEOUT) as resp:
             return resp.read().decode("utf-8", errors="replace")
     except Exception as exc:
-        raise DownloadError(f"Impossibile scaricare {url}: {exc}") from exc
+        raise DownloadError(T('Impossibile scaricare {0}: {1}').format(url, exc)) from exc
 
 
 # ---------------------------------------------------------------------------
@@ -178,7 +179,7 @@ def _download_attempt(
                 try:
                     chunk = resp.read(CHUNK_SIZE)
                 except Exception as exc:
-                    raise DownloadError(f"Errore lettura rete: {exc}") from exc
+                    raise DownloadError(T('Errore lettura rete: {0}').format(exc)) from exc
 
                 if not chunk:
                     break
@@ -187,7 +188,7 @@ def _download_attempt(
                     out.write(chunk)
                 except OSError as exc:
                     if _is_disk_full(exc):
-                        raise DiskFullError("Disco pieno durante il download.") from exc
+                        raise DiskFullError(T('Disco pieno durante il download.')) from exc
                     raise
 
                 bytes_done += len(chunk)
@@ -221,9 +222,7 @@ def _verify_hash(path: str, expected: Optional[str]):
     if actual != expected.lower():
         os.remove(path)
         raise HashMismatchError(
-            f"Hash SHA256 non corrisponde per {os.path.basename(path)}.\n"
-            f"Atteso:   {expected}\n"
-            f"Ottenuto: {actual}"
+            T('Hash SHA256 non corrisponde per {0}.\nAtteso:   {1}\nOttenuto: {2}').format(os.path.basename(path), expected, actual)
         )
 
 

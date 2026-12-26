@@ -649,6 +649,12 @@ else
     fi
 fi
 
+# The English script sets OffGallery to English: interface, AI texts and search language
+CONFIG_FILE="$APP_ROOT/config_new.yaml"
+if [ -f "$CONFIG_FILE" ]; then
+    sed -i.bak -E 's/^(  (user_language|llm_output_language|query_language):).*/\1 en/' "$CONFIG_FILE" && rm -f "$CONFIG_FILE.bak"
+fi
+
 # ═══════════════════════════════════════════════════════════════════
 # STEP 5/5: LAUNCHER AND DESKTOP ENTRY
 # ═══════════════════════════════════════════════════════════════════

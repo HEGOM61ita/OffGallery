@@ -3,6 +3,7 @@ Download dei modelli AI da HuggingFace HEGOM/OffGallery-models.
 Supporta resume, verifica hash e progresso per modello.
 """
 
+from utils.lang import T
 import os
 from dataclasses import dataclass, field
 from typing import Optional, Callable
@@ -49,7 +50,7 @@ class ModelSpec:
 MODELS: list[ModelSpec] = [
     ModelSpec(
         key="clip",
-        label="SigLIP so400m",
+        label=T('SigLIP so400m'),
         subdir="clip",
         files=[
             ModelFile(remote_path="clip/config.json",                  local_name="config.json",                  size_mb=0),
@@ -73,7 +74,7 @@ MODELS: list[ModelSpec] = [
     ),
     ModelSpec(
         key="aesthetic",
-        label="Aesthetic Scorer",
+        label=T('Aesthetic Scorer'),
         subdir="aesthetic",
         files=[
             ModelFile(remote_path="aesthetic/config.json",              local_name="config.json",              size_mb=0),
@@ -88,7 +89,7 @@ MODELS: list[ModelSpec] = [
     ),
     ModelSpec(
         key="bioclip",
-        label="BioCLIP v2",
+        label=T('BioCLIP v2'),
         subdir="bioclip",
         files=[
             ModelFile(remote_path="bioclip/open_clip_config.json",        local_name="open_clip_config.json",        size_mb=0),
@@ -97,7 +98,7 @@ MODELS: list[ModelSpec] = [
     ),
     ModelSpec(
         key="treeoflife",
-        label="TreeOfLife Embeddings",
+        label=T('TreeOfLife Embeddings'),
         subdir="treeoflife",
         files=[
             # local_name è flat (senza embeddings/) perché embedding_generator
@@ -108,7 +109,7 @@ MODELS: list[ModelSpec] = [
     ),
     ModelSpec(
         key="musiq",
-        label="MUSIQ (qualità tecnica)",
+        label=T('MUSIQ (qualità tecnica)'),
         subdir="musiq",
         files=[
             ModelFile(remote_path="musiq/musiq_koniq_ckpt-e95806b9.pth", local_name="musiq_koniq_ckpt-e95806b9.pth", size_mb=104),
@@ -168,7 +169,7 @@ def download_models(
 
         # Se force=True elimina i file esistenti prima di riscaricàre
         if force and _model_complete(spec, model_dir):
-            _log(log_cb, f"[{spec.label}] Rimozione file esistenti per riscarica...")
+            _log(log_cb, T('[{0}] Rimozione file esistenti per riscarica...').format(spec.label))
             for mf in spec.files:
                 dest = os.path.join(model_dir, mf.local_name)
                 if os.path.isfile(dest):
@@ -176,11 +177,11 @@ def download_models(
 
         # Tutti i file già presenti?
         if not force and _model_complete(spec, model_dir):
-            _log(log_cb, f"[{spec.label}] già presente, skip.")
+            _log(log_cb, T('[{0}] già presente, skip.').format(spec.label))
             results[spec.key] = True
             continue
 
-        _log(log_cb, f"[{spec.label}] Download ({_total_mb(spec)} MB)...")
+        _log(log_cb, T('[{0}] Download ({1} MB)...').format(spec.label, _total_mb(spec)))
         success = True
 
         for file_idx, mf in enumerate(spec.files):
@@ -190,7 +191,7 @@ def download_models(
             # Senza questo, il fallimento di un singolo file accessorio
             # costringeva a riscaricare da zero anche i 3,5 GB dei pesi.
             if not force and os.path.isfile(dest) and os.path.getsize(dest) > 0:
-                _log(log_cb, f"  · {mf.local_name} già presente, salto")
+                _log(log_cb, T('  · {0} già presente, salto').format(mf.local_name))
                 continue
 
             def _cb(p: DownloadProgress, fi=file_idx, mi=model_idx, mf=mf, spec=spec):
@@ -223,15 +224,15 @@ def download_models(
                 if "404" in str(exc):
                     # 404 = il file non esiste sul server: riprovare non serve,
                     # va corretto il nome nell'elenco qui sopra
-                    _log(log_cb, f"    (file non presente sul server — non è un problema di rete)")
+                    _log(log_cb, T('    (file non presente sul server — non è un problema di rete)'))
                 success = False
                 break
 
         results[spec.key] = success
         if success:
-            _log(log_cb, f"[{spec.label}] completato.")
+            _log(log_cb, T('[{0}] completato.').format(spec.label))
         else:
-            _log(log_cb, f"[{spec.label}] fallito — riprova più tardi.")
+            _log(log_cb, T('[{0}] fallito — riprova più tardi.').format(spec.label))
 
     return results
 

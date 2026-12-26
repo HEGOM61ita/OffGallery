@@ -3,6 +3,7 @@ Download ed estrazione del codice sorgente di OffGallery da GitHub.
 Gestisce installazione iniziale e aggiornamenti.
 """
 
+from utils.lang import T
 import io
 import os
 import shutil
@@ -167,13 +168,13 @@ def install_core(
     Restituisce la versione installata.
     """
     is_update = _has_existing_install(install_path)
-    action    = "Aggiornamento" if is_update else "Installazione"
-    _log(log_cb, f"{action} OffGallery Core in: {install_path}")
+    action    = T("Aggiornamento") if is_update else T("Installazione")
+    _log(log_cb, T('{0} OffGallery Core in: {1}').format(action, install_path))
 
     os.makedirs(install_path, exist_ok=True)
 
     # Download ZIP in memoria (evita file temporanei su disco)
-    _log(log_cb, f"Download sorgente da GitHub ({GITHUB_USER}/{GITHUB_REPO})...")
+    _log(log_cb, T('Download sorgente da GitHub ({0}/{1})...').format(GITHUB_USER, GITHUB_REPO))
 
     # Letta PRIMA dell'estrazione: subito dopo il download è la versione che
     # stiamo effettivamente installando.
@@ -199,7 +200,7 @@ def install_core(
     _ensure_plugins_dir(install_path, log_cb)
 
     version = installed_version(install_path) or "sconosciuta"
-    _log(log_cb, f"OffGallery Core installato. Versione: {version}")
+    _log(log_cb, T('OffGallery Core installato. Versione: {0}').format(version))
     return version
 
 
@@ -234,7 +235,7 @@ def _extract_zip(
 
             # Durante aggiornamento: preserva dati utente
             if is_update and _should_preserve(rel_path):
-                _log(log_cb, f"  preservato: {rel_path}")
+                _log(log_cb, T('  preservato: {0}').format(rel_path))
                 continue
 
             dest = os.path.join(install_path, rel_path)
@@ -247,7 +248,7 @@ def _extract_zip(
                     shutil.copyfileobj(src, out)
 
             if i % 50 == 0 or i == total:
-                _log(log_cb, f"  estratti {i}/{total} file...")
+                _log(log_cb, T('  estratti {0}/{1} file...').format(i, total))
 
 
 # ---------------------------------------------------------------------------
@@ -311,11 +312,10 @@ def ensure_core(
         result["missing_files"] = missing
         result["ok"]            = ok
         if ok:
-            _log(log_cb, f"OffGallery Core già presente (v{result['version']}).")
+            _log(log_cb, T('OffGallery Core già presente (v{0}).').format(result['version']))
         else:
             _log(log_cb,
-                 f"Installazione incompleta. File mancanti: {missing}. "
-                 "Reinstallazione in corso...")
+                 T('Installazione incompleta. File mancanti: {0}. Reinstallazione in corso...').format(missing))
             result["version"] = install_core(install_path, progress_cb, log_cb)
             result["updated"]  = True
             result["ok"]       = True
@@ -342,14 +342,14 @@ def _scrivi_versione(install_path: str, versione: Optional[str],
     dallo zip: meglio "dev" che un numero inventato.
     """
     if not versione or versione in _VERSION_SEGNAPOSTO:
-        _log(log_cb, "Versione remota non determinabile: VERSION non aggiornato.")
+        _log(log_cb, T('Versione remota non determinabile: VERSION non aggiornato.'))
         return
     try:
         with open(os.path.join(install_path, VERSION_FILE), "w",
                   encoding="utf-8") as f:
             f.write(versione + "\n")
     except OSError as e:
-        _log(log_cb, f"Impossibile scrivere VERSION: {e}")
+        _log(log_cb, T('Impossibile scrivere VERSION: {0}').format(e))
 
 
 def _has_existing_install(install_path: str) -> bool:
@@ -389,7 +389,7 @@ def _ensure_plugins_dir(install_path: str, log_cb: Optional[Callable]):
         )
         with open(readme_path, "w", encoding="utf-8") as f:
             f.write(readme)
-        _log(log_cb, "Cartella plugins/ creata.")
+        _log(log_cb, T('Cartella plugins/ creata.'))
 
 
 def _log(cb: Optional[Callable], msg: str):
