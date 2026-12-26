@@ -17,6 +17,59 @@ from pathlib import Path
 logging.basicConfig(level=logging.WARNING)
 logger = logging.getLogger(__name__)
 
+# ── Vocabolario del plugin (italiano / inglese) ──────────────────────────────
+# I testi stanno nel plugin stesso: lo zip funziona con qualsiasi versione di
+# OffGallery, anche dove l'aggiornamento non tocca plugins/plugin_i18n.py.
+_TXT = {
+    "btn.browse": {"it": "Sfoglia…", "en": "Browse…"},
+    "mode.all": {"it": "Tutto il database  (rielabora anche le foto già processate)", "en": "Entire database  (reprocesses already processed photos)"},
+    "mode.ids": {"it": "Foto selezionate in Gallery", "en": "Photos selected in Gallery"},
+    "mode.ids_count": {"it": "Foto selezionate in Gallery  ({n} foto)", "en": "Photos selected in Gallery  ({n} photos)"},
+    "mode.title": {"it": "Modalità elaborazione", "en": "Processing mode"},
+    "mode.unprocessed": {"it": "Solo foto non ancora processate  (consigliato)", "en": "Unprocessed photos only  (recommended)"},
+    "na.esa.note": {"it": "Le mappe satellitari vengono scaricate automaticamente la prima volta che elabori\nfoto per una certa area geografica (~50–100 MB per zona).\nScegli qui dove tenerle in cache.", "en": "Satellite maps are downloaded automatically the first time you process\nphotos in a given area (~50–100 MB per zone).\nChoose where to cache them here."},
+    "na.esa.title": {"it": "<b>Cache tile habitat (ESA WorldCover)</b>", "en": "<b>Habitat tile cache (ESA WorldCover)</b>"},
+    "na.gps.title": {"it": "<b>Tolleranza GPS</b>", "en": "<b>GPS tolerance</b>"},
+    "na.gps.unit": {"it": "metri", "en": "metres"},
+    "na.info": {"it": "Identifica l'area protetta e il tipo di habitat per ogni foto con coordinate GPS.<br><br>I dati sulle aree protette vengono recuperati in tempo reale dall'API pubblica <b>UNEP-WCMC</b> (protectedplanet.net) — <b>non serve scaricare nulla</b>.<br>I risultati vengono salvati in cache locale: le rielaborazioni successive non richiedono connessione internet.<br><br>Il tipo di habitat (bosco, prato, acqua…) viene ricavato dalle mappe satellitari <b>ESA WorldCover</b>, scaricate automaticamente per zona geografica.", "en": "Identifies the protected area and habitat type for each photo with GPS coordinates.<br><br>Protected area data is fetched in real time from the public <b>UNEP-WCMC</b> API (protectedplanet.net) — <b>no download required</b>.<br>Results are cached locally: subsequent runs require no internet connection.<br><br>Habitat type (forest, grassland, water…) is derived from <b>ESA WorldCover</b> satellite maps, downloaded automatically per geographic zone."},
+    "na.timeout.title": {"it": "<b>Timeout API</b>", "en": "<b>API timeout</b>"},
+    "na.timeout.unit": {"it": "secondi", "en": "seconds"},
+    "na.title": {"it": "NaturArea — Configurazione", "en": "NaturArea — Configuration"},
+}
+_UI_LANG = None
+
+
+def _read_lang() -> str:
+    """Lingua dell'interfaccia di OffGallery (ui.user_language in config_new.yaml), 'it' di riserva."""
+    global _UI_LANG
+    if _UI_LANG is None:
+        _UI_LANG = "it"
+        try:
+            import yaml
+            cfg_path = Path(__file__).resolve().parents[2] / "config_new.yaml"
+            if cfg_path.exists():
+                cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+                lang = (cfg.get("ui") or {}).get("user_language", "it")
+                _UI_LANG = lang if lang in ("it", "en") else "it"
+        except Exception:
+            logging.getLogger(__name__).warning(
+                "Lingua dell'interfaccia non leggibile: uso l'italiano", exc_info=True)
+    return _UI_LANG
+
+
+def pt(key: str, **kwargs) -> str:
+    """Testo nella lingua dell'interfaccia; kwargs interpolati con str.format()."""
+    entry = _TXT.get(key)
+    if not entry:
+        return key
+    text = entry.get(_read_lang()) or entry.get("it") or key
+    if kwargs:
+        try:
+            text = text.format(**kwargs)
+        except (KeyError, ValueError, IndexError):
+            logging.getLogger(__name__).warning("Testo %s: interpolazione fallita", key, exc_info=True)
+    return text
+
 # ── Stile dark condiviso con plugins_tab ─────────────────────────────────────
 _DARK_STYLE = """
     QDialog, QWidget {
@@ -81,12 +134,6 @@ class ConfigDialog:
         if str(_plugin_dir.parent.parent) not in sys.path:
             sys.path.insert(0, str(_plugin_dir.parent.parent))
         from plugins.naturarea.naturarea import load_config, save_config
-        try:
-            from plugins.plugin_i18n import pt
-        except ImportError:
-            logger.warning("Vocabolario plugin non disponibile", exc_info=True)
-            def pt(key, **kwargs):
-                return key
         self._pt = pt
 
         self._load_config  = load_config

@@ -29,16 +29,76 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 _PLUGIN_DIR = Path(__file__).resolve().parent
-if str(_PLUGIN_DIR.parent.parent) not in sys.path:
-    sys.path.insert(0, str(_PLUGIN_DIR.parent.parent))
-try:
-    from plugins.plugin_i18n import pt, _read_lang
-except ImportError:
-    def pt(key, **kwargs):
-        return key
 
-    def _read_lang():
-        return "it"
+# ── Vocabolario del plugin (italiano / inglese) ──────────────────────────────
+# I testi stanno nel plugin stesso: lo zip funziona con qualsiasi versione di
+# OffGallery, anche dove l'aggiornamento non tocca plugins/plugin_i18n.py.
+_TXT = {
+    "btn.browse": {"it": "Sfoglia…", "en": "Browse…"},
+    "gn.cfg.alt": {"it": "Altitudine (m)", "en": "Altitude (m)"},
+    "gn.cfg.coords_group": {"it": "Coordinate dirette", "en": "Direct coordinates"},
+    "gn.cfg.coords_note": {"it": "Inserisci le coordinate della località da assegnare alle immagini senza GPS. Questa località verrà usata automaticamente durante l'import.", "en": "Enter the coordinates of the place to assign to images without GPS. This place will be used automatically during import."},
+    "gn.cfg.counts": {"it": "Immagini senza GPS: {no_gps}    •    Immagini con GPS: {gps}", "en": "Images without GPS: {no_gps}    •    Images with GPS: {gps}"},
+    "gn.cfg.dir_group": {"it": "Directory dati", "en": "Data folder"},
+    "gn.cfg.dir_note": {"it": "Cartella dove vengono salvati i file GeoNames scaricati. Default: cartella del plugin.", "en": "Folder where the downloaded GeoNames files are saved. Default: the plugin folder."},
+    "gn.cfg.download": {"it": "Scarica nazione", "en": "Download country"},
+    "gn.cfg.downloaded": {"it": "{code} scaricato con successo", "en": "{code} downloaded successfully"},
+    "gn.cfg.downloading": {"it": "Download {code} in corso...", "en": "Downloading {code}..."},
+    "gn.cfg.error": {"it": "Errore: {e}", "en": "Error: {e}"},
+    "gn.cfg.last_download": {"it": "Ultimo download: {date}", "en": "Last download: {date}"},
+    "gn.cfg.lat": {"it": "Latitudine", "en": "Latitude"},
+    "gn.cfg.lon": {"it": "Longitudine", "en": "Longitude"},
+    "gn.cfg.n_results": {"it": "{n} risultati", "en": "{n} results"},
+    "gn.cfg.nations_group": {"it": "Database per nazione", "en": "Database by country"},
+    "gn.cfg.nations_note": {"it": "Seleziona una nazione e scarica i dati GeoNames (borghi, frazioni, città). Il primo download include anche i dati base di paesi e regioni.", "en": "Pick a country and download its GeoNames data (villages, hamlets, towns). The first download also includes the base data for countries and regions."},
+    "gn.cfg.no_hierarchy": {"it": "Nessuna gerarchia trovata (nazione non scaricata?)", "en": "No hierarchy found (country not downloaded?)"},
+    "gn.cfg.no_results": {"it": "Nessun risultato (nazione scaricata?)", "en": "No results (is the country downloaded?)"},
+    "gn.cfg.not_downloaded": {"it": "Non ancora scaricata", "en": "Not downloaded yet"},
+    "gn.cfg.only_no_gps": {"it": "Solo immagini senza GPS — assegna la località configurata durante il processing", "en": "Only images without GPS — assign the configured place during processing"},
+    "gn.cfg.only_no_gps_tip": {"it": "Se attivo: durante il processing, le immagini prive di GPS ricevono automaticamente\nla località selezionata qui sotto.\nSe disattivo: il plugin effettua solo il reverse geocoding sulle immagini con GPS.", "en": "When on: during processing, images without GPS automatically get\nthe place selected below.\nWhen off: the plugin only reverse-geocodes images that have GPS."},
+    "gn.cfg.pick_dir": {"it": "Seleziona directory dati GeoNames", "en": "Choose the GeoNames data folder"},
+    "gn.cfg.search_error": {"it": "Errore ricerca: {e}", "en": "Search error: {e}"},
+    "gn.cfg.search_group": {"it": "Ricerca per nome", "en": "Search by name"},
+    "gn.cfg.search_note": {"it": "Digita il nome di una località per cercarla nel database scaricato. Seleziona un risultato per impostarlo come coordinata predefinita.", "en": "Type a place name to find it in the downloaded database. Select a result to set it as the default coordinates."},
+    "gn.cfg.search_ph": {"it": "Es.: Barumini, Firenze, Stintino...", "en": "E.g.: Barumini, Florence, Stintino..."},
+    "gn.cfg.selected": {"it": "Selezionato: {name}", "en": "Selected: {name}"},
+    "gn.cfg.title": {"it": "GeoNames — Configurazione", "en": "GeoNames — Configuration"},
+    "gn.cfg.use_selected": {"it": "Usa selezionato", "en": "Use selected"},
+    "gn.cfg.verify": {"it": "Verifica gerarchia", "en": "Check hierarchy"},
+}
+_UI_LANG = None
+
+
+def _read_lang() -> str:
+    """Lingua dell'interfaccia di OffGallery (ui.user_language in config_new.yaml), 'it' di riserva."""
+    global _UI_LANG
+    if _UI_LANG is None:
+        _UI_LANG = "it"
+        try:
+            import yaml
+            cfg_path = Path(__file__).resolve().parents[2] / "config_new.yaml"
+            if cfg_path.exists():
+                cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+                lang = (cfg.get("ui") or {}).get("user_language", "it")
+                _UI_LANG = lang if lang in ("it", "en") else "it"
+        except Exception:
+            logging.getLogger(__name__).warning(
+                "Lingua dell'interfaccia non leggibile: uso l'italiano", exc_info=True)
+    return _UI_LANG
+
+
+def pt(key: str, **kwargs) -> str:
+    """Testo nella lingua dell'interfaccia; kwargs interpolati con str.format()."""
+    entry = _TXT.get(key)
+    if not entry:
+        return key
+    text = entry.get(_read_lang()) or entry.get("it") or key
+    if kwargs:
+        try:
+            text = text.format(**kwargs)
+        except (KeyError, ValueError, IndexError):
+            logging.getLogger(__name__).warning("Testo %s: interpolazione fallita", key, exc_info=True)
+    return text
 
 _DARK_STYLE = """
 QDialog, QWidget { background-color: #2A2A2A; color: #E3E3E3; }

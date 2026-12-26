@@ -13,14 +13,88 @@ from pathlib import Path
 _root = Path(__file__).parent.parent.parent
 if str(_root) not in sys.path:
     sys.path.insert(0, str(_root))
-try:
-    from plugins.plugin_i18n import pt
-except ImportError:
-    def pt(key, **kwargs):
-        return key
 
 logging.basicConfig(level=logging.WARNING)
 logger = logging.getLogger(__name__)
+
+# ── Vocabolario del plugin (italiano / inglese) ──────────────────────────────
+# I testi stanno nel plugin stesso: lo zip funziona con qualsiasi versione di
+# OffGallery, anche dove l'aggiornamento non tocca plugins/plugin_i18n.py.
+_TXT = {
+    "gs.download_countries": {"it": "Paesi", "en": "Countries"},
+    "gs.download_taxa": {"it": "Taxon da scaricare", "en": "Taxa to download"},
+    "btn.browse": {"it": "Sfoglia…", "en": "Browse…"},
+    "btn.close": {"it": "Chiudi", "en": "Close"},
+    "gs.btn_download": {"it": "⬇  Scarica checklist...", "en": "⬇  Download checklists..."},
+    "gs.btn_select_all": {"it": "Tutti", "en": "All"},
+    "gs.btn_select_none": {"it": "Nessuno", "en": "None"},
+    "gs.btn_start_download": {"it": "Scarica", "en": "Download"},
+    "gs.cache_clear_all": {"it": "Svuota tutto", "en": "Clear all"},
+    "gs.cache_clear_confirm_body": {"it": "Eliminare tutte le checklist in cache? Dovranno essere riscaricate.", "en": "Delete all cached checklists? They will need to be re-downloaded."},
+    "gs.cache_clear_confirm_title": {"it": "Conferma svuotamento", "en": "Confirm clear"},
+    "gs.cache_cleared": {"it": "{n} file rimossi.", "en": "{n} files removed."},
+    "gs.cache_days": {"it": "Durata cache:", "en": "Cache duration:"},
+    "gs.cache_delete_selected": {"it": "Elimina selezionati", "en": "Delete selected"},
+    "gs.cache_dir_browse": {"it": "Seleziona directory cache GeoSpecies", "en": "Select GeoSpecies cache directory"},
+    "gs.cache_dir_title": {"it": "Directory cache", "en": "Cache directory"},
+    "gs.cache_list_title": {"it": "Checklist in cache", "en": "Cached checklists"},
+    "gs.cache_refresh": {"it": "Aggiorna", "en": "Refresh"},
+    "gs.cell_col_cell": {"it": "Cella", "en": "Cell"},
+    "gs.cell_col_date": {"it": "Data", "en": "Date"},
+    "gs.cell_col_species": {"it": "Specie", "en": "Species"},
+    "gs.cell_col_taxon": {"it": "Taxon", "en": "Taxon"},
+    "gs.config_title": {"it": "GeoSpecies — Configurazione", "en": "GeoSpecies — Configuration"},
+    "gs.days_unit": {"it": "giorni", "en": "days"},
+    "gs.download_aborted": {"it": "⚠ Download interrotto.", "en": "⚠ Download stopped."},
+    "gs.download_complete": {"it": "✅ Download completato.", "en": "✅ Download complete."},
+    "gs.download_info": {"it": "Scarica in anticipo le checklist di specie per le aree di tuo interesse.<br>Le aree sono suddivise in <b>celle geografiche 1°×1°</b> (~110×80 km): solo le specie effettivamente osservate in quella cella vengono usate per affinare BioCLIP, riducendo i falsi positivi rispetto alla ricerca per paese.<br>Le checklist vengono recuperate da <b>GBIF</b> e salvate in cache locale.", "en": "Pre-download species checklists for areas of interest.<br>Areas are divided into <b>1°×1° geographic cells</b> (~110×80 km): only species actually observed in that cell are used to refine BioCLIP, reducing false positives compared to country-level search.<br>Checklists are fetched from <b>GBIF</b> and saved in local cache."},
+    "gs.download_no_countries": {"it": "Seleziona almeno un paese.", "en": "Select at least one country."},
+    "gs.download_no_taxa": {"it": "Seleziona almeno un taxon.", "en": "Select at least one taxon."},
+    "gs.download_title": {"it": "GeoSpecies — Scarica checklist", "en": "GeoSpecies — Download checklists"},
+    "gs.gbif_info": {"it": "GBIF (Global Biodiversity Information Facility) è la fonte per tutte le checklist. Richiede connessione internet solo durante il download della cache; l'elaborazione delle foto avviene offline.", "en": "GBIF (Global Biodiversity Information Facility) is the source for all checklists. Internet connection is required only during cache download; photo processing runs offline."},
+    "gs.max_species_label": {"it": "Max specie per taxon:", "en": "Max species per taxon:"},
+    "gs.n_cells": {"it": "{name}  ({n} celle)", "en": "{name}  ({n} cells)"},
+    "gs.tab_cache": {"it": "Cache", "en": "Cache"},
+    "gs.tab_params": {"it": "Parametri", "en": "Parameters"},
+    "gs.tab_taxon": {"it": "Taxon", "en": "Taxa"},
+    "gs.taxon_group_all": {"it": "Specie per cella geografica 1°×1° (GBIF)", "en": "Species by 1°×1° geographic cell (GBIF)"},
+    "gs.taxon_info": {"it": "Seleziona i gruppi di specie da usare per affinare BioCLIP.", "en": "Select the species groups to use to refine BioCLIP."},
+    "gs.timeout_label": {"it": "Timeout richieste GBIF:", "en": "GBIF request timeout:"},
+    "gs.timeout_unit": {"it": "secondi", "en": "seconds"},
+}
+_UI_LANG = None
+
+
+def _read_lang() -> str:
+    """Lingua dell'interfaccia di OffGallery (ui.user_language in config_new.yaml), 'it' di riserva."""
+    global _UI_LANG
+    if _UI_LANG is None:
+        _UI_LANG = "it"
+        try:
+            import yaml
+            cfg_path = Path(__file__).resolve().parents[2] / "config_new.yaml"
+            if cfg_path.exists():
+                cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+                lang = (cfg.get("ui") or {}).get("user_language", "it")
+                _UI_LANG = lang if lang in ("it", "en") else "it"
+        except Exception:
+            logging.getLogger(__name__).warning(
+                "Lingua dell'interfaccia non leggibile: uso l'italiano", exc_info=True)
+    return _UI_LANG
+
+
+def pt(key: str, **kwargs) -> str:
+    """Testo nella lingua dell'interfaccia; kwargs interpolati con str.format()."""
+    entry = _TXT.get(key)
+    if not entry:
+        return key
+    text = entry.get(_read_lang()) or entry.get("it") or key
+    if kwargs:
+        try:
+            text = text.format(**kwargs)
+        except (KeyError, ValueError, IndexError):
+            logging.getLogger(__name__).warning("Testo %s: interpolazione fallita", key, exc_info=True)
+    return text
 
 _DARK_STYLE = """
     QDialog, QWidget {

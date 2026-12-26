@@ -26,9 +26,77 @@ import sqlite3
 from pathlib import Path
 from typing import Optional
 
-from plugins.plugin_i18n import pt
 
 logger = logging.getLogger(__name__)
+
+# ── Vocabolario del plugin (italiano / inglese) ──────────────────────────────
+# I testi stanno nel plugin stesso: lo zip funziona con qualsiasi versione di
+# OffGallery, anche dove l'aggiornamento non tocca plugins/plugin_i18n.py.
+_TXT = {
+    "btn.cancel": {"it": "Annulla", "en": "Cancel"},
+    "gn.cfg.error": {"it": "Errore: {e}", "en": "Error: {e}"},
+    "gn.cfg.n_results": {"it": "{n} risultati", "en": "{n} results"},
+    "gn.cfg.search_group": {"it": "Ricerca per nome", "en": "Search by name"},
+    "gn.cfg.selected": {"it": "Selezionato: {name}", "en": "Selected: {name}"},
+    "gn.cfg.verify": {"it": "Verifica gerarchia", "en": "Check hierarchy"},
+    "gn.clear.body": {"it": "Cancellare i dati di localizzazione per {n} foto?\n\nVerranno rimossi: gerarchia geografica, meteo, area protetta, habitat.\nLe coordinate GPS non vengono toccate.\n\nNota: eventuali descrizioni o titoli generati dall'AI in base alla posizione non vengono aggiornati automaticamente.", "en": "Clear location data for {n} photo{suffix}?\n\nThe following will be removed: geographic hierarchy, weather, protected area, habitat.\nGPS coordinates are not affected.\n\nNote: any AI-generated descriptions or titles based on location are not automatically updated."},
+    "gn.clear.title": {"it": "Cancella dati localizzazione", "en": "Clear location data"},
+    "gn.gal.assign": {"it": "Assegna", "en": "Assign"},
+    "gn.gal.clear_error": {"it": "Errore durante la cancellazione:\n{e}", "en": "Error while clearing:\n{e}"},
+    "gn.gal.cleared": {"it": "GeoNames: dati localizzazione cancellati da {n} foto", "en": "GeoNames: location data cleared from {n} photos"},
+    "gn.gal.coords_group": {"it": "Coordinate", "en": "Coordinates"},
+    "gn.gal.done": {"it": "Completato: {n} foto aggiornate", "en": "Done: {n} photos updated"},
+    "gn.gal.naturarea_for": {"it": "NaturArea per {n} foto...", "en": "NaturArea for {n} photos..."},
+    "gn.gal.no_results": {"it": "Nessun risultato", "en": "No results"},
+    "gn.gal.no_selection": {"it": "Nessuna immagine selezionata.", "en": "No images selected."},
+    "gn.gal.not_found": {"it": "Gerarchia non trovata", "en": "Hierarchy not found"},
+    "gn.gal.nothing": {"it": "Nessuna immagine da aggiornare con le opzioni selezionate.", "en": "No images to update with the selected options."},
+    "gn.gal.overwrite": {"it": "Sovrascrivi immagini con GPS esistente", "en": "Overwrite images that already have GPS"},
+    "gn.gal.recalc_done": {"it": "GeoNames: gerarchia ricalcolata per {n} foto", "en": "GeoNames: hierarchy recalculated for {n} photos"},
+    "gn.gal.reproc_done": {"it": "GeoNames: localizzazione rielaborata per {n} foto", "en": "GeoNames: location reprocessed for {n} photos"},
+    "gn.gal.reprocessing": {"it": "Rielaborazione localizzazione per {n} foto...", "en": "Reprocessing location for {n} photos..."},
+    "gn.gal.search_ph": {"it": "Digita nome località...", "en": "Type a place name..."},
+    "gn.gal.skipped": {"it": "{n} saltate", "en": "{n} skipped"},
+    "gn.gal.skipped_no_gps": {"it": "{n} saltate (no GPS)", "en": "{n} skipped (no GPS)"},
+    "gn.gal.summary": {"it": "Selezione: {n} foto  •  Senza GPS: {no_gps}  •  Con GPS: {gps}", "en": "Selection: {n} photos  •  Without GPS: {no_gps}  •  With GPS: {gps}"},
+    "gn.gal.title": {"it": "GeoNames — Assegna posizione", "en": "GeoNames — Assign location"},
+    "gn.gal.verify_tip": {"it": "Seleziona un risultato dalla lista e clicca per vedere la gerarchia che sarà scritta", "en": "Select a result from the list and click to see the hierarchy that will be written"},
+    "gn.gal.weather_for": {"it": "Meteo per {n} foto...", "en": "Weather for {n} photos..."},
+    "gn.gal.writing": {"it": "Scrittura coordinate in corso...", "en": "Writing coordinates..."},
+}
+_UI_LANG = None
+
+
+def _read_lang() -> str:
+    """Lingua dell'interfaccia di OffGallery (ui.user_language in config_new.yaml), 'it' di riserva."""
+    global _UI_LANG
+    if _UI_LANG is None:
+        _UI_LANG = "it"
+        try:
+            import yaml
+            cfg_path = Path(__file__).resolve().parents[2] / "config_new.yaml"
+            if cfg_path.exists():
+                cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+                lang = (cfg.get("ui") or {}).get("user_language", "it")
+                _UI_LANG = lang if lang in ("it", "en") else "it"
+        except Exception:
+            logging.getLogger(__name__).warning(
+                "Lingua dell'interfaccia non leggibile: uso l'italiano", exc_info=True)
+    return _UI_LANG
+
+
+def pt(key: str, **kwargs) -> str:
+    """Testo nella lingua dell'interfaccia; kwargs interpolati con str.format()."""
+    entry = _TXT.get(key)
+    if not entry:
+        return key
+    text = entry.get(_read_lang()) or entry.get("it") or key
+    if kwargs:
+        try:
+            text = text.format(**kwargs)
+        except (KeyError, ValueError, IndexError):
+            logging.getLogger(__name__).warning("Testo %s: interpolazione fallita", key, exc_info=True)
+    return text
 
 _PLUGIN_DIR = Path(__file__).resolve().parent
 

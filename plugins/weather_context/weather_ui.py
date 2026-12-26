@@ -17,6 +17,56 @@ from pathlib import Path
 logging.basicConfig(level=logging.WARNING)
 logger = logging.getLogger(__name__)
 
+# ── Vocabolario del plugin (italiano / inglese) ──────────────────────────────
+# I testi stanno nel plugin stesso: lo zip funziona con qualsiasi versione di
+# OffGallery, anche dove l'aggiornamento non tocca plugins/plugin_i18n.py.
+_TXT = {
+    "btn.browse": {"it": "Sfoglia…", "en": "Browse…"},
+    "mode.all": {"it": "Tutto il database  (rielabora anche le foto già processate)", "en": "Entire database  (reprocesses already processed photos)"},
+    "mode.ids": {"it": "Foto selezionate in Gallery", "en": "Photos selected in Gallery"},
+    "mode.ids_count": {"it": "Foto selezionate in Gallery  ({n} foto)", "en": "Photos selected in Gallery  ({n} photos)"},
+    "mode.title": {"it": "Modalità elaborazione", "en": "Processing mode"},
+    "mode.unprocessed": {"it": "Solo foto non ancora processate  (consigliato)", "en": "Unprocessed photos only  (recommended)"},
+    "wc.cache.note": {"it": "La cache evita query duplicate all'API Open-Meteo per le stesse coordinate e data.", "en": "The cache avoids duplicate queries to the Open-Meteo API for the same coordinates and date."},
+    "wc.cache.title": {"it": "<b>Cache meteo (SQLite)</b>", "en": "<b>Weather cache (SQLite)</b>"},
+    "wc.timeout.hint": {"it": "(default: 10 s)", "en": "(default: 10 s)"},
+    "wc.timeout.title": {"it": "<b>Timeout richieste (secondi)</b>", "en": "<b>Request timeout (seconds)</b>"},
+    "wc.title": {"it": "Meteo — Configurazione", "en": "Weather — Configuration"},
+}
+_UI_LANG = None
+
+
+def _read_lang() -> str:
+    """Lingua dell'interfaccia di OffGallery (ui.user_language in config_new.yaml), 'it' di riserva."""
+    global _UI_LANG
+    if _UI_LANG is None:
+        _UI_LANG = "it"
+        try:
+            import yaml
+            cfg_path = Path(__file__).resolve().parents[2] / "config_new.yaml"
+            if cfg_path.exists():
+                cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+                lang = (cfg.get("ui") or {}).get("user_language", "it")
+                _UI_LANG = lang if lang in ("it", "en") else "it"
+        except Exception:
+            logging.getLogger(__name__).warning(
+                "Lingua dell'interfaccia non leggibile: uso l'italiano", exc_info=True)
+    return _UI_LANG
+
+
+def pt(key: str, **kwargs) -> str:
+    """Testo nella lingua dell'interfaccia; kwargs interpolati con str.format()."""
+    entry = _TXT.get(key)
+    if not entry:
+        return key
+    text = entry.get(_read_lang()) or entry.get("it") or key
+    if kwargs:
+        try:
+            text = text.format(**kwargs)
+        except (KeyError, ValueError, IndexError):
+            logging.getLogger(__name__).warning("Testo %s: interpolazione fallita", key, exc_info=True)
+    return text
+
 # ── Stile dark condiviso ──────────────────────────────────────────────────────
 _DARK_STYLE = """
     QDialog, QWidget {
@@ -78,12 +128,6 @@ class ConfigDialog:
         if str(_plugin_dir.parent.parent) not in sys.path:
             sys.path.insert(0, str(_plugin_dir.parent.parent))
         from plugins.weather_context.weather_context import load_config, save_config
-        try:
-            from plugins.plugin_i18n import pt
-        except ImportError:
-            logger.warning("Vocabolario plugin non disponibile", exc_info=True)
-            def pt(key, **kwargs):
-                return key
         self._pt = pt
 
         self._load_config  = load_config

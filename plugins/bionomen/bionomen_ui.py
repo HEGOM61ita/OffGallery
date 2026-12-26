@@ -34,18 +34,97 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, QThread, pyqtSignal, QObject
 from PyQt6.QtGui import QFont
 
-# Testi dell'interfaccia: vocabolario dei plugin (plugins/plugin_i18n.py)
-_APP_ROOT = Path(__file__).resolve().parent.parent.parent
-if str(_APP_ROOT) not in sys.path:
-    sys.path.insert(0, str(_APP_ROOT))
-try:
-    from plugins.plugin_i18n import pt, _read_lang
-except ImportError:
-    def pt(key, **kwargs):
-        return key
+# ── Vocabolario del plugin (italiano / inglese) ──────────────────────────────
+# I testi stanno nel plugin stesso: lo zip funziona con qualsiasi versione di
+# OffGallery, anche dove l'aggiornamento non tocca plugins/plugin_i18n.py.
+_TXT = {
+    "bn.cfg.already": {"it": "già scaricati: {list}", "en": "already downloaded: {list}"},
+    "bn.cfg.bad_codes": {"it": "Codici paese non validi per {taxon}: {codes}.\n\nUsare i codici ISO a due lettere (es. IT, FR, ES) o il bottone «Scegli…».", "en": "Invalid country codes for {taxon}: {codes}.\n\nUse two-letter ISO codes (e.g. IT, FR, ES) or the «Choose…» button."},
+    "bn.cfg.choose": {"it": "Scegli…", "en": "Choose…"},
+    "bn.cfg.dir": {"it": "Directory database", "en": "Database folder"},
+    "bn.cfg.geo": {"it": "Copertura geografica", "en": "Geographic coverage"},
+    "bn.cfg.geo_hint": {"it": "Insetti e piante contano milioni di specie in tutto il mondo. Limitandoli ad alcuni paesi il download passa da giorni a minuti. I paesi si possono aggiungere in seguito: i nuovi nomi si sommano a quelli già scaricati.", "en": "Insects and plants count millions of species worldwide. Limiting them to a few countries cuts the download from days to minutes. You can add countries later: new names are added to the ones already downloaded."},
+    "bn.cfg.geo_ph": {"it": "vuoto = tutto il mondo (lento)", "en": "empty = whole world (slow)"},
+    "bn.cfg.geo_tip": {"it": "Codici paese ISO separati da virgola, es: IT, FR, ES.\nVuoto = scarica tutte le specie del mondo.", "en": "ISO country codes separated by commas, e.g. IT, FR, ES.\nEmpty = download every species in the world."},
+    "bn.cfg.lang": {"it": "Lingua nome comune:", "en": "Common name language:"},
+    "bn.cfg.lang_auto": {"it": "Auto (segue interfaccia)", "en": "Auto (follows interface)"},
+    "bn.cfg.mode_dir": {"it": "Scegli directory…", "en": "Choose folder…"},
+    "bn.cfg.n_photos": {"it": "({n} foto)", "en": "({n} photos)"},
+    "bn.cfg.n_selected": {"it": "({n} selezionate)", "en": "({n} selected)"},
+    "bn.cfg.n_species": {"it": "{n} specie", "en": "{n} species"},
+    "bn.cfg.need_taxon": {"it": "Seleziona almeno un taxon.", "en": "Select at least one taxon."},
+    "bn.cfg.not_downloaded": {"it": "— non scaricato", "en": "— not downloaded"},
+    "bn.cfg.online": {"it": "Ricerca online (GBIF, Wikipedia, iNaturalist, Wikidata)", "en": "Online lookup (GBIF, Wikipedia, iNaturalist, Wikidata)"},
+    "bn.cfg.options": {"it": "Opzioni", "en": "Options"},
+    "bn.cfg.pick_dir": {"it": "Seleziona directory database", "en": "Choose the database folder"},
+    "bn.cfg.taxa": {"it": "Taxa da scaricare", "en": "Taxa to download"},
+    "bn.cfg.title": {"it": "BioNomen — Configurazione", "en": "BioNomen — Configuration"},
+    "bn.countries.hint": {"it": "I paesi selezionati si sommano a quelli già scaricati.", "en": "The selected countries are added to the ones already downloaded."},
+    "bn.countries.search": {"it": "Cerca paese…", "en": "Search country…"},
+    "bn.countries.title": {"it": "BioNomen — scegli i paesi", "en": "BioNomen — choose countries"},
+    "bn.run.done": {"it": "Elaborazione completata.", "en": "Processing complete."},
+    "bn.run.error": {"it": "Errore: {e}", "en": "Error: {e}"},
+    "bn.run.header": {"it": "🔤 BioNomen — elaborazione in corso", "en": "🔤 BioNomen — processing"},
+    "bn.run.running": {"it": "Elaborazione in corso...", "en": "Processing..."},
+    "bn.run.stop": {"it": "⏹ Interrompi", "en": "⏹ Stop"},
+    "bn.run.stopping": {"it": "Interruzione in corso...", "en": "Stopping..."},
+    "bn.run.summary": {"it": "Completate {total}  ✓ {matched} con nome  ✗ {not_matched} senza", "en": "Done {total}  ✓ {matched} with a name  ✗ {not_matched} without"},
+    "bn.run.title": {"it": "BioNomen — elaborazione", "en": "BioNomen — processing"},
+    "bn.taxon.amphibia": {"it": "Amphibia (Anfibi)", "en": "Amphibia (Amphibians)"},
+    "bn.taxon.aves": {"it": "Aves (Uccelli)", "en": "Aves (Birds)"},
+    "bn.taxon.insecta": {"it": "Insecta (Insetti)", "en": "Insecta (Insects)"},
+    "bn.taxon.mammalia": {"it": "Mammalia (Mammiferi)", "en": "Mammalia (Mammals)"},
+    "bn.taxon.plantae": {"it": "Plantae (Piante)", "en": "Plantae (Plants)"},
+    "bn.taxon.reptilia": {"it": "Reptilia (Rettili)", "en": "Reptilia (Reptiles)"},
+    "bn.time.days": {"it": "{n} giorni", "en": "{n} days"},
+    "bn.time.hours": {"it": "{n} ore", "en": "{n} hours"},
+    "bn.time.many_hours": {"it": "molte ore", "en": "many hours"},
+    "bn.time.minutes": {"it": "{n} minuti", "en": "{n} minutes"},
+    "bn.world.back": {"it": "Torna indietro", "en": "Go back"},
+    "bn.world.text": {"it": "Stai per scaricare tutte le specie del mondo per:\n\n{names}\n\nÈ un'operazione molto lunga, e la maggior parte di queste specie non ha un nome comune in nessuna lingua.\n\nIndicando uno o più paesi in «Copertura geografica» il download richiede una frazione del tempo (es. Insecta in Italia: 24.698 specie invece di 1.105.104), e i paesi si possono aggiungere in seguito.\n\nProcedere comunque con il download mondiale?", "en": "You are about to download every species in the world for:\n\n{names}\n\nIt takes a very long time, and most of these species have no common name in any language.\n\nIf you enter one or more countries in «Geographic coverage» the download takes a fraction of the time (e.g. Insecta in Italy: 24,698 species instead of 1,105,104), and you can add countries later.\n\nGo ahead with the worldwide download anyway?"},
+    "bn.world.title": {"it": "BioNomen — download mondiale", "en": "BioNomen — worldwide download"},
+    "bn.world.yes": {"it": "Scarica tutto il mondo", "en": "Download the whole world"},
+    "btn.browse": {"it": "Sfoglia…", "en": "Browse…"},
+    "btn.cancel": {"it": "Annulla", "en": "Cancel"},
+    "btn.save": {"it": "Salva", "en": "Save"},
+    "mode.all": {"it": "Tutto il database  (rielabora anche le foto già processate)", "en": "Entire database  (reprocesses already processed photos)"},
+    "mode.ids": {"it": "Foto selezionate in Gallery", "en": "Photos selected in Gallery"},
+    "mode.title": {"it": "Modalità elaborazione", "en": "Processing mode"},
+    "mode.unprocessed": {"it": "Solo foto non ancora processate  (consigliato)", "en": "Unprocessed photos only  (recommended)"},
+}
+_UI_LANG = None
 
-    def _read_lang():
-        return "it"
+
+def _read_lang() -> str:
+    """Lingua dell'interfaccia di OffGallery (ui.user_language in config_new.yaml), 'it' di riserva."""
+    global _UI_LANG
+    if _UI_LANG is None:
+        _UI_LANG = "it"
+        try:
+            import yaml
+            cfg_path = Path(__file__).resolve().parents[2] / "config_new.yaml"
+            if cfg_path.exists():
+                cfg = yaml.safe_load(cfg_path.read_text(encoding="utf-8")) or {}
+                lang = (cfg.get("ui") or {}).get("user_language", "it")
+                _UI_LANG = lang if lang in ("it", "en") else "it"
+        except Exception:
+            logging.getLogger(__name__).warning(
+                "Lingua dell'interfaccia non leggibile: uso l'italiano", exc_info=True)
+    return _UI_LANG
+
+
+def pt(key: str, **kwargs) -> str:
+    """Testo nella lingua dell'interfaccia; kwargs interpolati con str.format()."""
+    entry = _TXT.get(key)
+    if not entry:
+        return key
+    text = entry.get(_read_lang()) or entry.get("it") or key
+    if kwargs:
+        try:
+            text = text.format(**kwargs)
+        except (KeyError, ValueError, IndexError):
+            logging.getLogger(__name__).warning("Testo %s: interpolazione fallita", key, exc_info=True)
+    return text
 
 
 def _taxon_label(taxon_id: str, fallback: str) -> str:
