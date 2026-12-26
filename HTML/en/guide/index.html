@@ -204,7 +204,7 @@ Facts to use:
 - Automatic tags use Ollama, which is free, on my own computer. It needs 16 GB of memory.
 - If I don&#x27;t have Ollama: on Windows and Linux I open &quot;OffGallery Manager&quot; (in Italian) and use &quot;Installa&quot; on Ollama, then &quot;Scarica&quot; on the LLM model. On a Mac I can run the installer again and answer y.
 - &quot;Settings&quot;, &quot;LLM Vision&quot; box: &quot;LLM Model&quot; must be the model I really have. &quot;ollama list&quot; in Terminal shows the names.
-- Mac warning: the installer downloads qwen3.5:4b-q4_K_M, but the app starts with qwen3-vl:8b-instruct-q4_K_M. Change it by hand, then &quot;Test&quot; and &quot;Save Settings&quot; at the bottom.
+- The default model is qwen3-vl:8b-instruct-q4_K_M, the same one the installer downloads. Only on Mac, installs made up to 26 December 2026 downloaded qwen3.5:4b-q4_K_M: in that case pick it in &quot;LLM Model&quot;, then &quot;Test&quot; and &quot;Save Settings&quot; at the bottom.
 - &quot;Processing&quot;: tick Tags, Description, Title. For photos already processed, &quot;Reprocess all&quot;.
 - Try a few photos before the whole archive.
 
@@ -213,7 +213,7 @@ Manual: https://offgallery.app/USER_MANUAL_EN.html
 Start by asking me if OffGallery is open and what I see on the screen.</pre>
 <div class="row"><button class="btn" type="button" data-copy="p-tag" data-ok="Copied. Paste it in the chat.">Copy the prompt</button><a class="btn line" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a><a class="btn line" href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT</a></div><p class="said" role="status"></p></div></div>
 <h3 class="hand">Or do it by hand</h3><ol class="steps">
-<li><img src="../../a/g/en-tag-1.webp" width="1160" height="719" loading="lazy" alt="Screen for step 1: Pick the model"><h4>Pick the model</h4><p>Open “Settings” and scroll to “LLM Vision”. In “LLM Model”, pick the model you installed. On a Mac, always change this one.</p></li>
+<li><img src="../../a/g/en-tag-1.webp" width="1160" height="719" loading="lazy" alt="Screen for step 1: Pick the model"><h4>Pick the model</h4><p>Open “Settings” and scroll to “LLM Vision”. In “LLM Model”, check that it shows the model you installed: it usually already does.</p></li>
 <li><img src="../../a/g/en-tag-2.webp" width="1160" height="719" loading="lazy" alt="Screen for step 2: Press “Test”, then save"><h4>Press “Test”, then save</h4><p>Press “Test”. If it works, scroll down and press “Save Settings”.</p></li>
 <li><img src="../../a/g/en-tag-3.webp" width="1160" height="719" loading="lazy" alt="Screen for step 3: Turn on the three options"><h4>Turn on the three options</h4><p>Go back to “Processing”. Tick “Tags”, “Description” and “Title”.</p></li>
 <li><img src="../../a/g/en-tag-4.webp" width="1160" height="719" loading="lazy" alt="Screen for step 4: Already processed these photos?"><h4>Already processed these photos?</h4><p>Then choose “Reprocess all”. Press “START”. Try a few photos first, because tags take longer.</p></li>
