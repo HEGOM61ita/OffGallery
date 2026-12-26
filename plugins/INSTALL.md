@@ -82,7 +82,7 @@ Configurazione in OffGallery: **Config → LLM Vision → Backend**
 
 | Backend | Modello consigliato | VRAM minima |
 |---------|--------------------|-----------:|
-| Ollama | `qwen3.5:4b-q4_K_M` | 6 GB |
+| Ollama | `qwen3-vl:8b-instruct-q4_K_M` | 8 GB |
 | LM Studio | `qwen/qwen3-vl-4b` (GGUF Q4) | 6 GB |
 
 ---

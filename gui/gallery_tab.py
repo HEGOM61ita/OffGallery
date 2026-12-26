@@ -1229,7 +1229,7 @@ class GalleryTab(QWidget):
 
             progress = QProgressDialog(self)
             progress.setWindowTitle(t("gallery.progress.llm_title", mode_text=mode_text))
-            progress.setLabelText(t("gallery.progress.llm_connecting", model=llm_config.get('model', 'qwen3.5:4b')))
+            progress.setLabelText(t("gallery.progress.llm_connecting", model=llm_config.get('model', 'qwen3-vl:8b-instruct-q4_K_M')))
             progress.setCancelButtonText(t("gallery.progress.cancel"))
             progress.setMinimumWidth(450)
             progress.setMinimumDuration(0)

@@ -31,7 +31,7 @@ esac
 MINICONDA_URL="https://repo.anaconda.com/miniconda/Miniconda3-latest-${_MINICONDA_ARCH}.sh"
 MINICONDA_INSTALLER="/tmp/miniconda_installer.sh"
 MINICONDA_DIR="$HOME/miniconda3"
-OLLAMA_MODEL="qwen3.5:4b-q4_K_M"
+OLLAMA_MODEL="qwen3-vl:8b-instruct-q4_K_M"
 STEP_TOTAL=5
 
 # Status flags for summary
@@ -643,7 +643,7 @@ else
         else
             echo ""
             echo "   Model $OLLAMA_MODEL is not installed."
-            echo "   Download size: ~3.3 GB"
+            echo "   Download size: ~5.2 GB"
             echo ""
 
             if ask_yes_no "Do you want to download the model now?"; then

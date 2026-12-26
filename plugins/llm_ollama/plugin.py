@@ -29,7 +29,7 @@ class OllamaPlugin(LLMVisionPlugin):
 
     def __init__(self, llm_config: dict):
         self.endpoint   = llm_config.get('endpoint', 'http://localhost:11434')
-        self.model      = llm_config.get('model', 'qwen3.5:4b-q4_K_M')
+        self.model      = llm_config.get('model', 'qwen3-vl:8b-instruct-q4_K_M')
         self.timeout    = llm_config.get('timeout', 180)
 
         generation = llm_config.get('generation', {})

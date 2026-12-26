@@ -2210,7 +2210,7 @@ class ConfigTab(QWidget):
             
             # LLM Vision
             self.llm_vision_endpoint.setText('http://localhost:11434')
-            self.llm_vision_model.setCurrentText('qwen3.5:4b-q4_K_M')
+            self.llm_vision_model.setCurrentText('qwen3-vl:8b-instruct-q4_K_M')
             self.llm_vision_timeout.setValue(240)
             self.llm_inference_timeout.setValue(120)
 

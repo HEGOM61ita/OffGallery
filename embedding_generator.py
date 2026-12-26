@@ -2663,7 +2663,7 @@ class EmbeddingGenerator:
             return {}
         try:
             llm_config = self.embedding_config.get('models', {}).get('llm_vision', {})
-            model    = llm_config.get('model', 'qwen3.5:4b-q4_K_M')
+            model    = llm_config.get('model', 'qwen3-vl:8b-instruct-q4_K_M')
             timeout  = llm_config.get('timeout', 180)
             generation = llm_config.get('generation', {})
             temperature = generation.get('temperature', 0.7)
