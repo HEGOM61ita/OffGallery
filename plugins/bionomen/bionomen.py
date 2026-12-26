@@ -414,9 +414,11 @@ def get_database_report(language: Optional[str] = None) -> List[dict]:
             "expected_total": expected,
             "status": "missing",
             "detail": "",
+            "detail_en": "",
         }
         if not db.exists():
             entry["detail"] = "database non scaricato"
+            entry["detail_en"] = "database not downloaded"
             report.append(entry)
             continue
         try:
@@ -433,6 +435,7 @@ def get_database_report(language: Optional[str] = None) -> List[dict]:
         except Exception:
             logger.warning("BioNomen: report DB fallito per %s", db, exc_info=True)
             entry["detail"] = "database illeggibile"
+            entry["detail_en"] = "database unreadable"
             report.append(entry)
             continue
 
@@ -447,6 +450,7 @@ def get_database_report(language: Optional[str] = None) -> List[dict]:
             # un replace(",", ".") sull'intera stringa rovinerebbe "IT, FR".
             entry["detail"] = (f"{rows:,} nomi".replace(",", ".")
                                + f" — {', '.join(dl_countries)}")
+            entry["detail_en"] = f"{rows:,} names — {', '.join(dl_countries)}"
             report.append(entry)
             continue
 
@@ -455,6 +459,7 @@ def get_database_report(language: Optional[str] = None) -> List[dict]:
             entry["detail"] = (
                 f"{rows:,} nomi — {inc_row[0]}: rilanciare il download"
             ).replace(",", ".")
+            entry["detail_en"] = f"{rows:,} names — {inc_row[0]}: run the download again"
             report.append(entry)
             continue
 
@@ -465,9 +470,11 @@ def get_database_report(language: Optional[str] = None) -> List[dict]:
                 f"{rows:,} nomi — sembra incompleto, "
                 f"attesi almeno ~{min_expected:,}".replace(",", ".")
             )
+            entry["detail_en"] = f"{rows:,} names — looks incomplete, expected at least ~{min_expected:,}"
         else:
             entry["status"] = "ok"
             entry["detail"] = f"{rows:,} nomi comuni".replace(",", ".")
+            entry["detail_en"] = f"{rows:,} common names"
         report.append(entry)
     return report
 

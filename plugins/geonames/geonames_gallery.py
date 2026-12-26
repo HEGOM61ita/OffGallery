@@ -125,7 +125,7 @@ def show_assign_dialog(target_items: list, db_path: str, parent=None) -> None:
     """
 
     dlg = QDialog(parent)
-    dlg.setWindowTitle("GeoNames — Assegna posizione")
+    dlg.setWindowTitle(pt("gn.gal.title"))
     dlg.setModal(True)
     dlg.setMinimumWidth(460)
     dlg.setStyleSheet(_DARK)
@@ -135,22 +135,18 @@ def show_assign_dialog(target_items: list, db_path: str, parent=None) -> None:
     layout.setSpacing(10)
 
     # Riepilogo selezione
-    info_text = f"Selezione: {len(target_items)} foto"
-    if no_gps_count:
-        info_text += f"  •  Senza GPS: {no_gps_count}"
-    if has_gps_count:
-        info_text += f"  •  Con GPS: {has_gps_count}"
+    info_text = pt("gn.gal.summary", n=len(target_items), no_gps=no_gps_count, gps=has_gps_count)
     lbl_info = QLabel(info_text)
     lbl_info.setStyleSheet("font-size: 10px; color: #B0B0B0;")
     layout.addWidget(lbl_info)
 
     # Opzione sovrascrivi
-    chk_overwrite = QCheckBox("Sovrascrivi immagini con GPS esistente")
+    chk_overwrite = QCheckBox(pt("gn.gal.overwrite"))
     chk_overwrite.setChecked(True)
     layout.addWidget(chk_overwrite)
 
     # ── Coordinate ────────────────────────────────────────────────────────
-    grp_coords = QGroupBox("Coordinate")
+    grp_coords = QGroupBox(pt("gn.gal.coords_group"))
     lay_c = QVBoxLayout(grp_coords)
     lay_c.setSpacing(5)
 
@@ -197,9 +193,9 @@ def show_assign_dialog(target_items: list, db_path: str, parent=None) -> None:
         try:
             enricher = gn.GeoNamesEnricher(cfg)
             hier = enricher.get_hierarchy(lat_v, lon_v)
-            lbl_hier.setText(f"→ {hier}" if hier else "Gerarchia non trovata")
+            lbl_hier.setText(f"→ {hier}" if hier else pt("gn.gal.not_found"))
         except Exception as e:
-            lbl_hier.setText(f"Errore: {e}")
+            lbl_hier.setText(pt("gn.cfg.error", e=e))
 
     def _on_coords_changed(_val=None):
         # Se le coordinate corrispondono alla selezione corrente non azzerare la gerarchia
@@ -226,12 +222,12 @@ def show_assign_dialog(target_items: list, db_path: str, parent=None) -> None:
     _refresh_hier()
 
     # ── Ricerca per nome ──────────────────────────────────────────────────
-    grp_search = QGroupBox("Ricerca per nome")
+    grp_search = QGroupBox(pt("gn.cfg.search_group"))
     lay_s = QVBoxLayout(grp_search)
     lay_s.setSpacing(5)
 
     search_edit = QLineEdit()
-    search_edit.setPlaceholderText("Digita nome localita'...")
+    search_edit.setPlaceholderText(pt("gn.gal.search_ph"))
     lay_s.addWidget(search_edit)
 
     search_list = QListWidget()
@@ -242,9 +238,9 @@ def show_assign_dialog(target_items: list, db_path: str, parent=None) -> None:
     lbl_search_status.setStyleSheet("font-size: 10px; color: #B0B0B0;")
     lay_s.addWidget(lbl_search_status)
 
-    btn_verify = QPushButton("Verifica gerarchia")
+    btn_verify = QPushButton(pt("gn.cfg.verify"))
     btn_verify.setFixedWidth(150)
-    btn_verify.setToolTip("Seleziona un risultato dalla lista e clicca per vedere la gerarchia che sarà scritta")
+    btn_verify.setToolTip(pt("gn.gal.verify_tip"))
     lay_s.addWidget(btn_verify)
     layout.addWidget(grp_search)
 
@@ -265,7 +261,7 @@ def show_assign_dialog(target_items: list, db_path: str, parent=None) -> None:
         QDialogButtonBox.StandardButton.Cancel
     )
     btn_ok     = bbox.button(QDialogButtonBox.StandardButton.Ok)
-    btn_ok.setText("Assegna")
+    btn_ok.setText(pt("gn.gal.assign"))
     btn_ok.setStyleSheet(
         "QPushButton { background-color: #C88B2E; color: #1E1E1E; font-weight: bold; "
         "border-radius: 4px; padding: 5px 12px; } "
@@ -284,9 +280,9 @@ def show_assign_dialog(target_items: list, db_path: str, parent=None) -> None:
             enricher = gn.GeoNamesEnricher(cfg)
             results  = enricher.search_location(query.strip())
             if not results:
-                lbl_search_status.setText("Nessun risultato")
+                lbl_search_status.setText(pt("gn.gal.no_results"))
                 return
-            lbl_search_status.setText(f"{len(results)} risultati")
+            lbl_search_status.setText(pt("gn.cfg.n_results", n=len(results)))
             for r in results:
                 parts = [r.get("name", "")]
                 if r.get("admin1"):
@@ -296,7 +292,7 @@ def show_assign_dialog(target_items: list, db_path: str, parent=None) -> None:
                 item.setData(Qt.ItemDataRole.UserRole, r)
                 search_list.addItem(item)
         except Exception as e:
-            lbl_search_status.setText(f"Errore: {e}")
+            lbl_search_status.setText(pt("gn.cfg.error", e=e))
 
     def _on_search_changed(text: str):
         if _search_timer[0]:
@@ -340,7 +336,7 @@ def show_assign_dialog(target_items: list, db_path: str, parent=None) -> None:
         search_edit.clear()
         search_edit.blockSignals(False)
         search_list.clear()
-        lbl_search_status.setText(f"Selezionato: {selected_text}")
+        lbl_search_status.setText(pt("gn.cfg.selected", name=selected_text))
 
     search_edit.textChanged.connect(_on_search_changed)
     search_list.itemDoubleClicked.connect(_on_search_select)
@@ -361,7 +357,7 @@ def show_assign_dialog(target_items: list, db_path: str, parent=None) -> None:
         if not imgs:
             QMessageBox.information(
                 dlg, "GeoNames",
-                "Nessuna immagine da aggiornare con le opzioni selezionate."
+                pt("gn.gal.nothing")
             )
             return
 
@@ -372,7 +368,7 @@ def show_assign_dialog(target_items: list, db_path: str, parent=None) -> None:
         btn_ok.setEnabled(False)
         pb.setValue(0)
         pb.show()
-        lbl_status.setText("Scrittura coordinate in corso...")
+        lbl_status.setText(pt("gn.gal.writing"))
 
         location = {"latitude": lat, "longitude": lon, "altitude": None}
 
@@ -482,14 +478,14 @@ def show_assign_dialog(target_items: list, db_path: str, parent=None) -> None:
             }
             gn.save_config(cfg)
 
-            lbl_status.setText(f"Completato: {processed} foto aggiornate")
+            lbl_status.setText(pt("gn.gal.done", n=processed))
             pb.setValue(100)
             QApplication.processEvents()
             QTimer.singleShot(800, dlg.accept)
 
         except Exception as e:
             logger.error(f"GeoNames assign_location: {e}", exc_info=True)
-            lbl_status.setText(f"Errore: {e}")
+            lbl_status.setText(pt("gn.cfg.error", e=e))
             btn_ok.setEnabled(True)
 
     bbox.accepted.connect(_on_accept)
@@ -601,13 +597,13 @@ def recalc_hierarchy(target_items: list, db_path: str, parent=None) -> None:
     # Considera tutti gli item validi — le coordinate vengono lette dal file fisico
     valid_items = [it for it in target_items if it.image_id is not None]
     if not valid_items:
-        QMessageBox.information(parent, "GeoNames", "Nessuna immagine selezionata.")
+        QMessageBox.information(parent, "GeoNames", pt("gn.gal.no_selection"))
         return
 
     total = len(valid_items)
     progress = QProgressDialog(
-        f"Rielaborazione localizzazione per {total} foto...",
-        "Annulla", 0, 100, parent
+        pt("gn.gal.reprocessing", n=total),
+        pt("btn.cancel"), 0, 100, parent
     )
     progress.setWindowModality(Qt.WindowModality.WindowModal)
     progress.setStyleSheet("QProgressDialog { background-color: #2A2A2A; color: #E3E3E3; }")
@@ -676,13 +672,13 @@ def recalc_hierarchy(target_items: list, db_path: str, parent=None) -> None:
             progress.close()
             _set_status(
                 parent,
-                f"GeoNames: gerarchia ricalcolata per {processed} foto"
-                + (f", {skipped} saltate" if skipped else "")
+                pt("gn.gal.recalc_done", n=processed)
+                + (", " + pt("gn.gal.skipped", n=skipped) if skipped else "")
             )
             return
 
         # ── Fase 2: weather_context ───────────────────────────────────────────
-        progress.setLabelText(f"Meteo per {len(updated_ids)} foto...")
+        progress.setLabelText(pt("gn.gal.weather_for", n=len(updated_ids)))
         QApplication.processEvents()
         weather_mod = _load_plugin_module("weather_context")
         if weather_mod and hasattr(weather_mod, "process_images"):
@@ -699,7 +695,7 @@ def recalc_hierarchy(target_items: list, db_path: str, parent=None) -> None:
         QApplication.processEvents()
 
         # ── Fase 3: naturarea ─────────────────────────────────────────────────
-        progress.setLabelText(f"NaturArea per {len(updated_ids)} foto...")
+        progress.setLabelText(pt("gn.gal.naturarea_for", n=len(updated_ids)))
         QApplication.processEvents()
         natura_mod = _load_plugin_module("naturarea")
         if natura_mod and hasattr(natura_mod, "process_images"):
@@ -742,8 +738,8 @@ def recalc_hierarchy(target_items: list, db_path: str, parent=None) -> None:
         progress.close()
         _set_status(
             parent,
-            f"GeoNames: localizzazione rielaborata per {processed} foto"
-            + (f", {skipped} saltate (no GPS)" if skipped else "")
+            pt("gn.gal.reproc_done", n=processed)
+            + (", " + pt("gn.gal.skipped_no_gps", n=skipped) if skipped else "")
         )
 
     except Exception as e:
@@ -795,11 +791,11 @@ def clear_gps(target_items: list, db_path: str, parent=None) -> None:
             if hasattr(it, "_cached_semantic_tooltip"):
                 del it._cached_semantic_tooltip
 
-        _set_status(parent, f"GeoNames: dati localizzazione cancellati da {updated} foto")
+        _set_status(parent, pt("gn.gal.cleared", n=updated))
 
     except Exception as e:
         logger.error(f"GeoNames clear_gps: {e}")
-        QMessageBox.critical(parent, "GeoNames", f"Errore durante la cancellazione:\n{e}")
+        QMessageBox.critical(parent, "GeoNames", pt("gn.gal.clear_error", e=e))
 
 
 # ══════════════════════════════════════════════════════════════════════════════

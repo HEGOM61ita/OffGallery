@@ -356,7 +356,7 @@ class SearchTab(QWidget):
             conditions.append("flash_used = 0")
             
         # --- EXPOSURE MODE ---
-        exposure = self.exposure_combo.currentText()
+        exposure = self.exposure_combo.currentData()
         exposure_map = {"Auto": 0, "Manual": 1, "Aperture Priority": 2, "Shutter Priority": 3}
         if exposure in exposure_map:
             conditions.append("exposure_mode = ?")
@@ -379,7 +379,7 @@ class SearchTab(QWidget):
             params.append(self.ev_max.value())
             
         # --- ORIENTATION ---
-        orientation = self.orientation_combo.currentText()
+        orientation = self.orientation_combo.currentData()
         if orientation == "Portrait":
             conditions.append("(orientation = 6 OR orientation = 8)")
         elif orientation == "Landscape":
@@ -631,7 +631,7 @@ class SearchTab(QWidget):
         n = len(results)
         if self.semantic_radio.isChecked() and self.deep_search_check.isChecked():
             filtered_out = total_candidates - n
-            self.results_label.setText(f"✅ {n}/{total_candidates} (Smart Filter: -{filtered_out})")
+            self.results_label.setText(t("search.label.results_smart", n=n, total=total_candidates, out=filtered_out))
         else:
             self.results_label.setText(f"✅ {n}/{total_candidates}")
 
@@ -1065,7 +1065,7 @@ class SearchTab(QWidget):
         semantic_layout.addLayout(threshold_layout)
         
         # Deep Search
-        self.deep_search_check = QCheckBox("Deep Search (AI)")
+        self.deep_search_check = QCheckBox(t("search.check.deep_search"))
         semantic_layout.addWidget(self.deep_search_check)
         
         # Match Text slider (solo per deep search)
@@ -1073,7 +1073,7 @@ class SearchTab(QWidget):
         match_layout = QHBoxLayout(self.match_text_container)
         match_layout.setContentsMargins(20, 0, 0, 0)  # Indent per mostrare dipendenza
         
-        self.strict_label = QLabel("Match Text:")
+        self.strict_label = QLabel(t("search.label.match_text"))
         self.strict_slider = QSlider(Qt.Orientation.Horizontal)
         self.strict_slider.setRange(0, 100)
         self.strict_slider.setValue(40)
@@ -1178,7 +1178,7 @@ class SearchTab(QWidget):
     
     def create_photo_filters_section(self):
         """Filtri fotografici EXIF - GroupBox con titolo e icona"""
-        group = QGroupBox("📷 Camera EXIF")
+        group = QGroupBox(t("search.group.camera_exif"))
         layout = QVBoxLayout(group)
         layout.setSpacing(6)
         layout.setContentsMargins(8, 12, 8, 8)
@@ -1186,12 +1186,12 @@ class SearchTab(QWidget):
         # --- Riga 1: Camera e Lens ---
         row1 = QHBoxLayout()
         row1.setSpacing(12)
-        row1.addWidget(QLabel("Camera:"))
+        row1.addWidget(QLabel(t("search.label.camera")))
         self.camera_combo = QComboBox()
         self.camera_combo.addItem(t("search.combo.all_f"))
         self.camera_combo.setMinimumWidth(150)
         row1.addWidget(self.camera_combo)
-        row1.addWidget(QLabel("Lens:"))
+        row1.addWidget(QLabel(t("search.label.lens")))
         self.lens_combo = QComboBox()
         self.lens_combo.addItem(t("search.combo.all_f"))
         self.lens_combo.setMinimumWidth(150)
@@ -1250,7 +1250,7 @@ class SearchTab(QWidget):
         # --- Riga 4: Apertura e Flash ---
         row4 = QHBoxLayout()
         row4.setSpacing(12)
-        row4.addWidget(QLabel("Aperture:"))
+        row4.addWidget(QLabel(t("search.label.aperture")))
         self.aperture_min = QDoubleSpinBox()
         self.aperture_min.setRange(0.0, 64.0)
         self.aperture_min.setPrefix("f/≥")
@@ -1275,14 +1275,18 @@ class SearchTab(QWidget):
         # --- Riga 5: Exposure e Orientation ---
         row5 = QHBoxLayout()
         row5.setSpacing(12)
-        row5.addWidget(QLabel("Exposure:"))
+        row5.addWidget(QLabel(t("search.label.exposure")))
         self.exposure_combo = QComboBox()
-        self.exposure_combo.addItems([t("search.combo.all_m"), "Auto", "Manual", "Aperture Priority", "Shutter Priority"])
+        self.exposure_combo.addItem(t("search.combo.all_m"), None)
+        for _key, _val in (("auto", "Auto"), ("manual", "Manual"), ("aperture", "Aperture Priority"), ("shutter", "Shutter Priority")):
+            self.exposure_combo.addItem(t(f"search.combo.exposure_{_key}"), _val)
         self.exposure_combo.setMinimumWidth(130)
         row5.addWidget(self.exposure_combo)
-        row5.addWidget(QLabel("Orientation:"))
+        row5.addWidget(QLabel(t("search.label.orientation")))
         self.orientation_combo = QComboBox()
-        self.orientation_combo.addItems([t("search.combo.all_f"), "Portrait", "Landscape", "Rotated"])
+        self.orientation_combo.addItem(t("search.combo.all_f"), None)
+        for _key, _val in (("portrait", "Portrait"), ("landscape", "Landscape"), ("rotated", "Rotated")):
+            self.orientation_combo.addItem(t(f"search.combo.orient_{_key}"), _val)
         self.orientation_combo.setMinimumWidth(100)
         row5.addWidget(self.orientation_combo)
         row5.addStretch()
@@ -1291,7 +1295,7 @@ class SearchTab(QWidget):
         # --- Riga 6: 35mm e EV ---
         row6 = QHBoxLayout()
         row6.setSpacing(12)
-        row6.addWidget(QLabel("35mm eq:"))
+        row6.addWidget(QLabel(t("search.label.focal35")))
         self.focal35_min = QSpinBox()
         self.focal35_min.setRange(0, 2000)
         self.focal35_min.setPrefix("≥")
@@ -1409,7 +1413,7 @@ class SearchTab(QWidget):
 
         # Rating (stelle LR) - riga dedicata
         rating_layout = QHBoxLayout()
-        rating_layout.addWidget(QLabel("Rating:"))
+        rating_layout.addWidget(QLabel(t("search.label.rating")))
         self.rating_min = QComboBox()
         self.rating_min.addItem(t("search.combo.rating_any"), 0)
         self.rating_min.addItem("≥ ★", 1)
@@ -1425,7 +1429,7 @@ class SearchTab(QWidget):
 
         # Aesthetic score
         aes_layout = QHBoxLayout()
-        aes_layout.addWidget(QLabel("Aesthetic:"))
+        aes_layout.addWidget(QLabel(t("search.label.aesthetic")))
         self.aesthetic_min = QDoubleSpinBox()
         self.aesthetic_min.setRange(0.0, 10.0)
         self.aesthetic_min.setValue(0.0)
@@ -1445,7 +1449,7 @@ class SearchTab(QWidget):
 
         # Technical score
         tech_layout = QHBoxLayout()
-        tech_layout.addWidget(QLabel("Technical:"))
+        tech_layout.addWidget(QLabel(t("search.label.technical")))
         self.technical_min = QDoubleSpinBox()
         self.technical_min.setRange(0.0, 100.0)
         self.technical_min.setValue(0.0)

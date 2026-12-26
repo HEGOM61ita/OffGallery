@@ -1706,12 +1706,12 @@ class ConfigTab(QWidget):
         # Preset buttons per formati comuni
         preset_layout = QHBoxLayout()
         
-        preset_basic_btn = QPushButton("📷 Basic")
+        preset_basic_btn = QPushButton(t("config.btn.preset_basic"))
         preset_basic_btn.setToolTip(t("config.tooltip.preset_basic"))
         preset_basic_btn.clicked.connect(self.set_basic_formats)
         preset_layout.addWidget(preset_basic_btn)
         
-        preset_extended_btn = QPushButton("🎯 Extended") 
+        preset_extended_btn = QPushButton(t("config.btn.preset_extended")) 
         preset_extended_btn.setToolTip(t("config.tooltip.preset_extended"))
         preset_extended_btn.clicked.connect(self.set_extended_formats)
         preset_layout.addWidget(preset_extended_btn)

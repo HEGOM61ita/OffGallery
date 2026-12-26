@@ -78,6 +78,13 @@ class ConfigDialog:
         if str(_plugin_dir.parent.parent) not in sys.path:
             sys.path.insert(0, str(_plugin_dir.parent.parent))
         from plugins.weather_context.weather_context import load_config, save_config
+        try:
+            from plugins.plugin_i18n import pt
+        except ImportError:
+            logger.warning("Vocabolario plugin non disponibile", exc_info=True)
+            def pt(key, **kwargs):
+                return key
+        self._pt = pt
 
         self._load_config  = load_config
         self._save_config  = save_config
@@ -86,7 +93,7 @@ class ConfigDialog:
         self._parent       = parent
 
         self._dlg = QDialog(parent)
-        self._dlg.setWindowTitle("Meteo — Configurazione")
+        self._dlg.setWindowTitle(pt("wc.title"))
         self._dlg.setModal(True)
         self._dlg.setMinimumWidth(440)
         self._dlg.setStyleSheet(_DARK_STYLE)
@@ -102,8 +109,8 @@ class ConfigDialog:
             return line
 
         # --- Cache SQLite ---
-        layout.addWidget(QLabel("<b>Cache meteo (SQLite)</b>"))
-        note = QLabel("La cache evita query duplicate all'API Open-Meteo per le stesse coordinate e data.")
+        layout.addWidget(QLabel(pt("wc.cache.title")))
+        note = QLabel(pt("wc.cache.note"))
         note.setWordWrap(True)
         note.setStyleSheet("font-size: 10px; color: #B0B0B0; font-style: italic;")
         layout.addWidget(note)
@@ -111,7 +118,7 @@ class ConfigDialog:
         default_cache = str(Path(__file__).parent / "data" / "weather_cache.db")
         self._cache_edit = QLineEdit(self._cfg.get("cache_db_path", "") or default_cache)
         cache_row.addWidget(self._cache_edit)
-        btn_cache = QPushButton("Sfoglia…")
+        btn_cache = QPushButton(pt("btn.browse"))
         btn_cache.setFixedWidth(80)
         btn_cache.clicked.connect(self._browse_cache)
         cache_row.addWidget(btn_cache)
@@ -119,27 +126,26 @@ class ConfigDialog:
         layout.addWidget(_sep())
 
         # --- Timeout ---
-        layout.addWidget(QLabel("<b>Timeout richieste (secondi)</b>"))
+        layout.addWidget(QLabel(pt("wc.timeout.title")))
         timeout_row = QHBoxLayout()
         self._timeout_spin = QSpinBox()
         self._timeout_spin.setRange(3, 120)
         self._timeout_spin.setValue(int(self._cfg.get("request_timeout", 10)))
         self._timeout_spin.setFixedWidth(80)
         timeout_row.addWidget(self._timeout_spin)
-        timeout_row.addWidget(QLabel("(default: 10 s)"))
+        timeout_row.addWidget(QLabel(pt("wc.timeout.hint")))
         timeout_row.addStretch()
         layout.addLayout(timeout_row)
         layout.addWidget(_sep())
 
         # --- Modalità elaborazione ---
-        layout.addWidget(QLabel("<b>Modalità elaborazione</b>"))
+        layout.addWidget(QLabel("<b>" + pt("mode.title") + "</b>"))
         self._mode_group = QButtonGroup(self._dlg)
         self._mode_group.setExclusive(True)
         modes = [
-            ("unprocessed", "Solo foto non ancora processate"),
-            ("all",         "Tutto il database"),
-            ("ids",         "Foto selezionate in Gallery"
-                            + (f"  ({count_gallery} foto)" if count_gallery >= 0 else "")),
+            ("unprocessed", pt("mode.unprocessed")),
+            ("all",         pt("mode.all")),
+            ("ids",         pt("mode.ids_count", n=count_gallery) if count_gallery >= 0 else pt("mode.ids")),
         ]
         for mode_id, label in modes:
             rb = QRadioButton(label)
@@ -161,7 +167,7 @@ class ConfigDialog:
 
     def _browse_cache(self):
         path, _ = self._QFileDialog.getSaveFileName(
-            self._dlg, "Percorso cache meteo", self._cache_edit.text(), "SQLite (*.db)"
+            self._dlg, self._pt("wc.dlg.browse"), self._cache_edit.text(), "SQLite (*.db)"
         )
         if path:
             self._cache_edit.setText(path)

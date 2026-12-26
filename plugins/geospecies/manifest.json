@@ -3,6 +3,7 @@
   "name": "GeoSpecies",
   "version": "1.0.0",
   "description": "Affina la classificazione BioCLIP usando solo le specie attese nella posizione GPS della foto. Riduce il campo di ricerca da 450k specie globali a un sottoinsieme geografico pertinente.",
+  "description_en": "Refines BioCLIP using only the species expected at the photo's GPS position. Narrows the search from 450k species worldwide to a relevant local subset.",
   "icon": "🌍",
   "author": "OffGallery",
   "license": "OffGallery Plugins License v1.0 — Proprietary, no redistribution",

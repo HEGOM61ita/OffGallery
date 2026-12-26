@@ -3,6 +3,7 @@
   "name": "Meteo",
   "version": "1.0.0",
   "description": "Aggiunge contesto meteo storico alle foto (Open-Meteo). Richiede connessione internet al momento dell'esecuzione.",
+  "description_en": "Adds historical weather to photos (Open-Meteo). Needs an internet connection while it runs.",
   "icon": "🌤",
   "author": "OffGallery",
   "license": "OffGallery Plugins License v1.0 — Proprietary, no redistribution",

@@ -3,6 +3,7 @@
   "name": "Contesto Prompt",
   "version": "1.0.0",
   "description": "Inietta un blocco CONTEXT personalizzato nel prompt vision per adattare le descrizioni al dominio dell'archivio fotografico.",
+  "description_en": "Adds a custom CONTEXT block to the vision prompt to tailor descriptions to the photo archive's subject.",
   "icon": "📋",
   "author": "OffGallery",
   "license": "OffGallery Plugins License v1.0 — Proprietary",

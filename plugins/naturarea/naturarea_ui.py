@@ -57,12 +57,10 @@ class ConfigDialog:
     Dialog di configurazione NaturArea.
 
     Sezioni:
-    - Percorso file sorgente WDPA (GeoJSON)
-    - Percorso database WDPA (SQLite output)
+    - Spiegazione: aree protette dall'API online UNEP-WCMC, habitat da ESA WorldCover
     - Directory cache tile ESA WorldCover
-    - Tolleranza GPS (metri)
+    - Tolleranza GPS (metri) e timeout API (secondi)
     - Modalità elaborazione
-    - Bottone Costruisci DB
 
     Richiede PyQt6 (importato lazy per non bloccare la modalità headless).
     """
@@ -74,7 +72,7 @@ class ConfigDialog:
         from PyQt6.QtWidgets import (
             QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
             QLineEdit, QFileDialog, QButtonGroup, QRadioButton,
-            QDialogButtonBox, QFrame, QMessageBox, QProgressBar,
+            QDialogButtonBox, QFrame, QSpinBox,
         )
         from PyQt6.QtCore import Qt
 
@@ -83,6 +81,13 @@ class ConfigDialog:
         if str(_plugin_dir.parent.parent) not in sys.path:
             sys.path.insert(0, str(_plugin_dir.parent.parent))
         from plugins.naturarea.naturarea import load_config, save_config
+        try:
+            from plugins.plugin_i18n import pt
+        except ImportError:
+            logger.warning("Vocabolario plugin non disponibile", exc_info=True)
+            def pt(key, **kwargs):
+                return key
+        self._pt = pt
 
         self._load_config  = load_config
         self._save_config  = save_config
@@ -92,7 +97,7 @@ class ConfigDialog:
 
         # ── Costruisce il dialog Qt ──────────────────────────────────────────
         self._dlg = QDialog(parent)
-        self._dlg.setWindowTitle("NaturArea — Configurazione")
+        self._dlg.setWindowTitle(pt("na.title"))
         self._dlg.setModal(True)
         self._dlg.setMinimumWidth(480)
         self._dlg.setStyleSheet(_DARK_STYLE)
@@ -107,63 +112,16 @@ class ConfigDialog:
             line.setStyleSheet("color: #3A3A3A;")
             return line
 
-        # --- File sorgente WDPA ---
-        layout.addWidget(QLabel("<b>File sorgente WDPA (GeoJSON)</b>"))
-        note = QLabel("Scarica manualmente da protectedplanet.net → WDPA → GeoJSON")
-        note.setStyleSheet("font-size: 10px; color: #B0B0B0; font-style: italic;")
-        layout.addWidget(note)
-        src_row = QHBoxLayout()
-        self._src_edit = QLineEdit(self._cfg.get("wdpa_source_path", ""))
-        src_row.addWidget(self._src_edit)
-        btn_src = QPushButton("Sfoglia…")
-        btn_src.setFixedWidth(80)
-        btn_src.clicked.connect(self._browse_source)
-        src_row.addWidget(btn_src)
-        layout.addLayout(src_row)
-        layout.addWidget(_sep())
-
-        # --- Percorso DB WDPA ---
-        layout.addWidget(QLabel("<b>Database WDPA (SQLite)</b>"))
-        db_row = QHBoxLayout()
-        default_db = str(Path(__file__).parent / "data" / "wdpa.db")
-        self._db_edit = QLineEdit(self._cfg.get("wdpa_db_path", default_db))
-        db_row.addWidget(self._db_edit)
-        btn_db = QPushButton("Sfoglia…")
-        btn_db.setFixedWidth(80)
-        btn_db.clicked.connect(self._browse_db)
-        db_row.addWidget(btn_db)
-        layout.addLayout(db_row)
-
-        # Bottone costruisci DB
-        self._btn_build = QPushButton("⚙  Costruisci database WDPA ora")
-        self._btn_build.setStyleSheet(
-            "QPushButton { background-color: #C88B2E; color: #1E1E1E; font-weight: bold; "
-            "border-radius: 4px; padding: 5px 12px; } "
-            "QPushButton:hover { background-color: #E0A84A; }"
-        )
-        self._btn_build.clicked.connect(self._build_db)
-        layout.addWidget(self._btn_build)
-
-        # Progress bar build DB (nascosta)
-        self._pb = QProgressBar()
-        self._pb.setTextVisible(False)
-        self._pb.setRange(0, 100)
-        self._pb.hide()
-        self._pb.setStyleSheet("""
-            QProgressBar { border: 1px solid #555; background: #2a2a2a; border-radius: 3px; max-height: 8px; }
-            QProgressBar::chunk { background: #C88B2E; border-radius: 2px; }
-        """)
-        layout.addWidget(self._pb)
-        self._lbl_build_status = QLabel("")
-        self._lbl_build_status.setStyleSheet("font-size: 10px; color: #E0A84A;")
-        self._lbl_build_status.hide()
-        layout.addWidget(self._lbl_build_status)
-
+        # --- Come funziona: aree protette dall'API online, habitat dalle mappe ESA ---
+        info = QLabel(pt("na.info"))
+        info.setWordWrap(True)
+        info.setStyleSheet("font-size: 11px; color: #B0B0B0;")
+        layout.addWidget(info)
         layout.addWidget(_sep())
 
         # --- Directory tile ESA ---
-        layout.addWidget(QLabel("<b>Cache tile ESA WorldCover</b>"))
-        esa_note = QLabel("Le tile GeoTIFF (~100 MB ciascuna) vengono scaricate automaticamente al primo utilizzo per area geografica.")
+        layout.addWidget(QLabel(pt("na.esa.title")))
+        esa_note = QLabel(pt("na.esa.note"))
         esa_note.setWordWrap(True)
         esa_note.setStyleSheet("font-size: 10px; color: #B0B0B0; font-style: italic;")
         layout.addWidget(esa_note)
@@ -171,33 +129,45 @@ class ConfigDialog:
         default_esa = str(Path(__file__).parent / "data" / "esa_tiles")
         self._esa_edit = QLineEdit(self._cfg.get("esa_tiles_dir", default_esa))
         esa_row.addWidget(self._esa_edit)
-        btn_esa = QPushButton("Sfoglia…")
+        btn_esa = QPushButton(pt("btn.browse"))
         btn_esa.setFixedWidth(80)
         btn_esa.clicked.connect(self._browse_esa)
         esa_row.addWidget(btn_esa)
         layout.addLayout(esa_row)
         layout.addWidget(_sep())
 
-        # --- Tolleranza GPS ---
-        layout.addWidget(QLabel("<b>Tolleranza GPS (metri)</b>"))
+        # --- Tolleranza GPS e timeout API ---
+        layout.addWidget(QLabel(pt("na.gps.title")))
         tol_row = QHBoxLayout()
-        self._tol_edit = QLineEdit(str(self._cfg.get("gps_tolerance_m", 50)))
-        self._tol_edit.setFixedWidth(80)
-        tol_row.addWidget(self._tol_edit)
-        tol_row.addWidget(QLabel("m  (default: 50)"))
+        self._tol_spin = QSpinBox()
+        self._tol_spin.setRange(0, 5000)
+        self._tol_spin.setValue(int(float(self._cfg.get("gps_tolerance_m", 50))))
+        self._tol_spin.setFixedWidth(80)
+        tol_row.addWidget(self._tol_spin)
+        tol_row.addWidget(QLabel(pt("na.gps.unit") + "  (default: 50)"))
         tol_row.addStretch()
         layout.addLayout(tol_row)
+
+        layout.addWidget(QLabel(pt("na.timeout.title")))
+        to_row = QHBoxLayout()
+        self._timeout_spin = QSpinBox()
+        self._timeout_spin.setRange(3, 120)
+        self._timeout_spin.setValue(int(self._cfg.get("api_timeout", 10)))
+        self._timeout_spin.setFixedWidth(80)
+        to_row.addWidget(self._timeout_spin)
+        to_row.addWidget(QLabel(pt("na.timeout.unit") + "  (default: 10)"))
+        to_row.addStretch()
+        layout.addLayout(to_row)
         layout.addWidget(_sep())
 
         # --- Modalità elaborazione ---
-        layout.addWidget(QLabel("<b>Modalità elaborazione</b>"))
+        layout.addWidget(QLabel("<b>" + pt("mode.title") + "</b>"))
         self._mode_group = QButtonGroup(self._dlg)
         self._mode_group.setExclusive(True)
         modes = [
-            ("unprocessed", "Solo foto non ancora processate"),
-            ("all",         "Tutto il database"),
-            ("ids",         f"Foto selezionate in Gallery"
-                            + (f"  ({count_gallery} foto)" if count_gallery >= 0 else "")),
+            ("unprocessed", pt("mode.unprocessed")),
+            ("all",         pt("mode.all")),
+            ("ids",         pt("mode.ids_count", n=count_gallery) if count_gallery >= 0 else pt("mode.ids")),
         ]
         for mode_id, label in modes:
             rb = QRadioButton(label)
@@ -217,88 +187,22 @@ class ConfigDialog:
 
         # Salva riferimenti Qt necessari a metodi successivi
         self._QFileDialog    = QFileDialog
-        self._QMessageBox    = QMessageBox
-        self._QProgressBar   = QProgressBar
 
     # ── Slot interfaccia ──────────────────────────────────────────────────────
-
-    def _browse_source(self):
-        path, _ = self._QFileDialog.getOpenFileName(
-            self._dlg, "Seleziona file GeoJSON WDPA", "", "GeoJSON (*.json *.geojson)"
-        )
-        if path:
-            self._src_edit.setText(path)
-
-    def _browse_db(self):
-        path, _ = self._QFileDialog.getSaveFileName(
-            self._dlg, "Percorso database WDPA", self._db_edit.text(), "SQLite (*.db)"
-        )
-        if path:
-            self._db_edit.setText(path)
 
     def _browse_esa(self):
         from PyQt6.QtWidgets import QFileDialog as QFD
         path = QFD.getExistingDirectory(
-            self._dlg, "Directory cache tile ESA WorldCover", self._esa_edit.text()
+            self._dlg, "ESA WorldCover", self._esa_edit.text()
         )
         if path:
             self._esa_edit.setText(path)
 
-    def _build_db(self):
-        """Avvia la costruzione del DB WDPA in un thread separato."""
-        import threading
-        self._save_current_config()
-        cfg = self._load_config()
-        src = cfg.get("wdpa_source_path", "")
-        if not src or not Path(src).exists():
-            self._QMessageBox.warning(
-                self._dlg, "NaturArea",
-                "Configura prima il percorso del file sorgente WDPA."
-            )
-            return
-
-        self._btn_build.setEnabled(False)
-        self._pb.setValue(0)
-        self._pb.show()
-        self._lbl_build_status.setText("Costruzione in corso...")
-        self._lbl_build_status.show()
-
-        def _worker():
-            try:
-                if str(Path(__file__).parent.parent.parent) not in sys.path:
-                    sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-                from plugins.naturarea.naturarea import download_and_build_database
-
-                def _prog(cur, tot):
-                    if tot > 0:
-                        pct = int(cur * 100 / tot)
-                        # Aggiorna GUI nel thread principale tramite QMetaObject non disponibile
-                        # qui — usiamo un flag semplice, il progress non è critico
-                        pass
-
-                download_and_build_database(
-                    progress_callback=_prog,
-                    status_callback=lambda s: None,
-                )
-                self._pb.hide()
-                self._lbl_build_status.setText("✅ Database costruito con successo")
-            except Exception as e:
-                self._pb.hide()
-                self._lbl_build_status.setText(f"❌ Errore: {e}")
-            finally:
-                self._btn_build.setEnabled(True)
-
-        threading.Thread(target=_worker, daemon=True).start()
-
     def _save_current_config(self):
         cfg = self._load_config()
-        cfg["wdpa_source_path"] = self._src_edit.text().strip()
-        cfg["wdpa_db_path"]     = self._db_edit.text().strip()
-        cfg["esa_tiles_dir"]    = self._esa_edit.text().strip()
-        try:
-            cfg["gps_tolerance_m"] = float(self._tol_edit.text().strip())
-        except ValueError:
-            cfg["gps_tolerance_m"] = 50.0
+        cfg["esa_tiles_dir"]   = self._esa_edit.text().strip()
+        cfg["gps_tolerance_m"] = float(self._tol_spin.value())
+        cfg["api_timeout"]     = int(self._timeout_spin.value())
         self._save_config(cfg)
 
     def _on_accept(self):

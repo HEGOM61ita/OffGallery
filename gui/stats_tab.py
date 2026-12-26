@@ -909,7 +909,7 @@ class StatsTab(QWidget):
         self.tab_widget.addTab(self._create_archivio_tab(),     t("statstab.tab.archive"))
         self.tab_widget.addTab(self._create_attrezzatura_tab(), t("statstab.tab.gear"))
         self.tab_widget.addTab(self._create_tecnica_tab(),      t("statstab.tab.technique"))
-        self.tab_widget.addTab(self._create_ritmo_tab(),        "📅 Pattern")
+        self.tab_widget.addTab(self._create_ritmo_tab(),        t("statstab.tab.rhythm"))
         layout.addWidget(self.tab_widget)
 
     # ------------------------------------------------------------------
@@ -975,7 +975,7 @@ class StatsTab(QWidget):
         rg_l.addWidget(self.rating_chart)
 
         # Color label
-        cg = QGroupBox("🏷️ Color Label")
+        cg = QGroupBox(t("statstab.group.color_label"))
         cg.setStyleSheet(self._groupbox_style())
         cg_l = QVBoxLayout(cg)
         self._color_labels = {}
@@ -1250,7 +1250,7 @@ class StatsTab(QWidget):
         self.exp_mode_chart.setMinimumHeight(180)
         exp_l.addWidget(self.exp_mode_chart)
 
-        drive_g = QGroupBox("📸 Drive Mode")
+        drive_g = QGroupBox(t("statstab.group.drive_mode"))
         drive_g.setStyleSheet(self._groupbox_style())
         drive_l = QVBoxLayout(drive_g)
         self.drive_chart = ProBarChart({}, COLORS['rosso'])

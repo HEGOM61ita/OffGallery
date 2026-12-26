@@ -29,6 +29,16 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 _PLUGIN_DIR = Path(__file__).resolve().parent
+if str(_PLUGIN_DIR.parent.parent) not in sys.path:
+    sys.path.insert(0, str(_PLUGIN_DIR.parent.parent))
+try:
+    from plugins.plugin_i18n import pt, _read_lang
+except ImportError:
+    def pt(key, **kwargs):
+        return key
+
+    def _read_lang():
+        return "it"
 
 _DARK_STYLE = """
 QDialog, QWidget { background-color: #2A2A2A; color: #E3E3E3; }
@@ -66,6 +76,208 @@ _BTN_AMBER = (
     "QPushButton:hover { background-color: #E0A84A; } "
     "QPushButton:disabled { background-color: #3A3A3A; color: #808080; }"
 )
+
+# Nomi inglesi dei paesi, mostrati quando l'interfaccia è in inglese
+_NATION_EN = {
+    "AD": "Andorra",
+    "AE": "United Arab Emirates",
+    "AF": "Afghanistan",
+    "AG": "Antigua and Barbuda",
+    "AL": "Albania",
+    "AM": "Armenia",
+    "AO": "Angola",
+    "AR": "Argentina",
+    "AT": "Austria",
+    "AU": "Australia",
+    "AZ": "Azerbaijan",
+    "BA": "Bosnia and Herzegovina",
+    "BB": "Barbados",
+    "BD": "Bangladesh",
+    "BE": "Belgium",
+    "BF": "Burkina Faso",
+    "BG": "Bulgaria",
+    "BH": "Bahrain",
+    "BI": "Burundi",
+    "BJ": "Benin",
+    "BN": "Brunei",
+    "BO": "Bolivia",
+    "BR": "Brazil",
+    "BS": "Bahamas",
+    "BT": "Bhutan",
+    "BW": "Botswana",
+    "BY": "Belarus",
+    "BZ": "Belize",
+    "CA": "Canada",
+    "CD": "DR Congo",
+    "CF": "Central African Republic",
+    "CG": "Congo",
+    "CH": "Switzerland",
+    "CI": "Côte d'Ivoire",
+    "CL": "Chile",
+    "CM": "Cameroon",
+    "CN": "China",
+    "CO": "Colombia",
+    "CR": "Costa Rica",
+    "CU": "Cuba",
+    "CV": "Cape Verde",
+    "CY": "Cyprus",
+    "CZ": "Czech Republic",
+    "DE": "Germany",
+    "DJ": "Djibouti",
+    "DK": "Denmark",
+    "DM": "Dominica",
+    "DO": "Dominican Republic",
+    "DZ": "Algeria",
+    "EC": "Ecuador",
+    "EE": "Estonia",
+    "EG": "Egypt",
+    "ER": "Eritrea",
+    "ES": "Spain",
+    "ET": "Ethiopia",
+    "FI": "Finland",
+    "FJ": "Fiji",
+    "FR": "France",
+    "GA": "Gabon",
+    "GB": "United Kingdom",
+    "GD": "Grenada",
+    "GE": "Georgia",
+    "GH": "Ghana",
+    "GM": "Gambia",
+    "GN": "Guinea",
+    "GQ": "Equatorial Guinea",
+    "GR": "Greece",
+    "GT": "Guatemala",
+    "GW": "Guinea-Bissau",
+    "GY": "Guyana",
+    "HN": "Honduras",
+    "HR": "Croatia",
+    "HT": "Haiti",
+    "HU": "Hungary",
+    "ID": "Indonesia",
+    "IE": "Ireland",
+    "IL": "Israel",
+    "IN": "India",
+    "IQ": "Iraq",
+    "IR": "Iran",
+    "IS": "Iceland",
+    "IT": "Italy",
+    "JM": "Jamaica",
+    "JO": "Jordan",
+    "JP": "Japan",
+    "KE": "Kenya",
+    "KG": "Kyrgyzstan",
+    "KH": "Cambodia",
+    "KI": "Kiribati",
+    "KM": "Comoros",
+    "KN": "Saint Kitts and Nevis",
+    "KP": "North Korea",
+    "KR": "South Korea",
+    "KW": "Kuwait",
+    "KZ": "Kazakhstan",
+    "LA": "Laos",
+    "LB": "Lebanon",
+    "LC": "Saint Lucia",
+    "LI": "Liechtenstein",
+    "LK": "Sri Lanka",
+    "LR": "Liberia",
+    "LS": "Lesotho",
+    "LT": "Lithuania",
+    "LU": "Luxembourg",
+    "LV": "Latvia",
+    "LY": "Libya",
+    "MA": "Morocco",
+    "MC": "Monaco",
+    "MD": "Moldova",
+    "ME": "Montenegro",
+    "MG": "Madagascar",
+    "MK": "North Macedonia",
+    "ML": "Mali",
+    "MM": "Myanmar",
+    "MN": "Mongolia",
+    "MR": "Mauritania",
+    "MT": "Malta",
+    "MU": "Mauritius",
+    "MV": "Maldives",
+    "MW": "Malawi",
+    "MX": "Mexico",
+    "MY": "Malaysia",
+    "MZ": "Mozambique",
+    "NA": "Namibia",
+    "NE": "Niger",
+    "NG": "Nigeria",
+    "NI": "Nicaragua",
+    "NL": "Netherlands",
+    "NO": "Norway",
+    "NP": "Nepal",
+    "NR": "Nauru",
+    "NZ": "New Zealand",
+    "OM": "Oman",
+    "PA": "Panama",
+    "PE": "Peru",
+    "PG": "Papua New Guinea",
+    "PH": "Philippines",
+    "PK": "Pakistan",
+    "PL": "Poland",
+    "PT": "Portugal",
+    "PW": "Palau",
+    "PY": "Paraguay",
+    "QA": "Qatar",
+    "RO": "Romania",
+    "RS": "Serbia",
+    "RU": "Russia",
+    "RW": "Rwanda",
+    "SA": "Saudi Arabia",
+    "SB": "Solomon Islands",
+    "SC": "Seychelles",
+    "SD": "Sudan",
+    "SE": "Sweden",
+    "SG": "Singapore",
+    "SI": "Slovenia",
+    "SK": "Slovakia",
+    "SL": "Sierra Leone",
+    "SM": "San Marino",
+    "SN": "Senegal",
+    "SO": "Somalia",
+    "SR": "Suriname",
+    "SS": "South Sudan",
+    "ST": "São Tomé and Príncipe",
+    "SV": "El Salvador",
+    "SY": "Syria",
+    "SZ": "Eswatini",
+    "TD": "Chad",
+    "TG": "Togo",
+    "TH": "Thailand",
+    "TJ": "Tajikistan",
+    "TL": "Timor-Leste",
+    "TM": "Turkmenistan",
+    "TN": "Tunisia",
+    "TO": "Tonga",
+    "TR": "Turkey",
+    "TT": "Trinidad and Tobago",
+    "TV": "Tuvalu",
+    "TZ": "Tanzania",
+    "UA": "Ukraine",
+    "UG": "Uganda",
+    "US": "United States",
+    "UY": "Uruguay",
+    "UZ": "Uzbekistan",
+    "VA": "Vatican City",
+    "VC": "Saint Vincent",
+    "VE": "Venezuela",
+    "VN": "Vietnam",
+    "VU": "Vanuatu",
+    "WS": "Samoa",
+    "XK": "Kosovo",
+    "YE": "Yemen",
+    "ZA": "South Africa",
+    "ZM": "Zambia",
+    "ZW": "Zimbabwe",
+}
+
+
+def _nation_name(code: str, it_name: str) -> str:
+    return _NATION_EN.get(code, it_name) if _read_lang() == "en" else it_name
+
 
 AVAILABLE_NATIONS = [
     ("AD", "Andorra"), ("AE", "Emirati Arabi"), ("AF", "Afghanistan"), ("AG", "Antigua e Barbuda"),
@@ -209,7 +421,7 @@ class ConfigDialog:
         self._bridge = _UiBridge()
 
         self._dlg = QDialog(parent)
-        self._dlg.setWindowTitle("GeoNames — Configurazione")
+        self._dlg.setWindowTitle(pt("gn.cfg.title"))
         self._dlg.setModal(True)
         self._dlg.setMinimumWidth(560)
         self._dlg.setMinimumHeight(680)
@@ -225,19 +437,13 @@ class ConfigDialog:
             count_total is not None and count_total >= 0 and
             count_unprocessed is not None and count_unprocessed >= 0
         ) else (count_processed if count_processed is not None and count_processed >= 0 else "—")
-        info = QLabel(f"Immagini senza GPS: {senza_gps}    •    Immagini con GPS: {con_gps_val}")
+        info = QLabel(pt("gn.cfg.counts", no_gps=senza_gps, gps=con_gps_val))
         info.setStyleSheet("font-size: 10px; color: #B0B0B0;")
         root.addWidget(info)
 
         # --- Checkbox modalità processing ---
-        self._chk_only_no_gps = QCheckBox(
-            "Solo immagini senza GPS — assegna la località configurata durante il processing"
-        )
-        self._chk_only_no_gps.setToolTip(
-            "Se attivo: durante il processing, le immagini prive di GPS ricevono automaticamente\n"
-            "la località selezionata qui sotto.\n"
-            "Se disattivo: il plugin effettua solo il reverse geocoding sulle immagini con GPS."
-        )
+        self._chk_only_no_gps = QCheckBox(pt("gn.cfg.only_no_gps"))
+        self._chk_only_no_gps.setToolTip(pt("gn.cfg.only_no_gps_tip"))
         self._chk_only_no_gps.setChecked(bool(self._cfg.get("only_no_gps", False)))
         self._chk_only_no_gps.toggled.connect(self._on_only_no_gps_changed)
         root.addWidget(self._chk_only_no_gps)
@@ -252,13 +458,10 @@ class ConfigDialog:
         scroll.setWidget(inner)
         root.addWidget(scroll, stretch=1)
 
-        grp_coords = QGroupBox("Coordinate dirette")
+        grp_coords = QGroupBox(pt("gn.cfg.coords_group"))
         lay_coords = QVBoxLayout(grp_coords)
         lay_coords.setSpacing(6)
-        note_coords = QLabel(
-            "Inserisci le coordinate della località da assegnare alle immagini senza GPS. "
-            "Questa località verrà usata automaticamente durante l'import."
-        )
+        note_coords = QLabel(pt("gn.cfg.coords_note"))
         note_coords.setWordWrap(True)
         note_coords.setStyleSheet("font-size: 10px; color: #B0B0B0;")
         lay_coords.addWidget(note_coords)
@@ -266,7 +469,7 @@ class ConfigDialog:
         last_loc = self._cfg.get("last_location", {}) or {}
 
         row_lat = QHBoxLayout()
-        row_lat.addWidget(QLabel("Latitudine"))
+        row_lat.addWidget(QLabel(pt("gn.cfg.lat")))
         self._spin_lat = QDoubleSpinBox()
         self._spin_lat.setRange(-90.0, 90.0)
         self._spin_lat.setDecimals(6)
@@ -278,7 +481,7 @@ class ConfigDialog:
         lay_coords.addLayout(row_lat)
 
         row_lon = QHBoxLayout()
-        row_lon.addWidget(QLabel("Longitudine"))
+        row_lon.addWidget(QLabel(pt("gn.cfg.lon")))
         self._spin_lon = QDoubleSpinBox()
         self._spin_lon.setRange(-180.0, 180.0)
         self._spin_lon.setDecimals(6)
@@ -290,7 +493,7 @@ class ConfigDialog:
         lay_coords.addLayout(row_lon)
 
         row_alt = QHBoxLayout()
-        row_alt.addWidget(QLabel("Altitudine (m)"))
+        row_alt.addWidget(QLabel(pt("gn.cfg.alt")))
         self._spin_alt = QDoubleSpinBox()
         self._spin_alt.setRange(-9999.0, 9000.0)
         self._spin_alt.setDecimals(1)
@@ -307,7 +510,7 @@ class ConfigDialog:
         self._lbl_coords_hier.setWordWrap(True)
         lay_coords.addWidget(self._lbl_coords_hier)
 
-        btn_verify = QPushButton("Verifica gerarchia")
+        btn_verify = QPushButton(pt("gn.cfg.verify"))
         btn_verify.setFixedWidth(150)
         btn_verify.clicked.connect(self._on_verify_coords)
         lay_coords.addWidget(btn_verify)
@@ -318,19 +521,16 @@ class ConfigDialog:
         layout.addWidget(grp_coords)
         self._grp_coords_widget = grp_coords
 
-        grp_search = QGroupBox("Ricerca per nome")
+        grp_search = QGroupBox(pt("gn.cfg.search_group"))
         lay_search = QVBoxLayout(grp_search)
         lay_search.setSpacing(6)
-        note_search = QLabel(
-            "Digita il nome di una località per cercarla nel database scaricato. "
-            "Seleziona un risultato per impostarlo come coordinata predefinita."
-        )
+        note_search = QLabel(pt("gn.cfg.search_note"))
         note_search.setWordWrap(True)
         note_search.setStyleSheet("font-size: 10px; color: #B0B0B0;")
         lay_search.addWidget(note_search)
 
         self._search_edit = QLineEdit()
-        self._search_edit.setPlaceholderText("Es.: Barumini, Firenze, Stintino...")
+        self._search_edit.setPlaceholderText(pt("gn.cfg.search_ph"))
         self._search_edit.textChanged.connect(self._on_search_text_changed)
         lay_search.addWidget(self._search_edit)
 
@@ -343,20 +543,17 @@ class ConfigDialog:
         self._lbl_search_status.setStyleSheet("font-size: 10px; color: #B0B0B0;")
         lay_search.addWidget(self._lbl_search_status)
 
-        btn_use = QPushButton("Usa selezionato")
+        btn_use = QPushButton(pt("gn.cfg.use_selected"))
         btn_use.setFixedWidth(140)
         btn_use.clicked.connect(lambda: self._on_search_select(None))
         lay_search.addWidget(btn_use)
         layout.addWidget(grp_search)
         self._grp_search_widget = grp_search
 
-        grp_nations = QGroupBox("Database per nazione")
+        grp_nations = QGroupBox(pt("gn.cfg.nations_group"))
         lay_nations = QVBoxLayout(grp_nations)
         lay_nations.setSpacing(6)
-        note_nations = QLabel(
-            "Seleziona una nazione e scarica i dati GeoNames (borghi, frazioni, città). "
-            "Il primo download include anche i dati base di paesi e regioni."
-        )
+        note_nations = QLabel(pt("gn.cfg.nations_note"))
         note_nations.setWordWrap(True)
         note_nations.setStyleSheet("font-size: 10px; color: #B0B0B0;")
         lay_nations.addWidget(note_nations)
@@ -366,7 +563,7 @@ class ConfigDialog:
         lay_nations.addWidget(self._combo_nation)
 
         row_dl = QHBoxLayout()
-        self._btn_download = QPushButton("Scarica nazione")
+        self._btn_download = QPushButton(pt("gn.cfg.download"))
         self._btn_download.setStyleSheet(_BTN_AMBER)
         self._btn_download.clicked.connect(self._on_download_nation)
         row_dl.addWidget(self._btn_download)
@@ -389,13 +586,10 @@ class ConfigDialog:
         lay_nations.addWidget(self._lbl_dl_status)
         layout.addWidget(grp_nations)
 
-        grp_dir = QGroupBox("Directory dati")
+        grp_dir = QGroupBox(pt("gn.cfg.dir_group"))
         lay_dir = QVBoxLayout(grp_dir)
         lay_dir.setSpacing(6)
-        note_dir = QLabel(
-            "Cartella dove vengono salvati i file GeoNames scaricati. "
-            "Default: cartella del plugin."
-        )
+        note_dir = QLabel(pt("gn.cfg.dir_note"))
         note_dir.setWordWrap(True)
         note_dir.setStyleSheet("font-size: 10px; color: #B0B0B0;")
         lay_dir.addWidget(note_dir)
@@ -406,7 +600,7 @@ class ConfigDialog:
             current_dir = str(_PLUGIN_DIR / "data")
         self._dir_edit = QLineEdit(str(current_dir))
         row_dir.addWidget(self._dir_edit)
-        btn_browse = QPushButton("Sfoglia")
+        btn_browse = QPushButton(pt("btn.browse"))
         btn_browse.setFixedWidth(80)
         btn_browse.clicked.connect(self._on_browse_dir)
         row_dir.addWidget(btn_browse)
@@ -448,7 +642,7 @@ class ConfigDialog:
         downloaded = set(self._cfg.get("downloaded_nations", []))
         for code, name in AVAILABLE_NATIONS:
             marker = " ✓" if code in downloaded else ""
-            self._combo_nation.addItem(f"{name} ({code}){marker}", userData=code)
+            self._combo_nation.addItem(f"{_nation_name(code, name)} ({code}){marker}", userData=code)
         try:
             idx = next(i for i in range(self._combo_nation.count()) if self._combo_nation.itemData(i) == "IT")
             self._combo_nation.setCurrentIndex(idx)
@@ -497,9 +691,9 @@ class ConfigDialog:
             if hier:
                 self._lbl_coords_hier.setText(f"→ {hier}")
             else:
-                self._lbl_coords_hier.setText("Nessuna gerarchia trovata (nazione non scaricata?)")
+                self._lbl_coords_hier.setText(pt("gn.cfg.no_hierarchy"))
         except Exception as e:
-            self._lbl_coords_hier.setText(f"Errore: {e}")
+            self._lbl_coords_hier.setText(pt("gn.cfg.error", e=e))
 
     def _on_search_text_changed(self, text: str) -> None:
         if self._search_timer:
@@ -522,9 +716,9 @@ class ConfigDialog:
             enricher = self._gn.GeoNamesEnricher(self._cfg)
             results = enricher.search_location(query.strip())
             if not results:
-                self._lbl_search_status.setText("Nessun risultato (nazione scaricata?)")
+                self._lbl_search_status.setText(pt("gn.cfg.no_results"))
                 return
-            self._lbl_search_status.setText(f"{len(results)} risultati")
+            self._lbl_search_status.setText(pt("gn.cfg.n_results", n=len(results)))
             for r in results:
                 parts = [r.get("name", "?")]
                 if r.get("admin1"):
@@ -536,7 +730,7 @@ class ConfigDialog:
                 self._search_list.addItem(item)
         except Exception as e:
             logger.exception("Errore ricerca")
-            self._lbl_search_status.setText(f"Errore ricerca: {e}")
+            self._lbl_search_status.setText(pt("gn.cfg.search_error", e=e))
 
     def _on_search_select(self, clicked_item=None) -> None:
         # Se chiamata da itemDoubleClicked usa l'item passato, altrimenti usa currentItem
@@ -575,7 +769,7 @@ class ConfigDialog:
         self._search_edit.clear()
         self._search_edit.blockSignals(False)
         self._search_list.clear()
-        self._lbl_search_status.setText(f"Selezionato: {selected_text}")
+        self._lbl_search_status.setText(pt("gn.cfg.selected", name=selected_text))
 
     def _on_download_nation(self) -> None:
         code = self._combo_nation.currentData()
@@ -584,7 +778,7 @@ class ConfigDialog:
         self._btn_download.setEnabled(False)
         self._pb_download.setValue(0)
         self._pb_download.show()
-        self._lbl_dl_status.setText(f"Download {code} in corso...")
+        self._lbl_dl_status.setText(pt("gn.cfg.downloading", code=code))
         self._lbl_dl_status.show()
         self._save_current_config()
 
@@ -613,17 +807,17 @@ class ConfigDialog:
     def _on_download_done(self, code: str) -> None:
         self._refresh_combo_markers()
         self._pb_download.setValue(100)
-        self._lbl_dl_status.setText(f"{code} scaricato con successo")
+        self._lbl_dl_status.setText(pt("gn.cfg.downloaded", code=code))
         self._update_dl_date_label()
         self._btn_download.setEnabled(True)
 
     def _on_download_error(self, msg: str) -> None:
-        self._lbl_dl_status.setText(f"Errore: {msg}")
+        self._lbl_dl_status.setText(pt("gn.cfg.error", e=msg))
         self._btn_download.setEnabled(True)
 
     def _on_browse_dir(self) -> None:
         path = self._QFileDialog.getExistingDirectory(
-            self._dlg, "Seleziona directory dati GeoNames", self._dir_edit.text()
+            self._dlg, pt("gn.cfg.pick_dir"), self._dir_edit.text()
         )
         if path:
             self._dir_edit.setText(path)
@@ -657,7 +851,7 @@ class ConfigDialog:
         if not code:
             return ""
         date = self._cfg.get(f"nation_download_date_{code}")
-        return f"Ultimo download: {date}" if date else "Non ancora scaricata"
+        return pt("gn.cfg.last_download", date=date) if date else pt("gn.cfg.not_downloaded")
 
     def _update_dl_date_label(self) -> None:
         if hasattr(self, "_lbl_dl_date"):

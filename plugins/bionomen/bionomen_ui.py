@@ -34,6 +34,32 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, QThread, pyqtSignal, QObject
 from PyQt6.QtGui import QFont
 
+# Testi dell'interfaccia: vocabolario dei plugin (plugins/plugin_i18n.py)
+_APP_ROOT = Path(__file__).resolve().parent.parent.parent
+if str(_APP_ROOT) not in sys.path:
+    sys.path.insert(0, str(_APP_ROOT))
+try:
+    from plugins.plugin_i18n import pt, _read_lang
+except ImportError:
+    def pt(key, **kwargs):
+        return key
+
+    def _read_lang():
+        return "it"
+
+
+def _taxon_label(taxon_id: str, fallback: str) -> str:
+    """Nome del gruppo nella lingua dell'interfaccia (es. "Aves (Uccelli)" / "Aves (Birds)")."""
+    txt = pt(f"bn.taxon.{taxon_id}")
+    return fallback if txt == f"bn.taxon.{taxon_id}" else txt
+
+
+def _num(n: int) -> str:
+    """Numero con il separatore delle migliaia della lingua dell'interfaccia."""
+    s = f"{n:,}"
+    return s if _read_lang() == "en" else s.replace(",", ".")
+
+
 
 # Lingue selezionabili per il nome comune (ISO 639-1 → etichetta).
 # "auto" = eredita dalla lingua interfaccia OffGallery (llm_output_language).
@@ -91,21 +117,30 @@ def _hours_estimate(taxon: str) -> str:
     except Exception:
         logger.warning("BioNomen: stima durata non disponibile per %s",
                        taxon, exc_info=True)
-        return "molte ore"
+        return pt("bn.time.many_hours")
     if not n:
-        return "molte ore"
+        return pt("bn.time.many_hours")
     hours = n / _SPECIES_PER_SEC / 3600
     if hours >= 24:
-        return f"{hours / 24:.0f} giorni"
+        return pt("bn.time.days", n=f"{hours / 24:.0f}")
     if hours >= 1:
-        return f"{hours:.0f} ore"
-    return f"{hours * 60:.0f} minuti"
+        return pt("bn.time.hours", n=f"{hours:.0f}")
+    return pt("bn.time.minutes", n=f"{hours * 60:.0f}")
 
 
 def _country_label(iso2: str, title: str) -> str:
-    """Nome del paese in italiano se noto, altrimenti quello inglese di GBIF."""
+    """Nome del paese in italiano se noto (interfaccia italiana), altrimenti quello inglese di GBIF."""
+    if _read_lang() == "en":
+        return _COUNTRY_EN_FALLBACK.get(iso2, title) if title == _COUNTRY_IT.get(iso2) else title
     return _COUNTRY_IT.get(iso2, title)
 
+
+# Nomi inglesi dei paesi di riserva (usati solo se GBIF non risponde e non c'è cache)
+_COUNTRY_EN_FALLBACK = {
+    "IT": "Italy", "FR": "France", "ES": "Spain", "DE": "Germany", "CH": "Switzerland",
+    "AT": "Austria", "GB": "United Kingdom", "PT": "Portugal", "GR": "Greece",
+    "SI": "Slovenia", "HR": "Croatia", "US": "United States",
+}
 
 _country_cache = None
 
@@ -158,7 +193,7 @@ def _country_list():
 
 
 _LANGUAGE_CHOICES = [
-    ("auto", "Auto (segue interfaccia)"),
+    ("auto", None),   # etichetta dal vocabolario: dipende dalla lingua
     ("it",   "Italiano"),
     ("en",   "English"),
     ("de",   "Deutsch"),
@@ -348,7 +383,7 @@ class _CountryPickerDialog(QDialog):
 
     def __init__(self, selected, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("BioNomen — scegli i paesi")
+        self.setWindowTitle(pt("bn.countries.title"))
         self.setStyleSheet(_DARK_STYLE)
         self.setMinimumSize(360, 460)
         self._checks = {}
@@ -357,13 +392,13 @@ class _CountryPickerDialog(QDialog):
         layout.setContentsMargins(16, 16, 16, 16)
         layout.setSpacing(10)
 
-        hint = QLabel("I paesi selezionati si sommano a quelli già scaricati.")
+        hint = QLabel(pt("bn.countries.hint"))
         hint.setWordWrap(True)
         hint.setStyleSheet("color: #8A8A8A; font-size: 11px;")
         layout.addWidget(hint)
 
         self._search = QLineEdit()
-        self._search.setPlaceholderText("Cerca paese…")
+        self._search.setPlaceholderText(pt("bn.countries.search"))
         self._search.setStyleSheet(
             "background: #1E1E1E; color: #E3E3E3; border: 1px solid #3A3A3A; "
             "border-radius: 3px; padding: 3px 6px;"
@@ -408,8 +443,8 @@ class _CountryPickerDialog(QDialog):
         btn_box = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Cancel | QDialogButtonBox.StandardButton.Save
         )
-        btn_box.button(QDialogButtonBox.StandardButton.Save).setText("Salva")
-        btn_box.button(QDialogButtonBox.StandardButton.Cancel).setText("Annulla")
+        btn_box.button(QDialogButtonBox.StandardButton.Save).setText(pt("btn.save"))
+        btn_box.button(QDialogButtonBox.StandardButton.Cancel).setText(pt("btn.cancel"))
         btn_box.accepted.connect(self.accept)
         btn_box.rejected.connect(self.reject)
         layout.addWidget(btn_box)
@@ -441,7 +476,7 @@ class ConfigDialog(QDialog):
                  count_gallery: int = -1,
                  parent=None):
         super().__init__(parent)
-        self.setWindowTitle("BioNomen — Configurazione")
+        self.setWindowTitle(pt("bn.cfg.title"))
         self.setModal(True)
         self.setMinimumWidth(420)
         self.setStyleSheet(_DARK_STYLE)
@@ -470,7 +505,7 @@ class ConfigDialog(QDialog):
         _sep = lambda: self._make_sep()
 
         # --- Sezione Taxa ---
-        taxa_label = QLabel("Taxa da scaricare")
+        taxa_label = QLabel(pt("bn.cfg.taxa"))
         taxa_label.setStyleSheet("font-weight: bold; font-size: 12px;")
         layout.addWidget(taxa_label)
 
@@ -492,7 +527,7 @@ class ConfigDialog(QDialog):
         col_right = QVBoxLayout()
         mid = (len(taxa_items) + 1) // 2
         for i, (taxon_id, info) in enumerate(taxa_items):
-            cb = QCheckBox(info["label"])
+            cb = QCheckBox(_taxon_label(taxon_id, info["label"]))
             cb.setChecked(taxon_id in enabled)
             self._taxa_checks[taxon_id] = cb
 
@@ -502,12 +537,13 @@ class ConfigDialog(QDialog):
 
             rep = report.get(taxon_id)
             if rep:
+                detail = rep.get("detail_en") if _read_lang() == "en" and rep.get("detail_en") else rep["detail"]
                 if rep["status"] == "ok":
-                    txt, color = f"✓ {rep['detail']}", "#5FAF5F"
+                    txt, color = f"✓ {detail}", "#5FAF5F"
                 elif rep["status"] == "incomplete":
-                    txt, color = f"⚠ {rep['detail']}", "#E0A84A"
+                    txt, color = f"⚠ {detail}", "#E0A84A"
                 else:
-                    txt, color = "— non scaricato", "#8A8A8A"
+                    txt, color = pt("bn.cfg.not_downloaded"), "#8A8A8A"
                 state = QLabel(txt)
                 state.setStyleSheet(f"color: {color}; font-size: 11px;")
                 row.addWidget(state)
@@ -524,16 +560,11 @@ class ConfigDialog(QDialog):
         # nel mondo ma 24.698 osservate in Italia, plantae 446.842 contro 16.020.
         # Per gli altri (9.815-21.100) il mondiale si scarica in pochi minuti e un
         # filtro qui sarebbe solo un bottone in più senza guadagno.
-        geo_label = QLabel("Copertura geografica")
+        geo_label = QLabel(pt("bn.cfg.geo"))
         geo_label.setStyleSheet("font-weight: bold; font-size: 12px;")
         layout.addWidget(geo_label)
 
-        geo_hint = QLabel(
-            "Insetti e piante contano milioni di specie in tutto il mondo. "
-            "Limitandoli ad alcuni paesi il download passa da giorni a minuti. "
-            "I paesi si possono aggiungere in seguito: i nuovi nomi si sommano a "
-            "quelli già scaricati."
-        )
+        geo_hint = QLabel(pt("bn.cfg.geo_hint"))
         geo_hint.setWordWrap(True)
         geo_hint.setStyleSheet("color: #8A8A8A; font-size: 11px;")
         layout.addWidget(geo_hint)
@@ -547,23 +578,20 @@ class ConfigDialog(QDialog):
             row = QHBoxLayout()
             row.setContentsMargins(0, 0, 0, 0)
 
-            name = QLabel(info["label"])
+            name = QLabel(_taxon_label(taxon_id, info["label"]))
             name.setFixedWidth(150)
             row.addWidget(name)
 
             edit = QLineEdit(", ".join(cfg_countries.get(taxon_id, []) or []))
-            edit.setPlaceholderText("vuoto = tutto il mondo (lento)")
+            edit.setPlaceholderText(pt("bn.cfg.geo_ph"))
             edit.setStyleSheet(
                 "background: #1E1E1E; color: #E3E3E3; border: 1px solid #3A3A3A; "
                 "border-radius: 3px; padding: 3px 6px;"
             )
-            edit.setToolTip(
-                "Codici paese ISO separati da virgola, es: IT, FR, ES.\n"
-                "Vuoto = scarica tutte le specie del mondo."
-            )
+            edit.setToolTip(pt("bn.cfg.geo_tip"))
             row.addWidget(edit, stretch=1)
 
-            btn = QPushButton("Scegli…")
+            btn = QPushButton(pt("bn.cfg.choose"))
             btn.setFixedWidth(80)
             btn.clicked.connect(lambda _, t=taxon_id: self._pick_countries(t))
             row.addWidget(btn)
@@ -576,7 +604,7 @@ class ConfigDialog(QDialog):
                 logger.warning("BioNomen: lettura paesi DB fallita per %s",
                                taxon_id, exc_info=True)
                 done = []
-            state = QLabel("già scaricati: " + (", ".join(done) if done else "—"))
+            state = QLabel(pt("bn.cfg.already", list=(", ".join(done) if done else "—")))
             state.setStyleSheet("color: #5FAF5F; font-size: 11px;" if done
                                 else "color: #8A8A8A; font-size: 11px;")
             row.addWidget(state)
@@ -587,7 +615,7 @@ class ConfigDialog(QDialog):
         layout.addWidget(_sep())
 
         # --- Sezione Directory dati ---
-        dir_label = QLabel("Directory database")
+        dir_label = QLabel(pt("bn.cfg.dir"))
         dir_label.setStyleSheet("font-weight: bold; font-size: 12px;")
         layout.addWidget(dir_label)
 
@@ -599,7 +627,7 @@ class ConfigDialog(QDialog):
         )
         dir_row.addWidget(self._dir_edit)
 
-        btn_browse = QPushButton("Sfoglia…")
+        btn_browse = QPushButton(pt("btn.browse"))
         btn_browse.setFixedWidth(80)
         btn_browse.clicked.connect(self._browse_dir)
         dir_row.addWidget(btn_browse)
@@ -608,7 +636,7 @@ class ConfigDialog(QDialog):
         layout.addWidget(_sep())
 
         # --- Sezione Modalità elaborazione ---
-        mode_label = QLabel("Modalità elaborazione")
+        mode_label = QLabel(pt("mode.title"))
         mode_label.setStyleSheet("font-weight: bold; font-size: 12px;")
         layout.addWidget(mode_label)
 
@@ -616,17 +644,17 @@ class ConfigDialog(QDialog):
         self._mode_group = QButtonGroup(self)
         self._mode_group.setExclusive(True)
 
-        lbl_unprocessed = "Solo foto non ancora processate"
-        lbl_all = "Tutto il database"
-        lbl_gallery = "Foto selezionate in Gallery"
-        lbl_directory = "Scegli directory…"
+        lbl_unprocessed = pt("mode.unprocessed")
+        lbl_all = pt("mode.all")
+        lbl_gallery = pt("mode.ids")
+        lbl_directory = pt("bn.cfg.mode_dir")
 
         if self._count_unprocessed >= 0:
-            lbl_unprocessed += f"  ({self._count_unprocessed:,} foto)".replace(",", ".")
+            lbl_unprocessed += "  " + pt("bn.cfg.n_photos", n=_num(self._count_unprocessed))
         if self._count_total >= 0:
-            lbl_all += f"  ({self._count_total:,} foto)".replace(",", ".")
+            lbl_all += "  " + pt("bn.cfg.n_photos", n=_num(self._count_total))
         if self._count_gallery >= 0:
-            lbl_gallery += f"  ({self._count_gallery:,} selezionate)".replace(",", ".")
+            lbl_gallery += "  " + pt("bn.cfg.n_selected", n=_num(self._count_gallery))
 
         self.cb_unprocessed = QCheckBox(lbl_unprocessed)
         self.cb_all         = QCheckBox(lbl_all)
@@ -649,21 +677,21 @@ class ConfigDialog(QDialog):
         layout.addWidget(_sep())
 
         # --- Sezione Opzioni ---
-        opt_label = QLabel("Opzioni")
+        opt_label = QLabel(pt("bn.cfg.options"))
         opt_label.setStyleSheet("font-weight: bold; font-size: 12px;")
         layout.addWidget(opt_label)
 
-        self.cb_online = QCheckBox("Ricerca online (GBIF, Wikipedia, iNaturalist, Wikidata)")
+        self.cb_online = QCheckBox(pt("bn.cfg.online"))
         self.cb_online.setChecked(self._cfg.get("online_lookup", True))
         layout.addWidget(self.cb_online)
 
         # Selettore lingua nome comune — indipendente dalla lingua dei testi LLM.
         # Permette es. "descrizioni in italiano + nome comune in inglese".
         lang_row = QHBoxLayout()
-        lang_row.addWidget(QLabel("Lingua nome comune:"))
+        lang_row.addWidget(QLabel(pt("bn.cfg.lang")))
         self.combo_language = QComboBox()
         for code, label in _LANGUAGE_CHOICES:
-            self.combo_language.addItem(label, code)
+            self.combo_language.addItem(label or pt("bn.cfg.lang_auto"), code)
         _cur_mode = self._cfg.get("language_mode", "auto")
         _idx = self.combo_language.findData(_cur_mode)
         self.combo_language.setCurrentIndex(_idx if _idx >= 0 else 0)
@@ -676,8 +704,8 @@ class ConfigDialog(QDialog):
         btn_box = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Cancel | QDialogButtonBox.StandardButton.Save
         )
-        btn_box.button(QDialogButtonBox.StandardButton.Save).setText("Salva")
-        btn_box.button(QDialogButtonBox.StandardButton.Cancel).setText("Annulla")
+        btn_box.button(QDialogButtonBox.StandardButton.Save).setText(pt("btn.save"))
+        btn_box.button(QDialogButtonBox.StandardButton.Cancel).setText(pt("btn.cancel"))
         btn_box.accepted.connect(self._on_accept)
         btn_box.rejected.connect(self.reject)
         layout.addWidget(btn_box)
@@ -700,7 +728,7 @@ class ConfigDialog(QDialog):
 
     def _browse_dir(self):
         current = self._dir_edit.text() or str(Path(__file__).parent / "data")
-        chosen = QFileDialog.getExistingDirectory(self, "Seleziona directory database", current)
+        chosen = QFileDialog.getExistingDirectory(self, pt("bn.cfg.pick_dir"), current)
         if chosen:
             self._dir_edit.setText(chosen)
 
@@ -709,7 +737,7 @@ class ConfigDialog(QDialog):
         import bionomen
         taxa_enabled = [tid for tid, cb in self._taxa_checks.items() if cb.isChecked()]
         if not taxa_enabled:
-            QMessageBox.warning(self, "BioNomen", "Seleziona almeno un taxon.")
+            QMessageBox.warning(self, "BioNomen", pt("bn.cfg.need_taxon"))
             return
         self._cfg["taxa_enabled"] = taxa_enabled
         self._cfg["data_dir"] = self._dir_edit.text().strip()
@@ -727,9 +755,9 @@ class ConfigDialog(QDialog):
             if bad:
                 QMessageBox.warning(
                     self, "BioNomen",
-                    f"Codici paese non validi per {bionomen.TAXA[taxon_id]['label']}: "
-                    f"{', '.join(bad)}.\n\nUsare i codici ISO a due lettere "
-                    f"(es. IT, FR, ES) o il bottone «Scegli…»."
+                    pt("bn.cfg.bad_codes",
+                       taxon=_taxon_label(taxon_id, bionomen.TAXA[taxon_id]['label']),
+                       codes=", ".join(bad))
                 )
                 return
             if codes:
@@ -743,30 +771,19 @@ class ConfigDialog(QDialog):
                  if t in taxa_enabled and not taxa_countries.get(t)]
         if heavy and not self._confirmed_worldwide:
             names = "\n".join(
-                f"  • {bionomen.TAXA[t]['label']}: "
-                f"{bionomen._SPECIES_TOTAL_GBIF.get(t, 0):,} specie"
-                f" (~{_hours_estimate(t)})".replace(",", ".")
+                f"  • {_taxon_label(t, bionomen.TAXA[t]['label'])}: "
+                + pt("bn.cfg.n_species", n=_num(bionomen._SPECIES_TOTAL_GBIF.get(t, 0)))
+                + f" (~{_hours_estimate(t)})"
                 for t in heavy
             )
             box = QMessageBox(self)
-            box.setWindowTitle("BioNomen — download mondiale")
+            box.setWindowTitle(pt("bn.world.title"))
             box.setIcon(QMessageBox.Icon.Question)
-            box.setText(
-                "Stai per scaricare tutte le specie del mondo per:\n\n"
-                f"{names}\n\n"
-                "È un'operazione molto lunga, e la maggior parte di queste specie "
-                "non ha un nome comune in nessuna lingua.\n\n"
-                "Indicando uno o più paesi in «Copertura geografica» il download "
-                "richiede una frazione del tempo (es. Insecta in Italia: 24.698 "
-                "specie invece di 1.105.104), e i paesi si possono aggiungere in "
-                "seguito.\n\n"
-                "Procedere comunque con il download mondiale?"
-            )
-            # I bottoni standard di Qt sarebbero "Yes"/"No" in inglese: il resto
-            # del plugin è in italiano.
-            btn_yes = box.addButton("Scarica tutto il mondo",
+            box.setText(pt("bn.world.text", names=names))
+            # Bottoni con testo esplicito (i "Yes"/"No" standard di Qt non dicono cosa succede)
+            btn_yes = box.addButton(pt("bn.world.yes"),
                                     QMessageBox.ButtonRole.AcceptRole)
-            box.addButton("Torna indietro", QMessageBox.ButtonRole.RejectRole)
+            box.addButton(pt("bn.world.back"), QMessageBox.ButtonRole.RejectRole)
             box.setDefaultButton(box.buttons()[-1])
             box.exec()
             if box.clickedButton() is not btn_yes:
@@ -807,7 +824,7 @@ class BioNomenWindow(QMainWindow):
         self._worker = None
         self._total = 0
 
-        self.setWindowTitle("BioNomen — elaborazione")
+        self.setWindowTitle(pt("bn.run.title"))
         self.setMinimumSize(520, 160)
         self.resize(580, 180)
         self.setStyleSheet(_DARK_STYLE)
@@ -831,11 +848,11 @@ class BioNomenWindow(QMainWindow):
 
         # === Intestazione minimale ===
         header_layout = QHBoxLayout()
-        title_label = QLabel("🔤 BioNomen — elaborazione in corso")
+        title_label = QLabel(pt("bn.run.header"))
         title_label.setStyleSheet("font-size: 13px; font-weight: bold; color: #E0A84A;")
         header_layout.addWidget(title_label)
 
-        self.btn_start = QPushButton("⏹ Interrompi")
+        self.btn_start = QPushButton(pt("bn.run.stop"))
         self.btn_start.setFixedWidth(110)
         self.btn_start.clicked.connect(self._on_start_stop)
         header_layout.addWidget(self.btn_start)
@@ -874,7 +891,7 @@ class BioNomenWindow(QMainWindow):
         if self._worker and self._worker.isRunning():
             self._worker.stop()
             self.btn_start.setEnabled(False)
-            self.lbl_status.setText("Interruzione in corso...")
+            self.lbl_status.setText(pt("bn.run.stopping"))
 
     def _start_processing(self):
         """Avvia l'elaborazione delle immagini in background."""
@@ -883,7 +900,7 @@ class BioNomenWindow(QMainWindow):
         self.progress_bar.show()
         self.lbl_counter.setText("0 / 0")
         self.lbl_counter.show()
-        self.lbl_status.setText("Elaborazione in corso...")
+        self.lbl_status.setText(pt("bn.run.running"))
         self._total = 0
 
         self._worker = ProcessWorker(
@@ -912,22 +929,22 @@ class BioNomenWindow(QMainWindow):
     def _on_summary(self, total: int, matched: int, not_matched: int):
         """Riceve il riepilogo finale."""
         self.lbl_status.setText(
-            f"Completate {total}  ✓ {matched} con nome  ✗ {not_matched} senza"
+            pt("bn.run.summary", total=total, matched=matched, not_matched=not_matched)
         )
 
     def _on_process_finished(self):
         """Chiamato al completamento dell'elaborazione."""
         self.btn_start.setEnabled(False)  # non serve più — la finestra può essere chiusa
         self.progress_bar.setValue(100)
-        if self.lbl_status.text() == "Elaborazione in corso...":
-            self.lbl_status.setText("Elaborazione completata.")
+        if self.lbl_status.text() == pt("bn.run.running"):
+            self.lbl_status.setText(pt("bn.run.done"))
         self._worker = None
 
     def _on_worker_error(self, error_msg: str):
         """Gestisce errori dal worker."""
         self.progress_bar.hide()
         self.lbl_counter.hide()
-        self.lbl_status.setText(f"Errore: {error_msg}")
+        self.lbl_status.setText(pt("bn.run.error", e=error_msg))
         self._worker = None
         logger.error(f"Worker error: {error_msg}")
 

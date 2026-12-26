@@ -496,7 +496,7 @@ class DownloadDialog:
     def _make_leaf(self, name: str, bbox: tuple, n_cells):
         from PyQt6.QtWidgets import QTreeWidgetItem
         from PyQt6.QtCore import Qt
-        label = f"{name}  ({n_cells} celle)"
+        label = pt("gs.n_cells", name=name, n=n_cells)
         item = QTreeWidgetItem([label])
         item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
         item.setCheckState(0, Qt.CheckState.Unchecked)
@@ -576,7 +576,7 @@ class DownloadDialog:
                 from plugins.geospecies.geospecies import download_zone, cells_for_node
                 for bbox in self._zones:
                     if self._abort.is_set():
-                        self.status.emit("⚠ Download interrotto.")
+                        self.status.emit(pt("gs.download_aborted"))
                         break
                     n_cells = len(cells_for_node(bbox))
                     for taxon in self._taxa:

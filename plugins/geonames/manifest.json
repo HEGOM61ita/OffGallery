@@ -3,6 +3,7 @@
   "name": "GeoNames",
   "version": "1.0.0",
   "description": "Geolocalizzazione precisa: assegna coordinate GPS e gerarchia geografica a immagini sprovviste, o ricalcola la gerarchia con precisione su milioni di luoghi. Sostituisce il motore builtin.",
+  "description_en": "Precise geolocation: assigns GPS coordinates and the place hierarchy to images without them, or recalculates the hierarchy across millions of places. Replaces the built-in engine.",
   "icon": "📍",
   "author": "OffGallery",
   "license": "OffGallery Plugins License v1.0 — Proprietary, no redistribution",

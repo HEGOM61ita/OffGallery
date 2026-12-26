@@ -708,7 +708,7 @@ class ImageCard(QFrame):
 
         except Exception as e:
             logger.debug(f"Errore _load_thumbnail: {e}")
-            self.thumbnail_label.setText("❌\nError")
+            self.thumbnail_label.setText(t("widgets.thumb.error"))
 
     def _on_thumb_loaded(self, data: bytes):
         """Riceve bytes dal worker thread (già 150px), crea QPixmap nel main thread."""
@@ -2174,7 +2174,7 @@ class ImageCard(QFrame):
         self.filename_label.setStyleSheet(
             f"font-size: 11px; color: {COLORS['ambra']}; font-weight: bold;"
         )
-        self.filename_label.setText(f"🎨 EDITING: {self.image_data.get('filename', 'Unknown')}")
+        self.filename_label.setText(t("widgets.label.editing", name=self.image_data.get('filename', '?')))
         
         # Crea e avvia monitor
         self.process_monitor = ProcessMonitor(process, self.filepath, original_mtime, original_xmp_mtime)

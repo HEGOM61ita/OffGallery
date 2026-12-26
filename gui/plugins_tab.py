@@ -36,7 +36,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, QThread, pyqtSignal, QTimer
 
 from utils.paths import get_app_dir
-from i18n import t
+from i18n import t, current_language
 
 logger = logging.getLogger(__name__)
 
@@ -71,6 +71,13 @@ _PB_STYLE = """
         border-radius: 2px;
     }
 """
+
+
+def _manifest_description(manifest: dict) -> str:
+    """Descrizione del plugin nella lingua dell'interfaccia (description_en se l'app è in inglese)."""
+    if current_language() == "en" and manifest.get("description_en"):
+        return manifest["description_en"]
+    return manifest.get("description", "")
 
 
 class StdoutReaderThread(QThread):
@@ -281,7 +288,7 @@ class PluginCard(QFrame):
 
         name = self._manifest.get("name", "Plugin")
         version = self._manifest.get("version", "")
-        description = self._manifest.get("description", "")
+        description = _manifest_description(self._manifest)
         icon = self._manifest.get("icon", "🧩")
 
         lbl_name = QLabel(f"{icon} {name}  v{version}")
@@ -1337,7 +1344,7 @@ class PromptContextPluginCard(QFrame):
         icon    = self._manifest.get('icon', '📋')
         name    = self._manifest.get('name', 'Contesto Prompt')
         version = self._manifest.get('version', '')
-        desc    = self._manifest.get('description', '')
+        desc    = _manifest_description(self._manifest)
 
         lbl_name = QLabel(f"{icon} {name}  v{version}")
         lbl_name.setStyleSheet(
@@ -1471,7 +1478,7 @@ class LLMPluginCard(QFrame):
 
         name = self._manifest.get("name", "Plugin LLM")
         version = self._manifest.get("version", "")
-        description = self._manifest.get("description", "")
+        description = _manifest_description(self._manifest)
 
         lbl_name = QLabel(f"🔌 {name}  v{version}")
         lbl_name.setStyleSheet(

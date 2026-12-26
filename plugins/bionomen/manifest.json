@@ -3,6 +3,7 @@
   "name": "BioNomen",
   "version": "1.0.0",
   "description": "Arricchisce tag con nomi comuni biologici da GBIF",
+  "description_en": "Adds common species names to tags, from GBIF data.",
   "icon": "🔤",
   "author": "OffGallery",
   "license": "OffGallery Plugins License v1.0 — Proprietary, no redistribution",

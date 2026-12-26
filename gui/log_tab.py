@@ -143,7 +143,7 @@ class LogTab(QWidget):
             header_layout.addWidget(cb)
         
         # Bottone clear
-        clear_btn = QPushButton("🗑️ Clear")
+        clear_btn = QPushButton(t("log.btn.clear"))
         clear_btn.setFixedSize(80, 30)
         clear_btn.setStyleSheet(f"""
             QPushButton {{
