@@ -197,7 +197,6 @@ def _jpg_con_sidecar(cartella: Path, xmp: str) -> Path:
     return foto
 
 
-@da_correggere(passo=3)
 @richiede_exiftool
 def test_elaborazione_importa_i_rami(rp, tmp_path):
     foto = _jpg_con_sidecar(tmp_path, XMP_LIGHTROOM)
@@ -205,12 +204,62 @@ def test_elaborazione_importa_i_rami(rp, tmp_path):
     assert set(tags) == ATTESI_LIGHTROOM
 
 
-@da_correggere(passo=3)
-def test_gallery_importa_i_rami():
-    """'Importa da XMP' della Gallery: stesso risultato dell'elaborazione."""
+@pytest.fixture
+def exiftool_nel_path(monkeypatch):
+    """Gallery ed Export chiamano "exiftool" per nome: serve la cartella dell'app nel PATH."""
+    if _EXIFTOOL is None:
+        pytest.skip("ExifTool non disponibile")
+    monkeypatch.setenv("PATH", os.pathsep.join(
+        [str(ROOT), str(Path(_EXIFTOOL).parent), os.environ.get("PATH", "")]))
+    monkeypatch.chdir(ROOT)
+
+
+def test_gallery_importa_i_rami(exiftool_nel_path, tmp_path):
+    """'Importa da XMP' della Gallery: lettura vera del file, stessa regola dell'elaborazione."""
     from gui.gallery_widgets import ImageCard
-    tags, _desc, _title = ImageCard._extract_xmp_fields(None, _dati_xmp(LR_SUBJECT, LR_HIER))
-    assert tags == ATTESI_LIGHTROOM
+    foto = _jpg_con_sidecar(tmp_path, XMP_LIGHTROOM)
+    lettore = types.SimpleNamespace(
+        _read_xmp_with_exiftool=lambda p: ImageCard._read_xmp_with_exiftool(None, p))
+    dati = ImageCard._read_and_merge_xmp_for_import(lettore, tmp_path / "IMG_0001.xmp", foto)
+    tags = ImageCard._import_tags_from_xmp(None, dati)
+    assert set(tags) == ATTESI_LIGHTROOM
+
+
+def test_gallery_confronto_db_file_vede_i_rami():
+    """Analisi DB/XMP della Gallery: tag utente (rami interi) più tag AI, senza AI|Taxonomy e GeOFF."""
+    from gui.gallery_widgets import ImageCard
+    dati = _dati_xmp(LR_SUBJECT, LR_HIER)
+    tags, _desc, _title = ImageCard._extract_xmp_fields(None, dati)
+    assert tags == ATTESI_LIGHTROOM | {"uccello"}
+    utente, ai = ImageCard._extract_xmp_tags_by_origin(None, dati)
+    assert utente == ATTESI_LIGHTROOM and ai == {"uccello"}
+
+
+def test_stato_sincronizzazione_con_rami(xmp_manager, tmp_path):
+    """Badge XMP: foto appena importata da Lightroom, DB con i rami → in sincronia col file."""
+    from utils.tag_hierarchy import tags_from_xmp
+    from xmp_manager_extended import XMPSyncState
+    raw = _raw_con_sidecar(tmp_path, XMP_LIGHTROOM)
+    db = {'tags': json.dumps(tags_from_xmp(_dati_xmp(LR_SUBJECT, LR_HIER)))}
+    stato, _info = xmp_manager.analyze_xmp_sync_state(raw, db)
+    assert stato == XMPSyncState.PERFECT_SYNC
+
+
+@richiede_exiftool
+def test_stato_sincronizzazione_jpeg_con_rami(xmp_manager, tmp_path):
+    """Badge XMP su JPEG con XMP interno: nel file i rami sono livelli sciolti in dc:subject."""
+    from utils.tag_hierarchy import tags_from_xmp
+    from xmp_manager_extended import XMPSyncState
+    foto = tmp_path / "IMG_0002.JPG"
+    Image.new("RGB", (32, 32), (120, 120, 120)).save(foto)
+    src = tmp_path / "src.xmp"
+    src.write_text(XMP_LIGHTROOM, encoding="utf-8")
+    subprocess.run([_EXIFTOOL, "-q", "-overwrite_original", "-tagsfromfile", str(src),
+                    "-xmp:all", str(foto)], check=True, capture_output=True)
+    src.unlink()
+    db = {'tags': json.dumps(tags_from_xmp(_dati_xmp(LR_SUBJECT, LR_HIER)))}
+    stato, _info = xmp_manager.analyze_xmp_sync_state(foto, db)
+    assert stato == XMPSyncState.PERFECT_SYNC
 
 
 # ---------------------------------------------------------------------------
@@ -297,13 +346,7 @@ def test_ramo_cancellato_non_ricompare(xmp_manager, tmp_path):
 # ---------------------------------------------------------------------------
 
 @pytest.fixture
-def export_tab(monkeypatch):
-    if _EXIFTOOL is None:
-        pytest.skip("ExifTool non disponibile")
-    # L'Export chiama "exiftool" per nome: serve la cartella dell'app nel PATH
-    monkeypatch.setenv("PATH", os.pathsep.join(
-        [str(ROOT), str(Path(_EXIFTOOL).parent), os.environ.get("PATH", "")]))
-    monkeypatch.chdir(ROOT)
+def export_tab(exiftool_nel_path):
     from gui.export_tab import ExportTab
     return ExportTab.__new__(ExportTab)
 

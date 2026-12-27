@@ -30,6 +30,7 @@ from utils.subprocess_utils import subprocess_creation_kwargs
 import time
 from utils.paths import get_app_dir
 from utils.tag_utils import normalize_tags
+from utils.tag_hierarchy import tags_from_xmp, ai_tags_from_xmp
 from i18n import t
 
 logger = logging.getLogger(__name__)
@@ -3151,35 +3152,9 @@ class ImageCard(QFrame):
                         continue
                     
                     # Check 6: Estrai dati XMP (NO BioCLIP — gestiti solo internamente)
-                    new_tags = []
-                    keyword_fields = ['Keywords', 'Subject', 'HierarchicalSubject']
+                    # Stessa regola dell'elaborazione: rami utente interi, rami AI|/GeOFF| esclusi
+                    new_tags = self._import_tags_from_xmp(xmp_data)
 
-                    for field in keyword_fields:
-                        if field in xmp_data and xmp_data[field] is not None:
-                            value = xmp_data[field]
-
-                            if isinstance(value, list):
-                                for item_val in value:
-                                    if item_val is not None:
-                                        item_str = str(item_val).strip()
-                                        # Filtra via rami AI|Taxonomy (BioCLIP gestito internamente)
-                                        if item_str and item_str not in new_tags and not item_str.startswith('AI|') and not item_str.startswith('GeOFF|'):
-                                            new_tags.append(item_str)
-                            elif isinstance(value, str):
-                                separators = [',', '|', ';', '\n']
-                                current_tags = [value]
-
-                                for sep in separators:
-                                    expanded_tags = []
-                                    for tag in current_tags:
-                                        expanded_tags.extend([t.strip() for t in tag.split(sep) if t.strip()])
-                                    current_tags = expanded_tags
-
-                                for tag in current_tags:
-                                    # Filtra via rami AI|Taxonomy
-                                    if tag and tag not in new_tags and not tag.startswith('AI|') and not tag.startswith('GeOFF|'):
-                                        new_tags.append(tag)
-                    
                     # Estrai descrizione
                     new_description = ""
                     desc_fields = ['Description', 'Caption-Abstract', 'ImageDescription']
@@ -3861,32 +3836,15 @@ class ImageCard(QFrame):
 
         return merged
 
+    def _import_tags_from_xmp(self, xmp_data):
+        """Tag utente da importare dai dati XMP (lista ordinata, vedi utils/tag_hierarchy.py)."""
+        return tags_from_xmp(xmp_data)
+
     def _extract_xmp_tags_by_origin(self, xmp_data):
-        """Ritorna (user_tags: set, ai_tags: set) separando Subject flat da HierarchicalSubject AI|Tags|"""
-        user_tags = set()
-        ai_tags = set()
+        """Ritorna (user_tags: set, ai_tags: set): tag utente (rami interi) e tag AI|Tags|"""
         if not xmp_data:
-            return user_tags, ai_tags
-
-        for field in ['Keywords', 'Subject']:
-            value = xmp_data.get(field)
-            if not value:
-                continue
-            items = value if isinstance(value, list) else [value]
-            for v in items:
-                v = str(v).strip()
-                if v and not v.startswith('AI|') and not v.startswith('GeOFF|'):
-                    user_tags.add(v)
-
-        hs = xmp_data.get('HierarchicalSubject')
-        if hs:
-            items = hs if isinstance(hs, list) else [hs]
-            for v in items:
-                v = str(v).strip()
-                if v.startswith('AI|Tags|'):
-                    ai_tags.add(v[len('AI|Tags|'):])
-
-        return user_tags, ai_tags
+            return set(), set()
+        return set(tags_from_xmp(xmp_data)), set(ai_tags_from_xmp(xmp_data))
 
     def _extract_xmp_fields(self, xmp_data):
         """Estrae title, description e tags da dati XMP - ritorna (tags_set, desc_str, title_str)"""
@@ -3913,75 +3871,11 @@ class ImageCard(QFrame):
                 if desc:
                     break
 
-        # Estrai TAGS/KEYWORDS
-        # - Subject/Keywords: tag flat (utente)
-        # - HierarchicalSubject: strippa prefisso AI|Tags| → tag AI; scarta AI|Taxonomy| e GeOFF|
-        keyword_fields = ['Keywords', 'Subject', 'HierarchicalSubject']
-        for field in keyword_fields:
-            if field in xmp_data and xmp_data[field] is not None:
-                value = xmp_data[field]
-
-                if isinstance(value, list):
-                    for item_val in value:
-                        if item_val is not None:
-                            item_str = str(item_val).strip()
-                            if not item_str:
-                                continue
-                            if item_str.startswith('AI|Taxonomy') or item_str.startswith('GeOFF|'):
-                                continue
-                            if field == 'HierarchicalSubject' and item_str.startswith('AI|Tags|'):
-                                item_str = item_str[len('AI|Tags|'):]
-                            if item_str:
-                                tags.add(item_str)
-                elif isinstance(value, str):
-                    # Prima prova a parsare come lista (JSON o Python repr)
-                    value_stripped = value.strip()
-                    if value_stripped.startswith('[') and value_stripped.endswith(']'):
-                        parsed_ok = False
-                        # Prova JSON (virgolette doppie)
-                        try:
-                            parsed_list = json.loads(value_stripped)
-                            if isinstance(parsed_list, list):
-                                for item_val in parsed_list:
-                                    if item_val is not None:
-                                        item_str = str(item_val).strip()
-                                        if item_str:
-                                            tags.add(item_str)
-                                parsed_ok = True
-                        except json.JSONDecodeError:
-                            pass
-
-                        # Prova Python literal (virgolette singole)
-                        if not parsed_ok:
-                            try:
-                                import ast
-                                parsed_list = ast.literal_eval(value_stripped)
-                                if isinstance(parsed_list, list):
-                                    for item_val in parsed_list:
-                                        if item_val is not None:
-                                            item_str = str(item_val).strip()
-                                            if item_str:
-                                                tags.add(item_str)
-                                    parsed_ok = True
-                            except (ValueError, SyntaxError):
-                                pass
-
-                        if parsed_ok:
-                            continue  # Passa al prossimo field
-
-                    # Parsing con separatori multipli
-                    separators = [',', '|', ';', '\n']
-                    current_tags = [value]
-
-                    for sep in separators:
-                        expanded_tags = []
-                        for tag in current_tags:
-                            expanded_tags.extend([t.strip() for t in tag.split(sep) if t.strip()])
-                        current_tags = expanded_tags
-
-                    for tag in current_tags:
-                        if tag:
-                            tags.add(tag)
+        # Estrai TAGS/KEYWORDS (confronto con DB tags + llm_tags)
+        # - tag utente: parole semplici e rami interi; AI|Taxonomy e GeOFF esclusi
+        # - tag AI: HierarchicalSubject AI|Tags|<tag> senza prefisso
+        tags.update(tags_from_xmp(xmp_data))
+        tags.update(ai_tags_from_xmp(xmp_data))
 
         return tags, desc, title
 

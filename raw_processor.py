@@ -16,7 +16,7 @@ from typing import Dict, List, Optional, Any, Union
 from PIL import Image, ImageOps
 from io import BytesIO
 from utils.subprocess_utils import subprocess_creation_kwargs
-from utils.tag_utils import merge_tags_json
+from utils.tag_hierarchy import tags_from_xmp
 
 # Registra il supporto HEIC/HEIF in Pillow (se pillow-heif è installato)
 try:
@@ -1267,14 +1267,12 @@ class RAWProcessor:
         
         # ===== KEYWORDS/TAGS =====
         # Keyword da tutti i campi presenti: IPTC:Keywords e XMP dc:subject spesso non
-        # coincidono, e prendere solo il primo trovato faceva perdere l'altro (issue #21)
-        keywords_campi = []
-        for nome in ('Subject', 'Keywords'):
-            for chiave, valore in xmp_data.items():
-                if valore and (chiave == nome or chiave.endswith(':' + nome)):
-                    keywords_campi.append(self._extract_keywords_as_json(valore))
-        mapped['tags'] = (merge_tags_json(*keywords_campi)
-                          if any(keywords_campi) else None)
+        # coincidono, e prendere solo il primo trovato faceva perdere l'altro (issue #21).
+        # I rami dell'utente (lr:hierarchicalSubject, es. Luoghi|Italia|Verona) entrano
+        # interi; le parole semplici che ne ripetono i livelli no (utils/tag_hierarchy.py)
+        tags_utente = tags_from_xmp(xmp_data)
+        mapped['tags'] = (json.dumps(tags_utente, ensure_ascii=False)
+                          if tags_utente else None)
         
         # ===== EXIF COMPLETO JSON =====
         mapped['exif_json'] = json.dumps(xmp_data, ensure_ascii=False)

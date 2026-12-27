@@ -18,6 +18,7 @@ Regole per i rami dell'utente:
   - i rami di OffGallery (AI|…, GeOFF|…) non sono mai tag dell'utente.
 """
 
+import ast
 import json
 from typing import Any, Dict, Iterable, List
 
@@ -130,14 +131,20 @@ def _valori(valore: Any, dividi_virgole: bool) -> List[str]:
     if not testo:
         return []
     if testo.startswith('[') and testo.endswith(']'):
-        try:
-            lista = json.loads(testo)
+        # Lista salvata come testo: JSON o forma Python con apici singoli
+        for decodifica in (json.loads, ast.literal_eval):
+            try:
+                lista = decodifica(testo)
+            except (ValueError, TypeError, SyntaxError):
+                continue
             if isinstance(lista, list):
                 return [str(v).strip() for v in lista if v is not None and str(v).strip()]
-        except (ValueError, TypeError):
-            pass
     if dividi_virgole:
-        return [p.strip() for p in testo.split(',') if p.strip()]
+        # Parole semplici in un solo testo: separate da virgola, punto e virgola o a capo
+        parti = [testo]
+        for sep in (',', ';', '\n'):
+            parti = [p for parte in parti for p in parte.split(sep)]
+        return [p.strip() for p in parti if p.strip()]
     return [testo]
 
 
@@ -155,14 +162,30 @@ def tags_from_xmp(xmp_data: Dict[str, Any]) -> List[str]:
     if not xmp_data:
         return []
     raccolti = []
-    # Ordine dei campi: prima le parole semplici, poi i rami
-    for campi, dividi in ((_FLAT_FIELDS, True), ((_HIER_FIELD,), False)):
+    # Ordine dei campi: Subject, poi Keywords (come l'importazione precedente), poi i rami
+    for campo, dividi in ((_FLAT_FIELDS[0], True), (_FLAT_FIELDS[1], True), (_HIER_FIELD, False)):
         for chiave, valore in xmp_data.items():
             nome = chiave.split(':')[-1] if isinstance(chiave, str) else ''
-            if nome not in campi:
+            if nome != campo:
                 continue
             for v in _valori(valore, dividi_virgole=dividi):
                 if is_offgallery_branch(v):
                     continue
                 raccolti.append(v)
     return absorb_branch_levels(raccolti)
+
+
+def ai_tags_from_xmp(xmp_data: Dict[str, Any]) -> List[str]:
+    """Tag dell'AI scritti da OffGallery come AI|Tags|<tag> in HierarchicalSubject."""
+    if not xmp_data:
+        return []
+    prefisso = 'AI|Tags|'
+    trovati = []
+    for chiave, valore in xmp_data.items():
+        nome = chiave.split(':')[-1] if isinstance(chiave, str) else ''
+        if nome != _HIER_FIELD:
+            continue
+        for v in _valori(valore, dividi_virgole=False):
+            if v.startswith(prefisso) and v[len(prefisso):].strip():
+                trovati.append(v[len(prefisso):].strip())
+    return _dedup(trovati)

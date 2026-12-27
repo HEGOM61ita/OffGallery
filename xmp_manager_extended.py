@@ -15,6 +15,7 @@ from typing import Dict, Any, Optional, Tuple, List
 from enum import Enum
 import xml.etree.ElementTree as ET
 from utils.subprocess_utils import subprocess_creation_kwargs
+from utils.tag_hierarchy import flat_keywords
 
 logger = logging.getLogger(__name__)
 
@@ -493,7 +494,7 @@ class XMPManagerExtended:
                     keywords = [t.strip() for t in tags_raw.split(',') if t.strip()]
             elif isinstance(tags_raw, list):
                 keywords = tags_raw
-        
+
         # 2. Costruzione Payload con fallback sicuri
         # Il campo rating nel DB si chiama 'lr_rating'; 'rating' è un alias legacy
         raw_rating = db_metadata.get('lr_rating') or db_metadata.get('rating') or 0
@@ -860,8 +861,11 @@ class XMPManagerExtended:
         debug_info = []
 
         # 1. TAGS (Keywords)
-        kw1 = sorted(self._extract_keywords_from_dict(d1))
-        kw2 = sorted(self._extract_keywords_from_dict(d2))
+        # Confronto nella forma "parole semplici", un livello per parola: i rami
+        # utente (es. luoghi|italia|verona) arrivano interi dal DB e dal sidecar
+        # letto con RAWProcessor, ma come livelli sciolti dall'XMP embedded (dc:subject)
+        kw1 = sorted(flat_keywords(self._extract_keywords_from_dict(d1)))
+        kw2 = sorted(flat_keywords(self._extract_keywords_from_dict(d2)))
         if kw1 != kw2:
             debug_info.append(f"Keywords differ: XMP={kw1} vs DB={kw2}")
             if debug_info: logger.debug(f"XMP Compare MISMATCH: {' | '.join(debug_info)}")
