@@ -1028,14 +1028,16 @@
   </tbody>
 </table>
 
-<p>I campi esportati includono: tag utente e LLM (<code>dc:subject</code>), tassonomia BioCLIP (<code>lr:hierarchicalSubject</code> con prefisso <code>AI|Taxonomy|</code>), gerarchia geografica (<code>GeOFF|</code>), stelle, descrizione e titolo LLM. I dati dei plugin (habitat, area protetta, meteo, nome comune) vengono scritti come campi XMP aggiuntivi se presenti.</p>
+<p>I campi esportati includono: tag utente (<code>dc:subject</code>), rami di parole chiave dell'utente come <code>Luoghi|Italia|Verona</code> (<code>lr:hierarchicalSubject</code>, con ogni livello anche in <code>dc:subject</code>), tag AI (<code>lr:hierarchicalSubject</code> con prefisso <code>AI|Tags|</code>), tassonomia BioCLIP (<code>lr:hierarchicalSubject</code> con prefisso <code>AI|Taxonomy|</code>), gerarchia geografica (<code>GeOFF|</code>), stelle, descrizione e titolo LLM. I dati dei plugin (habitat, area protetta, meteo, nome comune) vengono scritti come campi XMP aggiuntivi se presenti.</p>
 
 <h3>Griglia: campi esportati in XMP per tipo di dato</h3>
 
 <table>
   <thead><tr><th>Dato</th><th>Campo XMP</th><th>Standard</th><th>Visibile in Lightroom come</th></tr></thead>
   <tbody>
-    <tr><td>Tag utente + LLM</td><td><code>dc:subject</code></td><td>Dublin Core</td><td>Parole chiave piatte</td></tr>
+    <tr><td>Tag utente</td><td><code>dc:subject</code></td><td>Dublin Core</td><td>Parole chiave piatte</td></tr>
+    <tr><td>Rami dell'utente (es. <code>Luoghi|Italia|Verona</code>)</td><td><code>lr:hierarchicalSubject</code> + ogni livello in <code>dc:subject</code></td><td>Lightroom</td><td>Albero <code>Luoghi &gt; Italia &gt; Verona</code></td></tr>
+    <tr><td>Tag AI (LLM)</td><td><code>lr:hierarchicalSubject</code></td><td>Lightroom</td><td>Gerarchia <code>AI &gt; Tags &gt; ...</code></td></tr>
     <tr><td>Tassonomia BioCLIP</td><td><code>lr:hierarchicalSubject</code></td><td>Lightroom</td><td>Gerarchia <code>AI &gt; Taxonomy &gt; ...</code></td></tr>
     <tr><td>Gerarchia geografica (GeoNames)</td><td><code>lr:hierarchicalSubject</code></td><td>Lightroom</td><td>Gerarchia <code>GeOFF &gt; Europe &gt; Italy &gt; ...</code></td></tr>
     <tr><td>Descrizione LLM</td><td><code>dc:description</code></td><td>Dublin Core</td><td>Didascalia / Caption</td></tr>
@@ -1051,15 +1053,29 @@
   <thead><tr><th>Campo nel file XMP</th><th>Importato?</th><th>Note</th></tr></thead>
   <tbody>
     <tr><td>Tag (<code>dc:subject</code>) senza prefisso speciale</td><td>✅ Sì</td><td>Aggiunti ai tag esistenti nel DB (merge case-insensitive)</td></tr>
+    <tr><td>Rami dell'utente in <code>lr:hierarchicalSubject</code> (es. <code>Luoghi|Italia|Verona</code>)</td><td>✅ Sì</td><td>Importati interi come ramo. Le parole che Lightroom ripete in <code>dc:subject</code> per ogni livello (Luoghi, Italia, Verona) fanno parte del ramo e non diventano tag separati</td></tr>
     <tr><td>Tag con prefisso <code>AI|Taxonomy|</code></td><td>❌ No</td><td>Filtrati: la tassonomia BioCLIP è gestita solo internamente</td></tr>
+    <tr><td>Tag con prefisso <code>AI|Tags|</code></td><td>❌ No</td><td>Filtrati: i tag AI sono gestiti solo internamente</td></tr>
     <tr><td>Tag con prefisso <code>GeOFF|</code></td><td>❌ No</td><td>Filtrati: la gerarchia geografica è gestita solo internamente</td></tr>
     <tr><td>Rating (<code>xmp:Rating</code>)</td><td>✅ Sì</td><td>Aggiorna il campo stelle nel DB</td></tr>
     <tr><td>Etichetta colore (<code>xmp:Label</code>)</td><td>✅ Sì</td><td>Aggiorna il campo color_label nel DB</td></tr>
     <tr><td>Descrizione (<code>dc:description</code>)</td><td>✅ Sì</td><td>Aggiorna il campo description nel DB</td></tr>
     <tr><td>Titolo (<code>dc:title</code>)</td><td>✅ Sì</td><td>Aggiorna il campo title nel DB</td></tr>
-    <tr><td>Namespace proprietari (Darktable, Capture One…)</td><td>⚠️ Preservati</td><td>Copiati nel nuovo XMP senza interpretazione — nessun dato proprietario viene perso</td></tr>
+    <tr><td>Namespace proprietari (Lightroom <code>crs:</code>, darktable, Capture One…)</td><td>⚠️ Preservati</td><td>Non importati e mai toccati: quando scrive un XMP, OffGallery modifica solo i suoi sei campi (<code>dc:subject</code>, <code>dc:title</code>, <code>dc:description</code>, <code>lr:hierarchicalSubject</code>, <code>xmp:Rating</code>, <code>xmp:Label</code>). Regolazioni di Lightroom, cronologia di darktable e namespace sconosciuti restano come sono</td></tr>
   </tbody>
 </table>
+
+<h3>Rami di parole chiave (gerarchie dell'utente)</h3>
+<p>OffGallery conserva gli alberi di parole chiave creati in Lightroom, darktable, digiKam o Capture One, come fa già per tassonomia (<code>AI|Taxonomy|…</code>) e luoghi (<code>GeOFF|…</code>).</p>
+<ul>
+  <li><strong>Importazione</strong> (elaborazione e <em>Sincronizzazione XMP → Importa da XMP → DB</em> nella Gallery): un ramo come <code>Luoghi|Italia|Verona</code> entra intero tra i tag della foto.</li>
+  <li><strong>A schermo</strong>: nel tooltip della Gallery compare come <code>Luoghi &gt; Italia &gt; Verona</code>. Nella finestra dei tag lo scrivi con le barre: <code>Luoghi|Italia|Verona</code>.</li>
+  <li><strong>Ricerca</strong>: cercando "Italia" o "Verona" trovi la foto.</li>
+  <li><strong>Scrittura</strong> (<em>Esporta DB → XMP</em> nella Gallery e scheda Export): il ramo va intero in <code>lr:hierarchicalSubject</code> e ogni livello in <code>dc:subject</code>, come fa Lightroom.</li>
+  <li><strong>Cancellazione</strong>: se togli il ramo in OffGallery, alla scrittura successiva sparisce anche dal file e non ricompare in Lightroom.</li>
+  <li><strong>Export</strong>: in modo "unisci" (predefinito) i rami già presenti nel file restano; in modo "sostituisci" restano solo quelli ancora presenti in OffGallery.</li>
+</ul>
+<p>Foto importate con versioni precedenti alla 1.0.64: nell'archivio hanno le parole sciolte invece del ramo. Quando OffGallery riscrive il file, un ramo già presente resta finché la sua ultima parola è tra i tag della foto. Per avere il ramo anche nell'archivio usa <em>Sincronizzazione XMP → Importa da XMP → DB</em> nella Gallery oppure rielabora le foto.</p>
 
 <h3>Griglia: formato output XMP per editor fotografico</h3>
 

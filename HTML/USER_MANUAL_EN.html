@@ -854,14 +854,16 @@
   </tbody>
 </table>
 
-<p>Exported fields include: user and LLM tags (<code>dc:subject</code>), BioCLIP taxonomy (<code>lr:hierarchicalSubject</code> with prefix <code>AI|Taxonomy|</code>), geographic hierarchy (<code>GeOFF|</code>), star rating, LLM description and title. Plugin data (habitat, protected area, weather, common name) is written as additional XMP fields when present.</p>
+<p>Exported fields include: user tags (<code>dc:subject</code>), the user's keyword branches such as <code>Places|Italy|Verona</code> (<code>lr:hierarchicalSubject</code>, with every level also in <code>dc:subject</code>), AI tags (<code>lr:hierarchicalSubject</code> with prefix <code>AI|Tags|</code>), BioCLIP taxonomy (<code>lr:hierarchicalSubject</code> with prefix <code>AI|Taxonomy|</code>), geographic hierarchy (<code>GeOFF|</code>), star rating, LLM description and title. Plugin data (habitat, protected area, weather, common name) is written as additional XMP fields when present.</p>
 
 <h3>Grid: XMP fields exported by data type</h3>
 
 <table>
   <thead><tr><th>Data</th><th>XMP field</th><th>Standard</th><th>Visible in Lightroom as</th></tr></thead>
   <tbody>
-    <tr><td>User + LLM tags</td><td><code>dc:subject</code></td><td>Dublin Core</td><td>Flat keywords</td></tr>
+    <tr><td>User tags</td><td><code>dc:subject</code></td><td>Dublin Core</td><td>Flat keywords</td></tr>
+    <tr><td>User branches (e.g. <code>Places|Italy|Verona</code>)</td><td><code>lr:hierarchicalSubject</code> + every level in <code>dc:subject</code></td><td>Lightroom</td><td>Tree <code>Places &gt; Italy &gt; Verona</code></td></tr>
+    <tr><td>AI tags (LLM)</td><td><code>lr:hierarchicalSubject</code></td><td>Lightroom</td><td>Hierarchy <code>AI &gt; Tags &gt; ...</code></td></tr>
     <tr><td>BioCLIP taxonomy</td><td><code>lr:hierarchicalSubject</code></td><td>Lightroom</td><td>Hierarchy <code>AI &gt; Taxonomy &gt; ...</code></td></tr>
     <tr><td>Geographic hierarchy (GeoNames)</td><td><code>lr:hierarchicalSubject</code></td><td>Lightroom</td><td>Hierarchy <code>GeOFF &gt; Europe &gt; Italy &gt; ...</code></td></tr>
     <tr><td>LLM description</td><td><code>dc:description</code></td><td>Dublin Core</td><td>Caption / Description</td></tr>
@@ -877,15 +879,29 @@
   <thead><tr><th>Field in XMP file</th><th>Imported?</th><th>Notes</th></tr></thead>
   <tbody>
     <tr><td>Tags (<code>dc:subject</code>) without special prefix</td><td>✅ Yes</td><td>Merged into existing DB tags (case-insensitive)</td></tr>
+    <tr><td>User branches in <code>lr:hierarchicalSubject</code> (e.g. <code>Places|Italy|Verona</code>)</td><td>✅ Yes</td><td>Imported whole, as a branch. The words Lightroom repeats in <code>dc:subject</code> for each level (Places, Italy, Verona) belong to the branch and do not become separate tags</td></tr>
     <tr><td>Tags with prefix <code>AI|Taxonomy|</code></td><td>❌ No</td><td>Filtered: BioCLIP taxonomy is managed internally only</td></tr>
+    <tr><td>Tags with prefix <code>AI|Tags|</code></td><td>❌ No</td><td>Filtered: AI tags are managed internally only</td></tr>
     <tr><td>Tags with prefix <code>GeOFF|</code></td><td>❌ No</td><td>Filtered: geographic hierarchy is managed internally only</td></tr>
     <tr><td>Star rating (<code>xmp:Rating</code>)</td><td>✅ Yes</td><td>Updates the star field in the DB</td></tr>
     <tr><td>Colour label (<code>xmp:Label</code>)</td><td>✅ Yes</td><td>Updates the color_label field in the DB</td></tr>
     <tr><td>Description (<code>dc:description</code>)</td><td>✅ Yes</td><td>Updates the description field in the DB</td></tr>
     <tr><td>Title (<code>dc:title</code>)</td><td>✅ Yes</td><td>Updates the title field in the DB</td></tr>
-    <tr><td>Proprietary namespaces (Darktable, Capture One…)</td><td>⚠️ Preserved</td><td>Copied into the new XMP without interpretation — no proprietary data is lost</td></tr>
+    <tr><td>Proprietary namespaces (Lightroom <code>crs:</code>, darktable, Capture One…)</td><td>⚠️ Preserved</td><td>Not imported and never touched: when it writes an XMP, OffGallery changes only its six fields (<code>dc:subject</code>, <code>dc:title</code>, <code>dc:description</code>, <code>lr:hierarchicalSubject</code>, <code>xmp:Rating</code>, <code>xmp:Label</code>). Lightroom develop settings, darktable history and unknown namespaces stay as they are</td></tr>
   </tbody>
 </table>
+
+<h3>Keyword branches (user hierarchies)</h3>
+<p>OffGallery keeps the keyword trees you build in Lightroom, darktable, digiKam or Capture One, as it already does for taxonomy (<code>AI|Taxonomy|…</code>) and places (<code>GeOFF|…</code>).</p>
+<ul>
+  <li><strong>Import</strong> (processing and <em>XMP Sync → Import XMP → DB</em> in the Gallery): a branch such as <code>Places|Italy|Verona</code> enters the photo's tags whole.</li>
+  <li><strong>On screen</strong>: the Gallery tooltip shows it as <code>Places &gt; Italy &gt; Verona</code>. In the tag window you type it with bars: <code>Places|Italy|Verona</code>.</li>
+  <li><strong>Search</strong>: searching "Italy" or "Verona" finds the photo.</li>
+  <li><strong>Writing</strong> (<em>Export DB → XMP</em> in the Gallery and the Export tab): the whole branch goes to <code>lr:hierarchicalSubject</code> and every level to <code>dc:subject</code>, as Lightroom does.</li>
+  <li><strong>Deleting</strong>: if you remove the branch in OffGallery, the next write removes it from the file too, and it does not come back in Lightroom.</li>
+  <li><strong>Export</strong>: in "merge" mode (the default) branches already in the file stay; in "replace" mode only those still in OffGallery stay.</li>
+</ul>
+<p>Photos imported with versions before 1.0.64 hold the loose words instead of the branch. When OffGallery rewrites the file, a branch already there stays as long as its last word is among the photo's tags. To get the branch into the archive too, use <em>XMP Sync → Import XMP → DB</em> in the Gallery or process the photos again.</p>
 
 <h3>Grid: XMP output format by photo editor</h3>
 
