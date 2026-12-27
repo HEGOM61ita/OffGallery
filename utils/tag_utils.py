@@ -75,8 +75,12 @@ def merge_tags_json(*campi) -> str:
     Ogni campo può essere un JSON array (come nel DB), una lista o None.
     Ordine: prima i tag del primo campo, poi quelli nuovi degli altri;
     i doppioni si riconoscono ignorando le maiuscole (vince la prima forma).
+    Se c'è un ramo dell'utente (es. "Luoghi|Italia|Verona"), i tag semplici
+    uguali a un suo livello ("Italia", "verona") fanno parte del ramo e non
+    restano come tag a sé (vedi utils/tag_hierarchy.py).
     """
     import json
+    from utils.tag_hierarchy import absorb_branch_levels
     tutti = []
     for campo in campi:
         if not campo:
@@ -89,4 +93,4 @@ def merge_tags_json(*campi) -> str:
                 valori = [campo]
         if isinstance(valori, list):
             tutti.extend(v for v in valori if isinstance(v, str))
-    return json.dumps(normalize_tags(tutti), ensure_ascii=False)
+    return json.dumps(absorb_branch_levels(normalize_tags(tutti)), ensure_ascii=False)

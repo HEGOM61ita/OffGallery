@@ -1,0 +1,168 @@
+"""
+tag_hierarchy.py — Rami di parole chiave (keyword gerarchiche) in OffGallery.
+
+Convenzione unica, la stessa di Lightroom e di lr:hierarchicalSubject, già usata
+da OffGallery per i suoi rami:
+  - tassonomia:  AI|Taxonomy|Animalia|Aves|…   (campo bioclip_taxonomy)
+  - luoghi:      GeOFF|Europe|Italy|…          (campo geo_hierarchy)
+  - tag AI:      AI|Tags|uccello               (solo nel file XMP)
+  - rami utente: Luoghi|Italia|Verona          (nella lista 'tags', come testo)
+
+Regole per i rami dell'utente:
+  - nell'archivio il ramo si salva intero ("Luoghi|Italia|Verona");
+  - le parole semplici uguali a un livello di un ramo presente ("Luoghi",
+    "Italia", "Verona") fanno parte del ramo e non si tengono come tag a sé:
+    Lightroom le scrive in dc:subject per ogni livello, e altrimenti ogni
+    parola comparirebbe due volte. Nel file vengono comunque riscritte
+    (flat_keywords), quindi ricerca e programmi senza alberi le trovano;
+  - i rami di OffGallery (AI|…, GeOFF|…) non sono mai tag dell'utente.
+"""
+
+import json
+from typing import Any, Dict, Iterable, List
+
+SEP = '|'
+
+# Prefissi dei rami gestiti da OffGallery nei campi dedicati: mai tag dell'utente
+OFFGALLERY_PREFIXES = ('AI|', 'GeOFF|')
+
+# Campi XMP con parole chiave (nome dopo l'eventuale gruppo ExifTool, es. "XMP-dc:Subject")
+_FLAT_FIELDS = ('Subject', 'Keywords')
+_HIER_FIELD = 'HierarchicalSubject'
+
+
+def split_branch(tag: str) -> List[str]:
+    """Livelli non vuoti di un ramo: "Luoghi| Italia |Verona" → ["Luoghi", "Italia", "Verona"]."""
+    if not isinstance(tag, str):
+        return []
+    return [p.strip() for p in tag.split(SEP) if p.strip()]
+
+
+def is_branch(tag: Any) -> bool:
+    """True se il tag è un ramo con almeno due livelli."""
+    return isinstance(tag, str) and len(split_branch(tag)) > 1
+
+
+def is_offgallery_branch(tag: Any) -> bool:
+    """True per i rami di OffGallery (AI|…, GeOFF|…)."""
+    return isinstance(tag, str) and tag.strip().startswith(OFFGALLERY_PREFIXES)
+
+
+def is_user_branch(tag: Any) -> bool:
+    """True per un ramo dell'utente: ramo vero e non di OffGallery."""
+    return is_branch(tag) and not is_offgallery_branch(tag)
+
+
+def normalize_branch(tag: str) -> str:
+    """Ramo ricomposto senza spazi ai bordi dei livelli né livelli vuoti."""
+    return SEP.join(split_branch(tag))
+
+
+def format_branch(tag: str, sep: str = ' > ') -> str:
+    """Ramo per lo schermo, come i rami BIOCLIP e GEO del tooltip: "Luoghi > Italia > Verona"."""
+    if is_branch(tag):
+        return sep.join(split_branch(tag))
+    return tag.strip() if isinstance(tag, str) else ''
+
+
+def _dedup(tags: Iterable[str]) -> List[str]:
+    """Toglie vuoti e doppioni ignorando le maiuscole; vince la prima forma, ordine mantenuto."""
+    visti = set()
+    risultato = []
+    for tag in tags:
+        if not isinstance(tag, str) or not tag.strip():
+            continue
+        tag = tag.strip()
+        if tag.lower() not in visti:
+            visti.add(tag.lower())
+            risultato.append(tag)
+    return risultato
+
+
+def user_branches(tags: Iterable[str]) -> List[str]:
+    """Rami dell'utente da scrivere in lr:hierarchicalSubject (senza doppioni)."""
+    return _dedup(normalize_branch(t) for t in (tags or []) if is_user_branch(t))
+
+
+def flat_keywords(tags: Iterable[str]) -> List[str]:
+    """Parole semplici da scrivere in dc:subject: ogni livello dei rami utente
+    (come fa Lightroom) più i tag semplici. Mai una parola con le barre.
+    I rami di OffGallery non contribuiscono: hanno i loro campi."""
+    parole = []
+    for tag in (tags or []):
+        if not isinstance(tag, str):
+            continue
+        if is_offgallery_branch(tag):
+            continue
+        if is_branch(tag):
+            parole.extend(split_branch(tag))
+        elif SEP not in tag:
+            parole.append(tag)
+        else:
+            # Testo con barre ma un solo livello (es. "Verona|"): tiene il livello
+            parole.extend(split_branch(tag))
+    return _dedup(parole)
+
+
+def absorb_branch_levels(tags: Iterable[str]) -> List[str]:
+    """Normalizza i rami utente e toglie i tag semplici uguali a un loro livello.
+
+    ["Luoghi", "Italia", "Verona", "fiume", "Luoghi|Italia|Verona"]
+      → ["fiume", "Luoghi|Italia|Verona"]
+    Senza rami utente la lista resta com'è (solo vuoti e doppioni tolti).
+    """
+    tags = [normalize_branch(t) if is_user_branch(t) else t for t in (tags or [])
+            if isinstance(t, str)]
+    livelli = {liv.lower() for t in tags if is_user_branch(t) for liv in split_branch(t)}
+    if not livelli:
+        return _dedup(tags)
+    return _dedup(t for t in tags if is_user_branch(t) or t.strip().lower() not in livelli)
+
+
+def _valori(valore: Any, dividi_virgole: bool) -> List[str]:
+    """Valore di un campo XMP (lista, testo JSON o testo semplice) → lista di testi.
+    Le barre non dividono mai: separano i livelli di un ramo."""
+    if valore is None:
+        return []
+    if isinstance(valore, (list, tuple)):
+        return [str(v).strip() for v in valore if v is not None and str(v).strip()]
+    testo = str(valore).strip()
+    if not testo:
+        return []
+    if testo.startswith('[') and testo.endswith(']'):
+        try:
+            lista = json.loads(testo)
+            if isinstance(lista, list):
+                return [str(v).strip() for v in lista if v is not None and str(v).strip()]
+        except (ValueError, TypeError):
+            pass
+    if dividi_virgole:
+        return [p.strip() for p in testo.split(',') if p.strip()]
+    return [testo]
+
+
+def tags_from_xmp(xmp_data: Dict[str, Any]) -> List[str]:
+    """Tag dell'utente da salvare nell'archivio, letti dai dati XMP di un file.
+
+    Accetta le chiavi ExifTool con o senza gruppo ("Subject", "XMP-dc:Subject",
+    "IPTC:Keywords", "HierarchicalSubject", …).
+    - parole semplici da Subject/Keywords (e dai valori senza barre di HierarchicalSubject);
+    - rami utente da HierarchicalSubject (e da eventuali parole con barre in
+      Subject, scritte così da versioni precedenti di OffGallery);
+    - rami di OffGallery (AI|…, GeOFF|…) esclusi;
+    - parole semplici uguali a un livello di un ramo assorbite dal ramo.
+    """
+    if not xmp_data:
+        return []
+    raccolti = []
+    # Ordine dei campi: prima le parole semplici, poi i rami
+    for campi, dividi in ((_FLAT_FIELDS, True), ((_HIER_FIELD,), False)):
+        for chiave, valore in xmp_data.items():
+            nome = chiave.split(':')[-1] if isinstance(chiave, str) else ''
+            if nome not in campi:
+                continue
+            for v in _valori(valore, dividi_virgole=dividi):
+                if is_offgallery_branch(v):
+                    continue
+                raccolti.append(v)
+    return absorb_branch_levels(raccolti)

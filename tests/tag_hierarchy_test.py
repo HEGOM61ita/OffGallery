@@ -98,7 +98,6 @@ LR_HIER = ["Clienti|Rossi", "Luoghi|Italia|Verona", "fiume", TAXONOMY, GEO, "AI|
 # Funzioni comuni sui rami (utils/tag_hierarchy.py, da creare al passo 2)
 # ---------------------------------------------------------------------------
 
-@da_correggere(passo=2)
 def test_tag_dal_file_lightroom():
     from utils.tag_hierarchy import tags_from_xmp
     tags = tags_from_xmp(_dati_xmp(LR_SUBJECT, LR_HIER))
@@ -106,41 +105,49 @@ def test_tag_dal_file_lightroom():
     assert len(tags) == len(set(t.lower() for t in tags))
 
 
-@da_correggere(passo=2)
 def test_tag_dal_file_darktable():
     from utils.tag_hierarchy import tags_from_xmp
     tags = tags_from_xmp(_dati_xmp(["Verona", "fiume"], ["Luoghi|Italia|Verona", "fiume"]))
     assert set(tags) == {"Luoghi|Italia|Verona", "fiume"}
 
 
-@da_correggere(passo=2)
 def test_tag_dal_file_senza_rami_resta_come_oggi():
     from utils.tag_hierarchy import tags_from_xmp
     assert tags_from_xmp(_dati_xmp(["person", "Erin Smith"], None)) == ["person", "Erin Smith"]
 
 
-@da_correggere(passo=2)
 def test_rami_offgallery_mai_tra_i_tag_utente():
     from utils.tag_hierarchy import tags_from_xmp
     tags = tags_from_xmp(_dati_xmp([], [TAXONOMY, GEO, "AI|Tags|uccello"]))
     assert tags == []
 
 
-@da_correggere(passo=2)
+def test_tag_dal_file_ramo_singolo_come_testo():
+    """ExifTool -j restituisce un testo, non una lista, quando c'è un solo valore."""
+    from utils.tag_hierarchy import tags_from_xmp
+    assert tags_from_xmp({'XMP-dc:Subject': 'Verona',
+                          'XMP-lr:HierarchicalSubject': 'Luoghi|Italia|Verona'}) == ["Luoghi|Italia|Verona"]
+
+
+def test_tag_dal_file_ramo_scritto_tra_le_parole_semplici():
+    """Versioni precedenti dell'Export scrivevano il ramo in dc:subject: va riconosciuto."""
+    from utils.tag_hierarchy import tags_from_xmp
+    assert tags_from_xmp(_dati_xmp(["Luoghi|Italia|Verona", "fiume"], None)) == \
+        ["Luoghi|Italia|Verona", "fiume"]
+
+
 def test_parole_semplici_per_il_file():
     from utils.tag_hierarchy import flat_keywords
     assert flat_keywords(["Luoghi|Italia|Verona", "fiume", "Luoghi|Italia|Roma"]) == \
         ["Luoghi", "Italia", "Verona", "fiume", "Roma"]
 
 
-@da_correggere(passo=2)
 def test_rami_utente_per_il_file():
     from utils.tag_hierarchy import user_branches
     assert user_branches(["Luoghi|Italia|Verona", "fiume", "Clienti|Rossi"]) == \
         ["Luoghi|Italia|Verona", "Clienti|Rossi"]
 
 
-@da_correggere(passo=2)
 def test_ramo_a_schermo():
     from utils.tag_hierarchy import format_branch
     assert format_branch("Luoghi|Italia|Verona") == "Luoghi > Italia > Verona"
@@ -151,14 +158,12 @@ def test_ramo_a_schermo():
 # Unione dei tag (rielaborazione, tag dell'AI): niente doppioni con i rami
 # ---------------------------------------------------------------------------
 
-@da_correggere(passo=2)
 def test_unione_non_duplica_parole_del_ramo():
     from utils.tag_utils import merge_tags_json
     unito = json.loads(merge_tags_json('["Luoghi|Italia|Verona"]', '["verona", "Italia", "uccello"]'))
     assert unito == ["Luoghi|Italia|Verona", "uccello"]
 
 
-@da_correggere(passo=2)
 def test_unione_vecchie_parole_semplici_con_il_ramo():
     """DB scritto prima della correzione (parole sciolte) + file riletto (ramo)."""
     from utils.tag_utils import merge_tags_json
