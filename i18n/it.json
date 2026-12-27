@@ -693,7 +693,7 @@
   "widgets.label.tags_user": "Tag utente:",
   "widgets.label.tags_ai": "Tag AI (generati da LLM):",
   "widgets.placeholder.tags": "es: vacanza, famiglia, natura, specie_animale",
-  "widgets.label.tags_help": "💡 Modifica tutti i tag insieme - usa virgole per separare",
+  "widgets.label.tags_help": "💡 Modifica tutti i tag insieme - usa virgole per separare, | per un ramo (Luoghi|Italia|Verona)",
   "widgets.group.quick_actions": "Azioni Rapide",
   "widgets.btn.remove_all_tags": "🗑️ Rimuovi tutti i tag",
   "widgets.placeholder.tags_cleared": "Tutti i tag verranno rimossi",

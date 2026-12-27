@@ -693,7 +693,7 @@
   "widgets.label.tags_user": "User tags:",
   "widgets.label.tags_ai": "AI tags (LLM-generated):",
   "widgets.placeholder.tags": "e.g.: vacation, family, nature, animal_species",
-  "widgets.label.tags_help": "💡 Edit all tags together - use commas to separate",
+  "widgets.label.tags_help": "💡 Edit all tags together - use commas to separate, | for a branch (Places|Italy|Verona)",
   "widgets.group.quick_actions": "Quick Actions",
   "widgets.btn.remove_all_tags": "🗑️ Remove all tags",
   "widgets.placeholder.tags_cleared": "All tags will be removed",

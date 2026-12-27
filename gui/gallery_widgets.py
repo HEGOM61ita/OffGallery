@@ -30,7 +30,8 @@ from utils.subprocess_utils import subprocess_creation_kwargs
 import time
 from utils.paths import get_app_dir
 from utils.tag_utils import normalize_tags
-from utils.tag_hierarchy import tags_from_xmp, ai_tags_from_xmp
+from utils.tag_hierarchy import (tags_from_xmp, ai_tags_from_xmp, is_user_branch,
+                                 format_branch, absorb_branch_levels)
 from i18n import t
 
 logger = logging.getLogger(__name__)
@@ -1008,6 +1009,9 @@ class ImageCard(QFrame):
             unified_tags = self.get_unified_tags()
             if unified_tags and len(unified_tags) > 0:
                 lines.append("🏷️ TAGS")
+                # Rami utente (Luoghi|Italia|Verona) su righe proprie, come BIOCLIP e GEO
+                branch_tags = [tg for tg in unified_tags if is_user_branch(tg)]
+                unified_tags = [tg for tg in unified_tags if not is_user_branch(tg)]
                 tag_text = ", ".join(unified_tags)
                 # Wrappa tag a 45 caratteri
                 if tag_text and len(tag_text) <= 45:
@@ -1024,6 +1028,18 @@ class ImageCard(QFrame):
                             current_line = word + ", "
                     if current_line:
                         lines.append(current_line.rstrip(', '))
+                # Ogni ramo: "Luoghi > Italia > Verona", a capo sui livelli oltre 45 caratteri
+                for branch in branch_tags:
+                    current_line = ""
+                    for part in format_branch(branch).split(" > "):
+                        candidate = (current_line + " > " + part) if current_line else part
+                        if len(candidate) <= 45 or not current_line:
+                            current_line = candidate
+                        else:
+                            lines.append(current_line)
+                            current_line = "  " + part
+                    if current_line:
+                        lines.append(current_line)
                 lines.append("")
 
             # Sezione BioCLIP separata (tassonomia completa, compatta)
@@ -4362,7 +4378,9 @@ class UserTagDialog(QDialog):
         text = self.tag_input.text().strip()
         if not text:
             return []
-        return [tag.strip() for tag in text.split(',') if tag.strip()]
+        # Un ramo si scrive con le barre (Luoghi|Italia|Verona); le parole uguali
+        # a un suo livello, se scritte anche a parte, fanno parte del ramo
+        return absorb_branch_levels([tag.strip() for tag in text.split(',') if tag.strip()])
 
 
 class RemoveTagDialog(QDialog):

@@ -399,3 +399,26 @@ def test_ricerca_trova_ogni_livello_del_ramo(query, fuzzy):
     foto = {'id': 1, 'tags': json.dumps(["Luoghi|Italia|Verona"]), 'llm_tags': '[]',
             'title': '', 'description': ''}
     assert r._tag_pipeline(query, [foto], fuzzy=fuzzy)
+
+
+# ---------------------------------------------------------------------------
+# A schermo (passo 5)
+# ---------------------------------------------------------------------------
+
+def test_tooltip_mostra_i_rami_con_le_frecce():
+    from gui.gallery_widgets import ImageCard
+    card = types.SimpleNamespace(
+        image_data={'filename': 'IMG_0001.JPG', 'title': 'Martin pescatore'},
+        get_unified_tags=lambda: ["fiume", "Luoghi|Italia|Verona", "uccello"])
+    testo = ImageCard._build_semantic_tooltip(card)
+    righe = testo.splitlines()
+    assert "Luoghi > Italia > Verona" in righe
+    assert "fiume, uccello" in righe
+    assert "|" not in testo
+
+
+def test_editor_tag_assorbe_le_parole_del_ramo():
+    from gui.gallery_widgets import UserTagDialog
+    dialog = types.SimpleNamespace(tag_input=types.SimpleNamespace(
+        text=lambda: "Luoghi|Italia|Verona, verona, fiume"))
+    assert UserTagDialog.get_tags(dialog) == ["Luoghi|Italia|Verona", "fiume"]
