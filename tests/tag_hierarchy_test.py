@@ -295,7 +295,6 @@ def _raw_con_sidecar(cartella: Path, xmp: str = None) -> Path:
     return raw
 
 
-@da_correggere(passo=4)
 def test_gallery_scrive_rami_e_parole(xmp_manager, tmp_path):
     raw = _raw_con_sidecar(tmp_path)
     assert xmp_manager.write_full_xmp_gallery(
@@ -310,7 +309,6 @@ def test_gallery_scrive_rami_e_parole(xmp_manager, tmp_path):
     assert {TAXONOMY, GEO, "AI|Tags|uccello"} <= set(hier)
 
 
-@da_correggere(passo=4)
 @richiede_exiftool
 def test_giro_completo_lightroom_offgallery_lightroom(rp, xmp_manager, tmp_path):
     """File di Lightroom → importazione → scrittura dalla Gallery: i rami restano."""
@@ -327,7 +325,6 @@ def test_giro_completo_lightroom_offgallery_lightroom(rp, xmp_manager, tmp_path)
     assert dati.get('XMP-crs:Exposure2012') == '+0.35'
 
 
-@da_correggere(passo=4)
 def test_ramo_cancellato_non_ricompare(xmp_manager, tmp_path):
     """In OffGallery è stato tolto Clienti|Rossi: deve sparire dal file, parole comprese."""
     raw = _raw_con_sidecar(tmp_path, XMP_LIGHTROOM)
@@ -360,7 +357,6 @@ def _esporta(export_tab, raw, tags, unisci=True):
     assert export_tab._write_xmp_sidecar(raw, item, opts)
 
 
-@da_correggere(passo=4)
 def test_export_non_scrive_barre_nelle_parole_semplici(export_tab, tmp_path):
     raw = _raw_con_sidecar(tmp_path)
     _esporta(export_tab, raw, ["Luoghi|Italia|Verona", "fiume"])
@@ -379,7 +375,6 @@ def test_export_unisci_conserva_i_rami_del_file(export_tab, tmp_path):
     assert {"Clienti|Rossi", "Luoghi|Italia|Verona"} <= set(hier)
 
 
-@da_correggere(passo=4)
 def test_export_sostituisci_toglie_i_rami_cancellati(export_tab, tmp_path):
     """Modo "sostituisci": un ramo che non è più in OffGallery non resta nel file."""
     raw = _raw_con_sidecar(tmp_path, XMP_LIGHTROOM)

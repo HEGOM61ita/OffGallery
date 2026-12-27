@@ -120,6 +120,53 @@ def absorb_branch_levels(tags: Iterable[str]) -> List[str]:
     return _dedup(t for t in tags if is_user_branch(t) or t.strip().lower() not in livelli)
 
 
+def file_entries_to_keep(file_hier: Iterable[str], db_tags: Iterable[str]) -> List[str]:
+    """Voci dell'utente già nel campo degli alberi del file (lr:hierarchicalSubject) da
+    conservare quando OffGallery riscrive seguendo il proprio archivio.
+
+    Si conserva una voce se la sua ultima parola è ancora nell'archivio, come tag
+    semplice o come ultima parola di un ramo. Così gli alberi importati prima che
+    OffGallery li salvasse interi (archivio con le sole parole sciolte) non si perdono,
+    e una parola cancellata in OffGallery porta via anche il suo ramo.
+    """
+    db_tags = [t for t in (db_tags or []) if isinstance(t, str) and t.strip()]
+    foglie = {split_branch(t)[-1].lower() for t in db_tags if is_user_branch(t)}
+    foglie |= {t.strip().lower() for t in db_tags if SEP not in t}
+    da_tenere = []
+    for voce in (file_hier or []):
+        if not isinstance(voce, str) or is_offgallery_branch(voce):
+            continue
+        livelli = split_branch(voce)
+        if livelli and livelli[-1].lower() in foglie:
+            da_tenere.append(SEP.join(livelli))
+    return _dedup(da_tenere)
+
+
+def keywords_for_file(db_tags: Iterable[str], file_subject: Iterable[str] = None,
+                      file_hier: Iterable[str] = None, merge: bool = False):
+    """Parole chiave dell'utente da scrivere in un file XMP.
+
+    Ritorna (subject, hier_utente):
+      - subject: lista per dc:subject, un livello per parola, mai barre;
+      - hier_utente: voci dell'utente per lr:hierarchicalSubject (i rami di
+        OffGallery AI|…/GeOFF| li aggiunge chi scrive, come prima).
+    merge=True  ("unisci" dell'Export): resta tutto ciò che il file ha già.
+    merge=False (Gallery, "sostituisci"): segue l'archivio; del file restano solo
+                le voci la cui ultima parola è ancora nell'archivio.
+    """
+    db_tags = [t for t in (db_tags or []) if isinstance(t, str)]
+    if merge:
+        esistenti = [SEP.join(split_branch(v)) for v in (file_hier or [])
+                     if isinstance(v, str) and not is_offgallery_branch(v) and split_branch(v)]
+        subject = flat_keywords(list(file_subject or []) + db_tags)
+        hier = _dedup(esistenti + user_branches(db_tags))
+    else:
+        tenuti = file_entries_to_keep(file_hier, db_tags)
+        subject = flat_keywords(db_tags + tenuti)
+        hier = _dedup(tenuti + user_branches(db_tags))
+    return subject, hier
+
+
 def _valori(valore: Any, dividi_virgole: bool) -> List[str]:
     """Valore di un campo XMP (lista, testo JSON o testo semplice) → lista di testi.
     Le barre non dividono mai: separano i livelli di un ramo."""

@@ -36,6 +36,7 @@ from xmp_badge_manager import refresh_xmp_badges
 from utils.copy_helpers import compute_common_roots, compute_dest_path
 from utils.subprocess_utils import subprocess_creation_kwargs
 from utils.paths import get_app_dir, get_database_dir
+from utils.tag_hierarchy import keywords_for_file, is_offgallery_branch
 from i18n import t
 
 logger = logging.getLogger(__name__)
@@ -1604,18 +1605,14 @@ class ExportTab(QWidget):
 
             cmd = ["exiftool", "-overwrite_original"]
 
-            # KEYWORDS — merge=ON: legge keywords già nel file e unisce con quelli DB
-            # (stesso approccio del sidecar); merge=OFF: sostituisce completamente.
+            # KEYWORDS — merge=ON: unisce con quelli già nel file (stesso approccio del
+            # sidecar); merge=OFF: segue il DB. Parole semplici in dc:subject (un livello
+            # per parola, mai barre), rami utente in lr:hierarchicalSubject.
             # In entrambi i casi: azzera e riscrive in un'unica chiamata ExifTool.
-            if do_merge_kw:
-                existing_emb_kws = self._read_existing_keywords_from_xmp(image_file)
-                seen_kw = {k.lower() for k in existing_emb_kws}
-                merged_kws = list(existing_emb_kws)
-                for kw in keywords:
-                    if kw.lower() not in seen_kw:
-                        merged_kws.append(kw)
-                        seen_kw.add(kw.lower())
-                keywords = merged_kws
+            file_hier = self._read_existing_hier_from_xmp(image_file)
+            file_subject = self._read_existing_keywords_from_xmp(image_file) if do_merge_kw else []
+            keywords, user_hier = keywords_for_file(
+                keywords, file_subject=file_subject, file_hier=file_hier, merge=do_merge_kw)
 
             # Sostituisce la lista in un colpo solo (vedi _assegna_lista_xmp)
             _assegna_lista_xmp(cmd, "XMP-dc:Subject", keywords or [])
@@ -1677,32 +1674,10 @@ class ExportTab(QWidget):
                 except Exception:
                     pass
 
-            if bioclip_hier_path_emb or geo_hierarchy or llm_hier_paths_emb:
-                existing_hier_emb = []
-                try:
-                    hier_result = subprocess.run(
-                        ['exiftool', '-j', '-XMP-lr:HierarchicalSubject', str(image_file)],
-                        capture_output=True, text=True, timeout=10,
-                        **subprocess_creation_kwargs()
-                    )
-                    if hier_result.returncode == 0 and hier_result.stdout.strip():
-                        hier_data = json.loads(hier_result.stdout)
-                        if hier_data:
-                            hs = hier_data[0].get('HierarchicalSubject', [])
-                            if isinstance(hs, str):
-                                hs = [hs]
-                            existing_hier_emb = [
-                                s for s in hs
-                                if not (bioclip_hier_path_emb and s.startswith('AI|Taxonomy'))
-                                and not (geo_hierarchy and s.startswith('GeOFF|'))
-                                and not (do_overwrite_ai_tags and llm_hier_paths_emb and s.startswith('AI|Tags|'))
-                            ]
-                except Exception:
-                    pass
-
-                _assegna_lista_xmp(cmd, "XMP-lr:HierarchicalSubject",
-                                   list(existing_hier_emb) + [bioclip_hier_path_emb, geo_hierarchy]
-                                   + list(llm_hier_paths_emb))
+            # Rami utente + rami OffGallery del file non riscritti + rami OffGallery nuovi
+            _assegna_lista_xmp(cmd, "XMP-lr:HierarchicalSubject",
+                               self._hier_per_file(user_hier, file_hier, bioclip_hier_path_emb,
+                                                   geo_hierarchy, llm_hier_paths_emb, do_overwrite_ai_tags))
 
             cmd.append(str(image_file))
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=30,
@@ -1776,20 +1751,14 @@ class ExportTab(QWidget):
             do_preserve_title = options['advanced'].get('xmp_preserve_title', True)
             do_preserve_description = options['advanced'].get('xmp_preserve_description', True)
 
-            # Merge keywords o sostituzione
-            final_keywords = []
-            if do_merge_keywords and sidecar_path.exists():
-                existing_keywords = self._read_existing_keywords_from_xmp(sidecar_path)
-                existing_keywords = list(dict.fromkeys(existing_keywords))
-                all_keywords = existing_keywords[:]
-                all_keywords_lower = {k.lower() for k in all_keywords}
-                for kw in keywords:
-                    if kw.lower() not in all_keywords_lower:
-                        all_keywords.append(kw)
-                        all_keywords_lower.add(kw.lower())
-                final_keywords = all_keywords
-            else:
-                final_keywords = list(dict.fromkeys(keywords))
+            # Merge keywords o sostituzione — parole semplici (un livello per parola,
+            # mai barre) in dc:subject, rami utente in lr:hierarchicalSubject
+            # (vedi utils/tag_hierarchy.keywords_for_file)
+            file_hier = self._read_existing_hier_from_xmp(sidecar_path) if sidecar_path.exists() else []
+            file_subject = (self._read_existing_keywords_from_xmp(sidecar_path)
+                            if do_merge_keywords and sidecar_path.exists() else [])
+            final_keywords, user_hier = keywords_for_file(
+                keywords, file_subject=file_subject, file_hier=file_hier, merge=do_merge_keywords)
 
             cmd = ["exiftool", "-overwrite_original", "-api", "Compact=OneDesc"]
 
@@ -1864,35 +1833,11 @@ class ExportTab(QWidget):
                 except Exception:
                     pass
 
-            if bioclip_hier_path or geo_hierarchy or llm_hier_paths:
-                # Lettura unica degli HS esistenti: rimuove solo i rami che verranno riscritti.
-                existing_hier_base = []
-                if sidecar_path.exists():
-                    try:
-                        hier_result = subprocess.run(
-                            ['exiftool', '-j', '-XMP-lr:HierarchicalSubject', str(sidecar_path)],
-                            capture_output=True, text=True, timeout=10,
-                            **subprocess_creation_kwargs()
-                        )
-                        if hier_result.returncode == 0 and hier_result.stdout.strip():
-                            hier_data = json.loads(hier_result.stdout)
-                            if hier_data:
-                                hs = hier_data[0].get('HierarchicalSubject', [])
-                                if isinstance(hs, str):
-                                    hs = [hs]
-                                existing_hier_base = [
-                                    s for s in hs
-                                    if not (bioclip_hier_path and s.startswith('AI|Taxonomy'))
-                                    and not (geo_hierarchy and s.startswith('GeOFF|'))
-                                    and not (do_overwrite_ai_tags and llm_hier_paths and s.startswith('AI|Tags|'))
-                                ]
-                    except Exception:
-                        pass
-
-                # Scrittura unica che sostituisce la lista (vedi _assegna_lista_xmp)
-                _assegna_lista_xmp(cmd, "XMP-lr:HierarchicalSubject",
-                                   list(existing_hier_base) + [bioclip_hier_path, geo_hierarchy]
-                                   + list(llm_hier_paths))
+            # Scrittura unica che sostituisce la lista (vedi _assegna_lista_xmp):
+            # rami utente + rami OffGallery del file non riscritti + rami OffGallery nuovi
+            _assegna_lista_xmp(cmd, "XMP-lr:HierarchicalSubject",
+                               self._hier_per_file(user_hier, file_hier, bioclip_hier_path,
+                                                   geo_hierarchy, llm_hier_paths, do_overwrite_ai_tags))
 
             cmd.append(str(sidecar_path))
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=30,
@@ -1970,6 +1915,44 @@ class ExportTab(QWidget):
         except Exception as e:
             logger.warning("Errore lettura campi scalari da sidecar esistente: %s", e, exc_info=True)
         return result
+
+    @staticmethod
+    def _hier_per_file(user_hier, file_hier, bioclip_hier_path, geo_hierarchy,
+                       llm_hier_paths, do_overwrite_ai_tags) -> list:
+        """Lista finale di lr:hierarchicalSubject per sidecar ed embedded.
+        Dal file restano i rami OffGallery che non vengono riscritti: AI|Taxonomy e
+        GeOFF solo se non ne arriva uno nuovo, AI|Tags salvo "sovrascrivi tag AI".
+        I rami utente arrivano già decisi da keywords_for_file (unisci/sostituisci)."""
+        og_esistenti = [
+            s for s in (file_hier or [])
+            if is_offgallery_branch(s)
+            and not (bioclip_hier_path and s.startswith('AI|Taxonomy'))
+            and not (geo_hierarchy and s.startswith('GeOFF|'))
+            and not (do_overwrite_ai_tags and llm_hier_paths and s.startswith('AI|Tags|'))
+        ]
+        return (list(user_hier) + og_esistenti + [bioclip_hier_path, geo_hierarchy]
+                + list(llm_hier_paths or []))
+
+    def _read_existing_hier_from_xmp(self, xmp_path: Path) -> list:
+        """Voci di lr:hierarchicalSubject già nel file (rami utente e rami OffGallery)."""
+        try:
+            if not xmp_path.exists():
+                return []
+            import subprocess
+            result = subprocess.run(
+                ["exiftool", "-j", "-XMP-lr:HierarchicalSubject", str(xmp_path)],
+                capture_output=True, text=True, encoding='utf-8', timeout=10,
+                **subprocess_creation_kwargs())
+            if result.returncode != 0 or not result.stdout.strip():
+                return []
+            data = json.loads(result.stdout)
+            valori = data[0].get('HierarchicalSubject', []) if data else []
+            if isinstance(valori, str):
+                valori = [valori]
+            return [str(v).strip() for v in valori if v and str(v).strip()]
+        except Exception as e:
+            logger.warning("Errore lettura HierarchicalSubject esistente: %s", e, exc_info=True)
+            return []
 
     def _read_existing_keywords_from_xmp(self, xmp_path: Path) -> list:
         """Legge keywords esistenti da file XMP per merge intelligente"""
