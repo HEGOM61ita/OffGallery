@@ -1120,32 +1120,43 @@ class XMPManagerExtended:
         
         return xmp_data
 
-    # Namespace non scrivibili o non XMP — da escludere quando si rilegge per preservare
-    _NON_XMP_GROUPS = frozenset({
-        'ExifTool', 'System', 'File', 'Composite',
-        'JFIF', 'JFIF-APP14',
-        'IFD0', 'IFD1', 'ExifIFD', 'GlobIFD', 'SubIFD',
-        'EXIF', 'GPS', 'MakerNotes',
-        'IPTC', 'Photoshop', 'ICC-header', 'ICC_Profile',
-        'APP14', 'JFIF',
-    })
-
-    # Campi XMP gestiti da OffGallery — sempre sovrascritti, mai preservati dal file
+    # Campi XMP gestiti da OffGallery — gli unici che la sincronizzazione Gallery modifica
     _OFFGALLERY_XMP_FIELDS = frozenset({
         'XMP-dc:Subject', 'XMP-dc:Title', 'XMP-dc:Description',
         'XMP-lr:HierarchicalSubject',
         'XMP-xmp:Rating', 'XMP-xmp:Label',
     })
 
+    # Campi scalari OffGallery: se il DB non li fornisce vengono tolti dal file
+    _OFFGALLERY_SCALAR_FIELDS = ('XMP-dc:Title', 'XMP-dc:Description',
+                                 'XMP-xmp:Rating', 'XMP-xmp:Label')
+
+    @staticmethod
+    def _append_list_replace(args: list, tag: str, values: list) -> None:
+        """Aggiunge ad args gli argomenti ExifTool che SOSTITUISCONO la lista XMP `tag`.
+        In una sola chiamata il primo '-TAG=v' sostituisce la lista esistente e i
+        successivi '-TAG=v' aggiungono; lista vuota → '-TAG=' la cancella.
+        ('-TAG=' seguito da '-TAG+=v' invece NON svuota: aggiunge ai valori presenti.)"""
+        values = [v for v in values if v]
+        if not values:
+            args.append(f'-{tag}=')
+        for v in values:
+            args.append(f'-{tag}={v}')
+
     def write_full_xmp_gallery(self, file_path: Path, xmp_dict: dict,
                                user_tags: list, llm_tags: list,
                                bioclip_path: str = None,
                                geo_hierarchy: str = None) -> bool:
-        """Scrive XMP in Gallery preservando tutti i namespace non-OffGallery.
-        Strategia chirurgica: legge lo stato corrente, rimuove solo i campi
-        gestiti da OffGallery (Subject, HierarchicalSubject, Title, Description,
-        Rating, Label), poi riscrive tutto in un unico passaggio ExifTool.
-        Preserva crs:, xmpMM:, photoshop:, e qualsiasi altro namespace ignoto.
+        """Scrive XMP in Gallery toccando SOLO i campi gestiti da OffGallery
+        (Subject, HierarchicalSubject, Title, Description, Rating, Label).
+        I sei campi seguono il DB (fonte di verità): i valori assenti vengono tolti.
+
+        ExifTool modifica il pacchetto XMP esistente campo per campo, quindi tutto
+        il resto resta intatto: crs:, darktable: (anche la history annidata),
+        xmpMM:, photoshop: e i namespace che ExifTool non conosce.
+        In passato il file veniva svuotato con '-XMP=' e ricostruito dai tag riletti:
+        ExifTool però non sa riscrivere i namespace sconosciuti né alcune strutture
+        (es. darktable:history), che così andavano perse.
         """
         if not self.exiftool_available:
             return False
@@ -1154,80 +1165,38 @@ class XMPManagerExtended:
         target = self._resolve_sidecar_path(file_path, for_write=True) if category == 'raw' else file_path
 
         try:
-            # 1. Leggi tutti i tag esistenti con namespace G1
-            preserve_args = []
-            try:
-                result_read = subprocess.run(
-                    [*XMPManagerExtended._exiftool_cmd, '-j', '-G1', '-a', str(target)],
-                    capture_output=True, text=True, timeout=15,
-                    **subprocess_creation_kwargs()
-                )
-                if result_read.returncode == 0 and result_read.stdout.strip():
-                    all_tags = json.loads(result_read.stdout)
-                    if all_tags:
-                        for full_key, value in all_tags[0].items():
-                            if full_key == 'SourceFile':
-                                continue
-                            # Estrai gruppo (es. "XMP-crs") e nome campo (es. "Temperature")
-                            if ':' not in full_key:
-                                continue
-                            group, field = full_key.split(':', 1)
-                            # Salta namespace non-XMP
-                            if group in self._NON_XMP_GROUPS:
-                                continue
-                            # Salta campi gestiti da OffGallery (verranno riscritti)
-                            if full_key in self._OFFGALLERY_XMP_FIELDS:
-                                continue
-                            # Preserva tutto il resto (crs:, xmpMM:, photoshop:, ecc.)
-                            exiftool_tag = f'{group}:{field}'
-                            if isinstance(value, list):
-                                for v in value:
-                                    if v is not None:
-                                        preserve_args.append(f'-{exiftool_tag}+={v}')
-                            elif value is not None:
-                                preserve_args.append(f'-{exiftool_tag}={value}')
-            except Exception as e:
-                logger.warning(f"Lettura tag esistenti fallita per {target.name}: {e} — continuo senza preservazione")
-
-            # 2. Cancella tutto l'XMP (inclusi eventuali blocchi duplicati)
-            result_clear = self._run_exiftool_write(['-overwrite_original', '-XMP='], target, timeout=15)
-            if result_clear.returncode != 0:
-                logger.warning(f"Pulizia XMP fallita per {target.name}, continuo comunque")
-
-            # 3. Riscrivi: campi preservati + campi OffGallery aggiornati
             write_args = ['-overwrite_original']
 
-            # Campi preservati da altri namespace
-            write_args.extend(preserve_args)
-
             # Campi scalari OffGallery (title, description, rating, color_label)
+            scalar_args = {}
             for key, value in xmp_dict.items():
                 if key.lower() in ('keywords', 'subject'):
                     continue
                 if value is None:
                     continue
-                exif_key = self._dict_key_to_exiftool(key)
-                write_args.append(f'-{exif_key}={value}')
+                scalar_args[self._dict_key_to_exiftool(key)] = value
+            # Campi OffGallery non forniti dal DB: rimossi dal file (DB fonte di verità)
+            for tag in self._OFFGALLERY_SCALAR_FIELDS:
+                if tag not in scalar_args:
+                    write_args.append(f'-{tag}=')
+            for tag, value in scalar_args.items():
+                write_args.append(f'-{tag}={value}')
 
             # Subject: solo tag utente
-            write_args.append('-XMP-dc:Subject=')
-            for tag in user_tags:
-                if tag:
-                    write_args.append(f'-XMP-dc:Subject+={tag}')
+            self._append_list_replace(write_args, 'XMP-dc:Subject', list(user_tags or []))
 
             # HierarchicalSubject: BioCLIP + Geo + AI|Tags
-            write_args.append('-XMP-lr:HierarchicalSubject=')
+            hier_values = []
             if bioclip_path:
-                write_args.append(f'-XMP-lr:HierarchicalSubject+={bioclip_path}')
+                hier_values.append(bioclip_path)
             if geo_hierarchy:
-                write_args.append(f'-XMP-lr:HierarchicalSubject+={geo_hierarchy}')
-            for tag in llm_tags:
-                if tag:
-                    write_args.append(f'-XMP-lr:HierarchicalSubject+=AI|Tags|{tag}')
+                hier_values.append(geo_hierarchy)
+            hier_values.extend(f'AI|Tags|{tag}' for tag in (llm_tags or []) if tag)
+            self._append_list_replace(write_args, 'XMP-lr:HierarchicalSubject', hier_values)
 
             result = self._run_exiftool_write(write_args, target, timeout=30)
             if result.returncode == 0:
-                logger.info(f"✓ XMP gallery scritto: {target.name} ({len(user_tags)} utente, {len(llm_tags)} AI, {len(preserve_args)} campi preservati)")
+                logger.info(f"✓ XMP gallery scritto: {target.name} ({len(user_tags or [])} utente, {len(llm_tags or [])} AI, altri namespace intatti)")
                 return True
             else:
                 error_msg = result.stderr.decode() if result.stderr else "Unknown"
