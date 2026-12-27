@@ -31,7 +31,7 @@ import time
 from utils.paths import get_app_dir
 from utils.tag_utils import normalize_tags
 from utils.tag_hierarchy import (tags_from_xmp, ai_tags_from_xmp, is_user_branch,
-                                 format_branch, absorb_branch_levels)
+                                 format_branch, absorb_branch_levels, split_branch)
 from i18n import t
 
 logger = logging.getLogger(__name__)
@@ -938,9 +938,12 @@ class ImageCard(QFrame):
 
             human = _parse(self.image_data.get('tags', ''))
             llm = _parse(self.image_data.get('llm_tags', ''))
-            # Deduplicazione case-insensitive mantenendo ordine: prima i tag umani
-            seen = set()
-            merged = []
+            # Deduplicazione case-insensitive mantenendo ordine: prima i tag umani.
+            # Le parole che ripetono un livello di un ramo utente (es. "Verona" con
+            # Luoghi|Italia|Verona, anche se arriva dall'AI o da GeoNames) non si ripetono
+            seen = {lv.lower() for tg in human if is_user_branch(tg) for lv in split_branch(tg)}
+            merged = [tg for tg in human if is_user_branch(tg)]
+            seen |= {tg.lower() for tg in merged}
             for tag in human + llm:
                 key = tag.lower()
                 if key not in seen:

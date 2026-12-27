@@ -422,3 +422,12 @@ def test_editor_tag_assorbe_le_parole_del_ramo():
     dialog = types.SimpleNamespace(tag_input=types.SimpleNamespace(
         text=lambda: "Luoghi|Italia|Verona, verona, fiume"))
     assert UserTagDialog.get_tags(dialog) == ["Luoghi|Italia|Verona", "fiume"]
+
+
+def test_tag_unificati_senza_ripetere_i_livelli_del_ramo():
+    """Tag dell'AI o di GeoNames uguali a un livello di un ramo utente non si ripetono."""
+    from gui.gallery_widgets import ImageCard
+    card = types.SimpleNamespace(image_data={
+        'tags': json.dumps(["fiume", "Luoghi|Italia|Verona"]),
+        'llm_tags': json.dumps(["uccello", "Verona", "FIUME"])})
+    assert ImageCard.get_unified_tags(card) == ["Luoghi|Italia|Verona", "fiume", "uccello"]
