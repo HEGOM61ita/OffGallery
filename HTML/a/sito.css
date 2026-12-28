@@ -88,6 +88,11 @@ tbody th{font-weight:700;width:22%}
 .clip{max-width:900px;margin:0 auto 44px}
 .clip video{width:100%;aspect-ratio:1280/768;border-radius:8px;background:#000}
 
+/* video su YouTube */
+.yv{max-width:640px;margin:40px auto 0}
+.yv img{display:block;width:100%;height:auto;border-radius:8px}
+.yv figcaption{font-size:16px;margin-top:10px;line-height:1.4}
+
 /* riquadri */
 .box{margin-top:40px;padding:26px 30px;border-radius:8px;background:#F3F6FA;color:var(--ink)}
 .box p{color:var(--ink);margin-top:8px;max-width:62em}

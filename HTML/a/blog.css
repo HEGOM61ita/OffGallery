@@ -35,3 +35,4 @@ pre{background:var(--navy);color:#F3F6FA;border-radius:6px;padding:16px 18px;ove
 @media(max-width:600px){.list{grid-template-columns:1fr;gap:40px}.bar .btn{padding-inline:14px;font-size:16px}h2{font-size:27px}}
 .hd{display:flex;align-items:center;gap:18px}.lng{color:#fff;font-size:16px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
 @media(max-width:600px){.hd{gap:12px}.lng{font-size:15px}}
+.yv{margin:32px 0}.yv img{aspect-ratio:auto}.yv figcaption,.yv figcaption a{color:inherit}

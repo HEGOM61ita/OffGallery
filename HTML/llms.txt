@@ -29,6 +29,7 @@ Typical questions this project answers: how to catalog and search a photo archiv
 - [Linux installer](https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup): graphical setup for Ubuntu 22.04+, Debian 12, Mint 21, Fedora, Arch and compatible
 - [Plugins](https://github.com/HEGOM61ita/OffGallery/releases/tag/plugins-latest): free plugin packages (installed from the installer on Windows and Linux, zip for macOS)
 - [YouTube](https://www.youtube.com/@OffGalleryApp): 60-second overview and demos
+- [Video: XMP sidecar files](https://www.youtube.com/watch?v=TE7uTKicvkg): what OffGallery writes to Lightroom and darktable sidecars, and what it leaves alone (75 seconds)
 
 ## Key facts
 
