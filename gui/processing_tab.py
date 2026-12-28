@@ -1575,8 +1575,9 @@ class ProcessingWorker(QThread):
                     _bc_disk_ref = prep.get('thumbnail_disk')
                     if _bc_disk_ref is not None:
                         _bc_disk_ref.release()
-                else:
-                    prep['thumbnail'] = None
+                # NON azzerare prep['thumbnail']: se BioCLIP finisce prima, gli altri
+                # modelli trovano None e saltano la foto in silenzio (restava senza
+                # embedding, quindi introvabile). La libera PhotoBarrier alla fine.
             self._emit_progress_throttled('bioclip', i, total)
 
         if _db_pending > 0:
