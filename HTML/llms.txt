@@ -30,6 +30,7 @@ Typical questions this project answers: how to catalog and search a photo archiv
 - [Plugins](https://github.com/HEGOM61ita/OffGallery/releases/tag/plugins-latest): free plugin packages (installed from the installer on Windows and Linux, zip for macOS)
 - [YouTube](https://www.youtube.com/@OffGalleryApp): 60-second overview and demos
 - [Video: XMP sidecar files](https://www.youtube.com/watch?v=TE7uTKicvkg): what OffGallery writes to Lightroom and darktable sidecars, and what it leaves alone (75 seconds)
+- [Video: eight free plugins](https://www.youtube.com/watch?v=1kO-xre-ha0): species, common names, places, protected areas, weather, local AI models and Prompt Context (83 seconds)
 
 ## Key facts
 
