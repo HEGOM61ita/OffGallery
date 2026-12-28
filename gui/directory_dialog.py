@@ -111,6 +111,42 @@ class DirectoryTreeWidget(QWidget):
         """Restituisce la lista delle directory selezionate (checked)."""
         return self._get_selected_dirs()
 
+    def set_selected_dirs(self, dirs: list) -> list:
+        """Spunta solo le directory indicate e toglie tutte le altre spunte.
+
+        Restituisce quelle che nell'albero non ci sono più, così chi chiama
+        può avvisare invece di applicare in silenzio un ambito diverso.
+        """
+        def _chiave(d):
+            # La radice può cambiare maiuscole (vedi _merge_equivalent_roots)
+            radice = Path(d).anchor
+            return radice.lower() + str(Path(d))[len(radice):]
+
+        presenti = {_chiave(d): item for d, item in self._leaf_items.items()}
+        mancanti = []
+        self._updating_checks = True
+        self.tree.blockSignals(True)
+        try:
+            for i in range(self.tree.topLevelItemCount()):
+                self.tree.topLevelItem(i).setCheckState(0, Qt.CheckState.Unchecked)
+            # Una cartella intermedia può restare spuntata da sola: qui si
+            # azzera ogni voce, non solo le radici.
+            for item in self._leaf_items.values():
+                item.setCheckState(0, Qt.CheckState.Unchecked)
+            for d in dirs or []:
+                item = presenti.get(_chiave(d))
+                if item is None:
+                    mancanti.append(d)
+                else:
+                    item.setCheckState(0, Qt.CheckState.Checked)
+        finally:
+            self.tree.blockSignals(False)
+            self._updating_checks = False
+        self.tree.viewport().update()
+        self._update_counter()
+        self.selection_changed.emit(self._get_selected_dirs())
+        return mancanti
+
     # ------------------------------------------------------------------
     # Costruzione UI
     # ------------------------------------------------------------------

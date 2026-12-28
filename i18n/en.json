@@ -1270,5 +1270,18 @@
   "widgets.label.editing": "🎨 EDITING: {name}",
   "statstab.tab.rhythm": "📅 Pattern",
   "statstab.group.color_label": "🏷️ Color Label",
-  "statstab.group.drive_mode": "📸 Drive Mode"
+  "statstab.group.drive_mode": "📸 Drive Mode",
+  "search.dialog.btn_cancel": "Cancel",
+  "search.msg.dirs_missing": "These folders from the saved search are no longer in the archive and were not selected:\n\n{dirs}",
+  "widgets.plugin.generate": "Generate {name}",
+  "widgets.plugin.remove": "Remove {name}",
+  "widgets.llm.title_words": "Title words:",
+  "widgets.llm.tag_count": "Number of tags:",
+  "widgets.llm.desc_words": "Description words:",
+  "widgets.xmp.tag_counts": "{user} user + {ai} AI = {total} tags",
+  "widgets.xmp.user_tags_label": "[User]",
+  "widgets.status.unknown_error": "Unknown error",
+  "gallery.progress.field_title": "Title",
+  "gallery.progress.field_tags": "Tags",
+  "gallery.progress.field_desc": "Description"
 }

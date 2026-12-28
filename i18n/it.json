@@ -1270,5 +1270,18 @@
   "widgets.label.editing": "🎨 IN MODIFICA: {name}",
   "statstab.tab.rhythm": "📅 Ritmo",
   "statstab.group.color_label": "🏷️ Etichetta colore",
-  "statstab.group.drive_mode": "📸 Modalità di scatto"
+  "statstab.group.drive_mode": "📸 Modalità di scatto",
+  "search.dialog.btn_cancel": "Annulla",
+  "search.msg.dirs_missing": "Queste cartelle della ricerca salvata non sono più nell'archivio e non sono state selezionate:\n\n{dirs}",
+  "widgets.plugin.generate": "Genera {name}",
+  "widgets.plugin.remove": "Rimuovi {name}",
+  "widgets.llm.title_words": "Parole titolo:",
+  "widgets.llm.tag_count": "Numero tag:",
+  "widgets.llm.desc_words": "Parole descrizione:",
+  "widgets.xmp.tag_counts": "{user} utente + {ai} AI = {total} tag",
+  "widgets.xmp.user_tags_label": "[Utente]",
+  "widgets.status.unknown_error": "Errore sconosciuto",
+  "gallery.progress.field_title": "Titolo",
+  "gallery.progress.field_tags": "Tag",
+  "gallery.progress.field_desc": "Descrizione"
 }

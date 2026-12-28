@@ -1768,6 +1768,11 @@ class SearchTab(QWidget):
                 field: (w.currentData() if isinstance(w, QComboBox) else w.text())
                 for field, w in self._plugin_filter_widgets.items()
             },
+            # Ambito: vuoto = tutto l'archivio (il gruppo spento non filtra)
+            'directories': (
+                self._dir_widget.get_selected_dirs()
+                if self._dir_widget is not None and self._dir_group.isChecked() else []
+            ),
         }
 
     def _set_search_params(self, params):
@@ -1852,6 +1857,9 @@ class SearchTab(QWidget):
             self.location_lon_filter.setText(params.get('location_lon', ''))
             self.sync_filter.setChecked(params.get('sync_filter', False))
             self.date_filter_enabled.setChecked(params.get('date_filter_enabled', False))
+            # Segnali bloccati: i due campi data vanno accesi o spenti a mano
+            self.date_from.setEnabled(self.date_filter_enabled.isChecked())
+            self.date_to.setEnabled(self.date_filter_enabled.isChecked())
 
             # Date
             date_from = QDate.fromString(params.get('date_from', '2000-01-01'), "yyyy-MM-dd")
@@ -1866,6 +1874,12 @@ class SearchTab(QWidget):
             for field, widget in self._plugin_filter_widgets.items():
                 val = plugin_vals.get(field)
                 if val is None:
+                    # Filtro non impostato nella ricerca salvata: va azzerato,
+                    # altrimenti resta attivo quello della ricerca precedente
+                    if isinstance(widget, QComboBox):
+                        widget.setCurrentIndex(0)
+                    else:
+                        widget.clear()
                     continue
                 if isinstance(widget, QComboBox):
                     idx = widget.findData(val)
@@ -1879,6 +1893,22 @@ class SearchTab(QWidget):
                 w.blockSignals(False)
             self.update_search_mode()
             self.update_deep_search_mode()
+
+        # Ambito directory. Le ricerche salvate da versioni precedenti non lo
+        # registravano: in quel caso si lascia com'è.
+        if self._dir_widget is not None and 'directories' in params:
+            self._apply_directory_scope(params.get('directories') or [])
+
+    def _apply_directory_scope(self, dirs):
+        """Imposta l'ambito directory; lista vuota = tutto l'archivio."""
+        self._dir_group.setChecked(bool(dirs))
+        mancanti = self._dir_widget.set_selected_dirs(dirs)
+        if mancanti:
+            # Senza avviso la ricerca girerebbe su un ambito diverso da quello salvato
+            QMessageBox.warning(
+                self, t("search.dialog.saved_title"),
+                t("search.msg.dirs_missing", dirs="\n".join(mancanti))
+            )
 
     def save_search_dialog(self):
         """Dialog per salvare la ricerca corrente con un nome"""
@@ -1943,7 +1973,7 @@ class SearchTab(QWidget):
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
         )
         btn_box.button(QDialogButtonBox.StandardButton.Ok).setText(t("search.dialog.btn_load"))
-        btn_box.button(QDialogButtonBox.StandardButton.Cancel).setText(t("search.btn.reset"))
+        btn_box.button(QDialogButtonBox.StandardButton.Cancel).setText(t("search.dialog.btn_cancel"))
         btn_box.accepted.connect(dialog.accept)
         btn_box.rejected.connect(dialog.reject)
         layout.addWidget(btn_box)
@@ -2035,9 +2065,12 @@ class SearchTab(QWidget):
             'semantic_radio': True,
             'tags_radio': False,
             'description_check': True,
-            'fuzzy_check': True,
+            'title_search_check': True,
+            # Stesse chiavi di load_config_defaults: i nomi in config non
+            # coincidono con quelli dei widget, l'auto-discovery non li trova
+            'fuzzy_check': search_config.get('fuzzy_enabled', True),
             'deep_search_check': False,
-            'threshold_spin': 0.2,
+            'threshold_spin': search_config.get('semantic_threshold', 0.15),
             'max_results_spin': current_max_results,  # MANTIENE valore utente
             'strict_slider': 40,
             'search_input': '',
@@ -2049,8 +2082,9 @@ class SearchTab(QWidget):
             'aperture_min': 0.0, 'aperture_max': 64.0, 'focal35_min': 0, 'focal35_max': 2000,
             'ev_min': -5.0, 'ev_max': 5.0, 'aesthetic_min': 0.0, 'aesthetic_max': 10.0,
             'technical_min': 0.0, 'technical_max': 100.0,
-            'gps_filter_combo': 0, 'sync_filter': False,
-            'date_filter_enabled': False
+            'gps_filter_combo': 0, 'location_text_filter': 0,
+            'location_lat_filter': '', 'location_lon_filter': '',
+            'sync_filter': False, 'date_filter_enabled': False
         }
         
         # Raccogli widget esistenti
@@ -2098,7 +2132,8 @@ class SearchTab(QWidget):
                     # Cerca il primo match nel config
                     final_value = default_value
                     for key in config_keys:
-                        if key in search_config:
+                        # max_results resta quello scelto dall'utente (vedi docstring)
+                        if key in search_config and widget_name != 'max_results_spin':
                             final_value = search_config[key]
                             break
                 
@@ -2134,6 +2169,14 @@ class SearchTab(QWidget):
                         widget.clear()
                 except Exception as e:
                     logger.debug(f"Errore reset filtro plugin {field}: {e}")
+
+            # Campo luogo editabile: un testo scritto a mano resta anche dopo
+            # il ritorno alla prima voce, va svuotato a parte
+            self.location_text_filter.setEditText('')
+
+            # Ambito directory: torna a tutto l'archivio
+            if self._dir_widget is not None:
+                self._apply_directory_scope([])
 
             # Date speciali con controllo sicurezza
             try:

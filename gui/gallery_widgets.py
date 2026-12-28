@@ -32,7 +32,7 @@ from utils.paths import get_app_dir
 from utils.tag_utils import normalize_tags
 from utils.tag_hierarchy import (tags_from_xmp, ai_tags_from_xmp, is_user_branch,
                                  format_branch, absorb_branch_levels, split_branch)
-from i18n import t
+from i18n import t, current_language
 
 logger = logging.getLogger(__name__)
 from xmp_badge_manager import XMPBadgeIntegration
@@ -1632,8 +1632,13 @@ class ImageCard(QFrame):
                     _pid2    = _pm2.get('id', _pdir.name)
                     _ep2     = _pm2.get('entry_point', f'{_pid2}_ui.py')
                     _ofields = _pm2.get('output_fields', [])
-                    _label_gen = f"{_icon2} Genera {_pname2}" if _icon2 else f"Genera {_pname2}"
-                    _label_del = f"🗑 Rimuovi {_pname2}"
+                    # 'name' nel manifest è in italiano: nelle altre lingue si
+                    # usa l'etichetta tradotta del plugin, se c'è
+                    if current_language() != 'it':
+                        _pname2 = (_pm2.get('labels', {}).get(current_language(), {})
+                                   .get(_pid2) or _pname2)
+                    _label_gen = f"{_icon2} {t('widgets.plugin.generate', name=_pname2)}".strip()
+                    _label_del = f"🗑 {t('widgets.plugin.remove', name=_pname2)}"
                     # Controlla se i modelli richiesti dal plugin sono abilitati
                     _req_models = _pm2.get('requires_models', [])
                     _plugin_ok  = all(
@@ -2049,7 +2054,8 @@ class ImageCard(QFrame):
                         'no_path': t("widgets.status.no_path") + f": {item.filepath.parent}",
                         'no_file': t("widgets.status.no_file") + f": {item.filepath.name}\n   in: {item.filepath.parent}",
                     }
-                    missing_info.append(f"• {messages.get(status, 'Errore sconosciuto')}\n   Percorso: {item.filepath}")
+                    missing_info.append(f"• {messages.get(status, t('widgets.status.unknown_error'))}\n   " +
+                                        t("widgets.msg.full_path", path=item.filepath))
 
             # Apri cartelle esistenti
             for folder in folders:
@@ -2104,7 +2110,7 @@ class ImageCard(QFrame):
                 }
                 QMessageBox.warning(
                     self, t("widgets.msg.file_unreachable_title"),
-                    f"{messages.get(status, 'Errore sconosciuto')}\n\n" +
+                    f"{messages.get(status, t('widgets.status.unknown_error'))}\n\n" +
                     t("widgets.msg.full_path", path=self.filepath)
                 )
 
@@ -2985,11 +2991,11 @@ class ImageCard(QFrame):
 
                 # --- SEZIONE TAGS ---
                 result += f"\n{t('widgets.xmp.section_tags')}\n"
-                result += f"   DB:       {len(db_user_tags)} utente + {len(db_ai_tags)} AI = {len(db_tags)} tag\n"
+                result += f"   DB:       {t('widgets.xmp.tag_counts', user=len(db_user_tags), ai=len(db_ai_tags), total=len(db_tags))}\n"
                 if sidecar_exists:
-                    result += f"   Sidecar:  {len(sidecar_user_tags)} utente + {len(sidecar_ai_tags)} AI = {len(sidecar_tags)} tag\n"
+                    result += f"   Sidecar:  {t('widgets.xmp.tag_counts', user=len(sidecar_user_tags), ai=len(sidecar_ai_tags), total=len(sidecar_tags))}\n"
                 if embedded_supported:
-                    result += f"   Embedded: {len(embedded_user_tags)} utente + {len(embedded_ai_tags)} AI = {len(embedded_tags)} tag\n"
+                    result += f"   Embedded: {t('widgets.xmp.tag_counts', user=len(embedded_user_tags), ai=len(embedded_ai_tags), total=len(embedded_tags))}\n"
 
                 tags_match = True
 
@@ -3026,7 +3032,7 @@ class ImageCard(QFrame):
                     return '\n'.join(lines)
 
                 result += _diff_section(
-                    "[Utente]",
+                    t("widgets.xmp.user_tags_label"),
                     db_user_tags,
                     sidecar_user_tags, embedded_user_tags,
                     "Sidecar", "Embedded"
@@ -5011,11 +5017,11 @@ class LLMTagDialog(QDialog):
             return row, sp
 
         row_t, self._spin_title = _spin_row(
-            "Parole titolo:", _saved.get('max_title_words', _def_title), 1, 15)
+            t("widgets.llm.title_words"), _saved.get('max_title_words', _def_title), 1, 15)
         row_g, self._spin_tags  = _spin_row(
-            "Numero tag:",   _saved.get('max_tags', _def_tags),       1, 50)
+            t("widgets.llm.tag_count"), _saved.get('max_tags', _def_tags),       1, 50)
         row_d, self._spin_desc  = _spin_row(
-            "Parole descrizione:", _saved.get('max_words_desc', _def_words), 10, 500)
+            t("widgets.llm.desc_words"), _saved.get('max_words_desc', _def_words), 10, 500)
 
         params_layout.addLayout(row_t)
         params_layout.addLayout(row_g)

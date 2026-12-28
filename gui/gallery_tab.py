@@ -1222,9 +1222,9 @@ class GalleryTab(QWidget):
 
             # Costruisci testo per titolo progress
             selected = []
-            if gen_options.get('title'): selected.append('Titolo')
-            if gen_options.get('tags'): selected.append('Tag')
-            if gen_options.get('description'): selected.append('Descrizione')
+            if gen_options.get('title'): selected.append(t('gallery.progress.field_title'))
+            if gen_options.get('tags'): selected.append(t('gallery.progress.field_tags'))
+            if gen_options.get('description'): selected.append(t('gallery.progress.field_desc'))
             mode_text = ' + '.join(selected)
 
             progress = QProgressDialog(self)
