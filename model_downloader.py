@@ -205,6 +205,10 @@ def download_all_models(repo_id: str, models_config: dict, models_dir: Path):
                 local_dir_use_symlinks=False,
             )
             print_ok("Aesthetic scaricato")
+        # Pesi addestrati del punteggio (3,7 MB), necessari per dare i voti
+        from aesthetic_head import ensure_head_file
+        ensure_head_file(aesthetic_dir)
+        print_ok("Pesi del punteggio estetico presenti")
     except Exception as e:
         print_error(f"Aesthetic: {e}")
         success = False

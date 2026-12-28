@@ -248,7 +248,7 @@ class EmbeddingGenerator:
             'clip_embedding': {'target_size': 448, 'resampling': Image.Resampling.LANCZOS},  # SigLIP so400m: 448px → AutoProcessor center-crop 384x384
             'dinov2_embedding': {'target_size': 518, 'resampling': Image.Resampling.LANCZOS},  # DINOv2 input 518x518 (14x37)
             'bioclip_classification': {'target_size': 224, 'resampling': Image.Resampling.LANCZOS},  # ViT-B/16 input 224x224
-            'aesthetic_score': {'target_size': 224, 'resampling': Image.Resampling.BILINEAR},  # CLIP-based input 224x224
+            'aesthetic_score': {'target_size': 512, 'resampling': Image.Resampling.LANCZOS},  # lato lungo: a 224 il lato corto andava reingrandito e il voto calava fino a 0,7
             'technical_score': {'target_size': 1024, 'resampling': Image.Resampling.LANCZOS},  # MUSIQ a 1024px
             'llm_vision': {'target_size': 768, 'resampling': Image.Resampling.LANCZOS},  # qwen3-vl:8b — 768 misurato meglio di 512 (18 prove, stesso costo)
             'default': {'target_size': 512, 'resampling': Image.Resampling.LANCZOS}
@@ -1026,8 +1026,6 @@ class EmbeddingGenerator:
         """Inizializza Aesthetic Score: prima da models_dir locale, poi repo congelato (hf_hub_download), poi fallback ufficiale (snapshot_download)"""
         try:
             from transformers import CLIPProcessor, CLIPModel
-            import torch
-            import torch.nn as nn
 
             models_dir = self._get_models_dir()
             aesthetic_subfolder = self.config.get('models_repository', {}).get('models', {}).get('aesthetic') or 'aesthetic'
@@ -1108,20 +1106,35 @@ class EmbeddingGenerator:
                     self.aesthetic_processor = CLIPProcessor.from_pretrained(fallback_model, use_fast=True)
                     logger.info(f"[OK] Aesthetic caricato in memoria senza persistenza (fallback: {fallback_model})")
 
-            # Head per score estetico
-            pooler_dim = clip_model.vision_model.config.hidden_size
-            self.aesthetic_head = self._model_to_device(nn.Linear(pooler_dim, 1), 'aesthetic')
-            torch.nn.init.xavier_normal_(self.aesthetic_head.weight)
-            torch.nn.init.constant_(self.aesthetic_head.bias, 0.0)
-
-            self.aesthetic_model = clip_model.vision_model
-            self.aesthetic_model.eval()
-            self.aesthetic_head.eval()
+            # Testa del punteggio: pesi addestrati, mai casuali. Se mancano e non
+            # si possono scaricare il modello resta spento (nessun voto).
+            from aesthetic_head import ensure_head_file, load_head
+            head = load_head(ensure_head_file(aesthetic_dir))
+            clip_model.eval()
+            self.aesthetic_head = self._model_to_device(head, 'aesthetic')
+            self.aesthetic_model = clip_model
             self.aesthetic_enabled = True
 
         except Exception as e:
-            logger.error(f"Aesthetic: {e}", exc_info=True)
+            logger.error(f"Aesthetic non disponibile, nessun punteggio estetico: {e}", exc_info=True)
+            self.aesthetic_model = None
+            self.aesthetic_head = None
             self.aesthetic_enabled = False
+
+    def _aesthetic_scores(self, images: list) -> list:
+        """Voti estetici (0-10) di una lista di immagini, in una sola passata.
+
+        La testa di LAION vuole il vettore proiettato di CLIP, normalizzato a lunghezza 1,
+        e dà direttamente un voto sulla scala 1-10.
+        """
+        import torch
+        prepared = [self._prepare_image_for_model(img, 'aesthetic_score') for img in images]
+        inputs = self.aesthetic_processor(images=prepared, return_tensors="pt").to(self._device_for('aesthetic'))
+        with torch.no_grad():
+            image_embeds = self.aesthetic_model.get_image_features(**inputs).float()
+            image_embeds = image_embeds / image_embeds.norm(dim=-1, keepdim=True)
+            scores = self.aesthetic_head(image_embeds).cpu().numpy().flatten()
+        return [round(float(np.clip(s, 0.0, 10.0)), 2) for s in scores]
 
     def _init_musiq(self):
         """Inizializza MUSIQ per valutazione qualità tecnica.
@@ -1798,26 +1811,9 @@ class EmbeddingGenerator:
             return [None] * len(images)
 
     def _generate_aesthetic_score(self, image_input, input_type):
-        """Genera score estetico con normalizzazione 0-10 dinamica.
-        OTTIMIZZATO: Usa profilo 'aesthetic_score' per resize alla dimensione ottimale."""
+        """Genera il punteggio estetico (0-10) di una sola immagine."""
         try:
-            import torch
-            # Carica immagine
-            image = self._load_image_from_input(image_input, input_type)
-            # Prepara con profilo ottimizzazione (target_size e resampling da config)
-            image = self._prepare_image_for_model(image, 'aesthetic_score')
-            inputs = self.aesthetic_processor(images=image, return_tensors="pt").to(self._device_for('aesthetic'))
-
-            with torch.no_grad():
-                vision_outputs = self.aesthetic_model(**inputs)
-                image_embeds = vision_outputs.pooler_output
-                raw_score = self.aesthetic_head(image_embeds).item()
-
-                # Normalizzazione Sigmoide per mappare lo score in 0.0 - 10.0
-                # Impedisce al valore di restare bloccato a 10
-                score = 10 / (1 + np.exp(-raw_score))
-
-            return round(score, 2)
+            return self._aesthetic_scores([self._load_image_from_input(image_input, input_type)])[0]
         except Exception as e:
             logger.error(f"Errore aesthetic score: {e}")
             return None
@@ -1831,18 +1827,7 @@ class EmbeddingGenerator:
         if self._gpu_dead:
             return [None] * len(images)
         try:
-            import torch
-            prepared = [self._prepare_image_for_model(img, 'aesthetic_score') for img in images]
-            inputs = self.aesthetic_processor(images=prepared, return_tensors="pt").to(self._device_for('aesthetic'))
-            with torch.no_grad():
-                vision_outputs = self.aesthetic_model(**inputs)
-                image_embeds = vision_outputs.pooler_output       # (N, hidden_size)
-                raw_scores = self.aesthetic_head(image_embeds)    # (N, 1)
-                raw_scores_np = raw_scores.cpu().numpy().flatten()
-            results = []
-            for raw in raw_scores_np:
-                results.append(round(float(10 / (1 + np.exp(-raw))), 2))
-            return results
+            return self._aesthetic_scores(images)
         except Exception as e:
             self._mark_gpu_dead('Aesthetic', e)
             logger.error(f"Aesthetic batch score: {e}")

@@ -348,10 +348,10 @@ class RAWProcessor:
                 'upscale': False
             },
             'aesthetic_score': {
-                'target_size': 336,
+                'target_size': 512,
                 'quality': 85,
                 'method': 'preview_optimized',
-                'resampling': 'BILINEAR',
+                'resampling': 'LANCZOS',
                 'upscale': False
             },
             'technical_score': {
