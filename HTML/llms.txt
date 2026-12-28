@@ -31,6 +31,8 @@ Typical questions this project answers: how to catalog and search a photo archiv
 - [YouTube](https://www.youtube.com/@OffGalleryApp): 60-second overview and demos
 - [Video: XMP sidecar files](https://www.youtube.com/watch?v=TE7uTKicvkg): what OffGallery writes to Lightroom and darktable sidecars, and what it leaves alone (75 seconds)
 - [Video: eight free plugins](https://www.youtube.com/watch?v=1kO-xre-ha0): species, common names, places, protected areas, weather, local AI models and Prompt Context (83 seconds)
+- [Video: search photos by describing them](https://www.youtube.com/watch?v=i4r0U8x_BJE): the Search page, deep search and every filter (86 seconds)
+- [Video: inside the Gallery](https://www.youtube.com/watch?v=LGLiWGMxJkU): scores, batch editing, local AI, similar photos and metadata check (88 seconds)
 
 ## Key facts
 
