@@ -9,6 +9,7 @@ import unicodedata
 import json
 from pathlib import Path
 from PyQt6.QtCore import QCoreApplication
+from utils.scores import COMPOSITE_SQL
 
 logger = logging.getLogger(__name__)
 
@@ -121,10 +122,10 @@ class ImageRetrieval:
             if filters_sql:
                 base_sql += f" WHERE {filters_sql}"
             # Ordinamento intelligente: stelle > score composito AI > data scatto
-            base_sql += """
+            base_sql += f"""
             ORDER BY
               COALESCE(lr_rating, 0) DESC,
-              (COALESCE(aesthetic_score, 0) * 0.7 + COALESCE(technical_score, 0) * 0.3) DESC,
+              {COMPOSITE_SQL} DESC,
               COALESCE(datetime_original, datetime_digitized, datetime_modified, processed_date) DESC
             """
             base_sql += f" LIMIT {effective_limit}"

@@ -51,6 +51,9 @@ class _FakeDB:
     def image_exists(self, file_hash):
         return False
 
+    def adopt_changed_file(self, filepath, new_hash):
+        return False
+
     def insert_image(self, data):
         self.n += 1
         return self.n

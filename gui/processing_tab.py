@@ -1148,6 +1148,9 @@ class ProcessingWorker(QThread):
                 # image_exists va chiamata dentro il lock: evita race condition
                 # tra check e INSERT (snapshot WAL vecchio su cursore thread-local)
                 image_exists = db_manager.image_exists(file_hash)
+                if not image_exists and db_manager.adopt_changed_file(image_data['filepath'], file_hash):
+                    image_exists = True
+                    self.log_message.emit(f"🔄 File cambiato, stessa foto in archivio: {fname}", "debug")
                 if image_exists and processing_mode in ['reprocess_all', 'new_plus_errors']:
                     ai_fields = db_manager.get_ai_fields_status(file_hash)
                     # Tag umani: unione con quelli già nel DB. Prima venivano sostituiti

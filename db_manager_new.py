@@ -6,6 +6,7 @@ Versione pulita senza migrazioni - richiede database ricreato da zero
 SPLIT: tags = solo tag umani, llm_tags = solo tag generati da LLM, bioclip_taxonomy separato per tassonomia BioCLIP
 """
 
+import os
 import sqlite3
 import threading
 import logging
@@ -643,6 +644,35 @@ class DatabaseManager:
             return False
         except Exception as e:
             logger.error(f"Errore filepath_exists: {e}")
+            return False
+
+    def adopt_changed_file(self, filepath, new_hash) -> bool:
+        """Il file di una foto già in archivio è cambiato: aggiorna l'impronta della sua riga.
+
+        Un JPEG in cui vengono scritti i metadati cambia impronta. Cercandolo solo
+        per impronta risultava nuovo e finiva in archivio una seconda volta, con lo
+        stesso percorso. La foto è il suo percorso: la riga resta una, con i suoi dati.
+
+        Returns:
+            bool: True se la foto c'era già e ora ha la nuova impronta
+        """
+        if not filepath or not new_hash:
+            return False
+        try:
+            # normcase, non _norm_path: su Linux 'Foto.jpg' e 'foto.jpg' sono due file diversi
+            atteso = os.path.normcase(str(filepath))
+            self.cursor.execute(
+                "SELECT id, filepath FROM images WHERE filename = ? COLLATE NOCASE ORDER BY id",
+                (Path(str(filepath)).name,))
+            for image_id, fp_db in self.cursor.fetchall():
+                if fp_db and os.path.normcase(fp_db) == atteso:
+                    self.cursor.execute(
+                        "UPDATE images SET file_hash = ? WHERE id = ?", (new_hash, image_id))
+                    self.conn.commit()
+                    return True
+            return False
+        except Exception as e:
+            logger.error(f"Errore adopt_changed_file: {e}", exc_info=True)
             return False
 
     def get_ai_fields_status(self, file_hash):

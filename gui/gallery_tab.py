@@ -21,6 +21,7 @@ from queue import Queue
 
 from xmp_badge_manager import refresh_xmp_badges
 from i18n import t
+from utils.scores import composite_score
 from utils.tag_utils import normalize_tags
 
 logger = logging.getLogger(__name__)
@@ -550,9 +551,7 @@ class GalleryTab(QWidget):
 
             def _composite_key(card):
                 img = card.image_data
-                ae = img.get('aesthetic_score') or 0
-                te = img.get('technical_score') or 0
-                return ae * 0.7 + te * 0.3
+                return composite_score(img.get('aesthetic_score'), img.get('technical_score'))
 
             sort_map = {
                 1: _date_key,
