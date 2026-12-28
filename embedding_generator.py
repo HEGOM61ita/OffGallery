@@ -2144,14 +2144,20 @@ class EmbeddingGenerator:
     def build_hierarchical_taxonomy(taxonomy_array, prefix="AI|Taxonomy"):
         """Costruisce stringa gerarchica da array tassonomico, saltando livelli vuoti.
         Es: ["Animalia","","Aves","","Passeridae","Passer","domesticus"]
-          → "AI|Taxonomy|Animalia|Aves|Passeridae|Passer|domesticus"
+          → "AI|Taxonomy|Animalia|Aves|Passeridae|Passer|Passer domesticus"
+        La specie è il nome scientifico intero: il solo epiteto, come parola chiave a sé
+        (così la mostrano Lightroom e gli altri), non significa nulla.
         """
         if not taxonomy_array:
             return ""
         parts = [prefix]
-        for level in taxonomy_array:
+        for i, level in enumerate(taxonomy_array):
             if level and level.strip():
-                parts.append(level.strip())
+                level = level.strip()
+                genus = (taxonomy_array[5] or "").strip() if i == 6 else ""
+                if genus and level.lower() != genus.lower() and not level.lower().startswith(genus.lower() + " "):
+                    level = f"{genus} {level}"
+                parts.append(level)
         return "|".join(parts) if len(parts) > 1 else ""
 
     @staticmethod

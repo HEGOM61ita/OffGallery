@@ -168,8 +168,9 @@ def test_riesportare_non_duplica_keyword_e_tag_ai(tab, tmp_path, unisci):
     soggetti = soggetti if isinstance(soggetti, list) else [soggetti]
     gerarchia = d.get("HierarchicalSubject")
     gerarchia = gerarchia if isinstance(gerarchia, list) else [gerarchia]
-    assert soggetti == ["tag2004"]
-    assert sorted(gerarchia) == ["AI|Tags|barca", "AI|Tags|mare"]
+    # Prima le parole dell'utente, poi i tag AI; nell'albero anche la parola dell'utente
+    assert soggetti == ["tag2004", "mare", "barca"]
+    assert sorted(gerarchia) == ["AI|Tags|barca", "AI|Tags|mare", "tag2004"]
 
 
 @pytest.mark.skipif(_EXIFTOOL is None, reason="ExifTool non disponibile")
@@ -198,5 +199,6 @@ def test_rimedio_issue_22_sovrascrive_tag_ai_e_testi_sbagliati(tab, tmp_path):
     r = json.loads(out.stdout)[0]
     assert r["Title"] == "Titolo giusto"
     assert r["Description"] == "Descrizione giusta"
-    assert r["HierarchicalSubject"] in ("AI|Tags|giusto", ["AI|Tags|giusto"])
-    assert r["Subject"] in ("tag2004", ["tag2004"])     # tag manuale conservato
+    assert r["HierarchicalSubject"] == ["tag2004", "AI|Tags|giusto"]
+    # tag manuale conservato, "sbagliato" sparito anche dalle parole semplici
+    assert r["Subject"] == ["tag2004", "giusto"]

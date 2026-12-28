@@ -830,6 +830,8 @@
   "export.tooltip.merge_keywords": "On (recommended): OffGallery keywords are added\nto those already in the file, without deleting anything.\n\nOff: existing keywords are replaced\nwith OffGallery's keywords.",
   "export.check.overwrite_ai_tags": "Overwrite AI tags already present",
   "export.tooltip.overwrite_ai_tags": "On: AI tags (HierarchicalSubject AI|Tags|) already in the file\nare replaced with those from the OffGallery database.\n\nOff (recommended): existing AI tags are kept\nand OffGallery's are added without duplicates.",
+  "export.check.flat_ai_keywords": "AI tags, species and place as plain keywords too",
+  "export.tooltip.flat_ai_keywords": "On (recommended): AI tags, species and place are written in the\nkeyword tree and also as plain keywords (Subject), as Lightroom\nand darktable do. Any program can find them, and Lightroom keeps\nthem when it reads metadata back from the file.\n\nOff: they stay in the tree only, apart from your own keywords.\nLightroom drops them if you use \"Read Metadata from File\".\n\nAlso applies to \"Export DB → XMP\" in the Gallery.",
   "export.check.preserve_title": "Don't overwrite the title if already present",
   "export.tooltip.preserve_title": "On: if the photo already has a title (e.g. written in Lightroom),\nit is kept and OffGallery's title is not written.\n\nOff: OffGallery's title always overwrites the existing one.",
   "export.check.preserve_description": "Don't overwrite the description if already present",

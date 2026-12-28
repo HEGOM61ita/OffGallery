@@ -87,9 +87,10 @@ def test_sei_campi_seguono_il_db(manager, tmp_path):
 
     assert dopo['XMP-dc:Title'] == 'Martin pescatore'
     # Lista sostituita, non accodata al valore già presente
-    assert dopo['XMP-dc:Subject'] == ['fiume', 'airone cenerino']
+    assert dopo['XMP-dc:Subject'] == [
+        'fiume', 'airone cenerino', 'Europe', 'Italy', 'Veneto', 'Verona', 'uccello', 'acqua']
     assert dopo['XMP-lr:HierarchicalSubject'] == [
-        'GeOFF|Europe|Italy|Veneto|Verona', 'AI|Tags|uccello', 'AI|Tags|acqua']
+        'fiume', 'airone cenerino', 'GeOFF|Europe|Italy|Veneto|Verona', 'AI|Tags|uccello', 'AI|Tags|acqua']
     # Rating presente nel file ma assente nel DB: rimosso (DB fonte di verità)
     assert 'XMP-xmp:Rating' not in dopo
 

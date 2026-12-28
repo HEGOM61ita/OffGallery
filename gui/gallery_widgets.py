@@ -58,6 +58,20 @@ def _make_xmp_manager():
         _style = 'standard'
     return XMPManagerExtended(sidecar_style=_style)
 
+
+def _flat_ai_keywords_from_config() -> bool:
+    """Opzione "tag AI, specie e luogo anche come parole chiave semplici" (scheda Export):
+    vale anche per la sincronizzazione della Gallery. Se manca è attiva."""
+    try:
+        import yaml as _yaml
+        with open('config_new.yaml', 'r', encoding='utf-8') as _f:
+            _cfg = _yaml.safe_load(_f) or {}
+        _adv = (_cfg.get('export') or {}).get('advanced') or {}
+        return bool(_adv.get('xmp_flat_ai_keywords', True))
+    except Exception as e:
+        logger.warning("Opzione xmp_flat_ai_keywords non letta: %s", e, exc_info=True)
+        return True
+
 # NUOVO: Import RAW processor per verifiche
 try:
     from raw_processor import RAWProcessor, RAW_PROCESSOR_AVAILABLE
@@ -3377,6 +3391,7 @@ class ImageCard(QFrame):
 
             # Ottieni DB manager per leggere dati freschi prima della scrittura
             db_manager = self._get_database_manager()
+            flat_offgallery = _flat_ai_keywords_from_config()
 
             for i, item in enumerate(items):
                 try:
@@ -3475,7 +3490,8 @@ class ImageCard(QFrame):
                         user_tags=tags,
                         llm_tags=llm_list,
                         bioclip_path=bioclip_path,
-                        geo_hierarchy=geo_hierarchy or None
+                        geo_hierarchy=geo_hierarchy or None,
+                        flat_offgallery=flat_offgallery
                     )
 
                     if success:
@@ -4273,7 +4289,8 @@ class BioCLIPTaxonomyDialog(QDialog):
         taxonomy = self.get_taxonomy()
         non_empty = [l for l in taxonomy if l and l.strip()]
         if non_empty:
-            self.preview_text.setText("AI|Taxonomy|" + "|".join(non_empty))
+            from embedding_generator import EmbeddingGenerator
+            self.preview_text.setText(EmbeddingGenerator.build_hierarchical_taxonomy(taxonomy))
         else:
             self.preview_text.setText(t("widgets.label.empty_preview"))
 

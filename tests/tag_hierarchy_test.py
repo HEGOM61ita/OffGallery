@@ -303,10 +303,12 @@ def test_gallery_scrive_rami_e_parole(xmp_manager, tmp_path):
     dati = _leggi(tmp_path / "_A170343.xmp")
     subject = _lista(dati, 'XMP-dc:Subject')
     hier = _lista(dati, 'XMP-lr:HierarchicalSubject')
-    assert subject == ["Luoghi", "Italia", "Verona", "fiume"]
-    assert not any('|' in s for s in subject)
-    assert "Luoghi|Italia|Verona" in hier
-    assert {TAXONOMY, GEO, "AI|Tags|uccello"} <= set(hier)
+    # Prima le parole dell'utente, poi tutti i livelli dei rami di OffGallery (MWG)
+    assert subject == ["Luoghi", "Italia", "Verona", "fiume",
+                       "Animalia", "Chordata", "Aves", "Coraciiformes", "Alcedinidae",
+                       "Alcedo", "Alcedo atthis", "Europe", "Italy", "Veneto", "uccello"]
+    assert hier == ["Luoghi|Italia|Verona", "fiume",
+                    TAXONOMY.replace("|atthis", "|Alcedo atthis"), GEO, "AI|Tags|uccello"]
 
 
 @richiede_exiftool

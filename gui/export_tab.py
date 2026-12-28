@@ -36,28 +36,12 @@ from xmp_badge_manager import refresh_xmp_badges
 from utils.copy_helpers import compute_common_roots, compute_dest_path
 from utils.subprocess_utils import subprocess_creation_kwargs
 from utils.paths import get_app_dir, get_database_dir
-from utils.tag_hierarchy import keywords_for_file, is_offgallery_branch
+from utils.tag_hierarchy import compose_keywords, is_offgallery_branch
+from utils.xmp_fields import (legacy_sync_args, list_replace_args, read_shared_fields,
+                              run_exiftool)
 from i18n import t
 
 logger = logging.getLogger(__name__)
-
-
-def _assegna_lista_xmp(cmd, tag, valori):
-    """Aggiunge a cmd gli argomenti ExifTool che SOSTITUISCONO la lista XMP `tag`.
-
-    '-TAG=' seguito da '-TAG+=v' non svuota la lista: ExifTool aggiunge ai valori
-    già presenti, e ogni export raddoppiava keyword e rami AI|Tags (anche con
-    "unisci keyword" spento). Il primo '-TAG=v' sostituisce, i successivi
-    aggiungono; lista vuota → '-TAG=' cancella. I doppioni (maiuscole ignorate)
-    si scrivono una volta sola.
-    """
-    visti = set()
-    valori = [v for v in valori
-              if v and str(v).lower() not in visti and not visti.add(str(v).lower())]
-    if not valori:
-        cmd.append(f"-{tag}=")
-    for v in valori:
-        cmd.append(f"-{tag}={v}")
 
 
 def _csv_single_line(value):
@@ -555,6 +539,12 @@ class ExportTab(QWidget):
         self.xmp_overwrite_ai_tags.setChecked(False)
         self.xmp_overwrite_ai_tags.setToolTip(t("export.tooltip.overwrite_ai_tags"))
 
+        # Vale anche per la sincronizzazione della Gallery: si salva appena cambia
+        self.xmp_flat_ai_keywords = QCheckBox(t("export.check.flat_ai_keywords"))
+        self.xmp_flat_ai_keywords.setChecked(True)
+        self.xmp_flat_ai_keywords.setToolTip(t("export.tooltip.flat_ai_keywords"))
+        self.xmp_flat_ai_keywords.toggled.connect(self._save_state_to_config)
+
         self.xmp_preserve_title = QCheckBox(t("export.check.preserve_title"))
         self.xmp_preserve_title.setChecked(True)
         self.xmp_preserve_title.setToolTip(t("export.tooltip.preserve_title"))
@@ -576,6 +566,7 @@ class ExportTab(QWidget):
         note.setStyleSheet("color: gray; font-style: italic; font-size: 10px;")
 
         for cb in [self.xmp_merge_keywords, self.xmp_overwrite_ai_tags,
+                   self.xmp_flat_ai_keywords,
                    self.xmp_preserve_title, self.xmp_preserve_description,
                    self.xmp_preserve_rating, self.xmp_preserve_color_label]:
             xmp_layout.addWidget(cb)
@@ -819,6 +810,7 @@ class ExportTab(QWidget):
             'advanced': {
                 'xmp_merge_keywords':        self.xmp_merge_keywords.isChecked(),
                 'xmp_overwrite_ai_tags':     self.xmp_overwrite_ai_tags.isChecked(),
+                'xmp_flat_ai_keywords':      self.xmp_flat_ai_keywords.isChecked(),
                 'xmp_preserve_title':        self.xmp_preserve_title.isChecked(),
                 'xmp_preserve_description':  self.xmp_preserve_description.isChecked(),
                 'xmp_preserve_rating':       self.xmp_preserve_rating.isChecked(),
@@ -867,6 +859,7 @@ class ExportTab(QWidget):
 
         _set_adv(self.xmp_merge_keywords,       'xmp_merge_keywords',       True)
         _set_adv(self.xmp_overwrite_ai_tags,    'xmp_overwrite_ai_tags',    False)
+        _set_adv(self.xmp_flat_ai_keywords,     'xmp_flat_ai_keywords',     True)
         _set_adv(self.xmp_preserve_title,       'xmp_preserve_title',       True)
         _set_adv(self.xmp_preserve_description, 'xmp_preserve_description', True)
         _set_adv(self.xmp_preserve_rating,      'xmp_preserve_rating',      True)
@@ -902,7 +895,8 @@ class ExportTab(QWidget):
             backup = config_path.with_name(f"{config_path.name}_BACKUP_{timestamp}.yaml")
             _shutil.copy2(config_path, backup)
 
-            config['export'] = self._get_export_params()
+            # Restano le altre chiavi della sezione (sidecar_naming scelto nella Gallery)
+            config['export'] = {**(config.get('export') or {}), **self._get_export_params()}
 
             with open(config_path, 'w', encoding='utf-8') as f:
                 yaml.dump(config, f, allow_unicode=True, default_flow_style=False)
@@ -1565,133 +1559,114 @@ class ExportTab(QWidget):
     def _write_xmp_embedded(self, image_file: Path, image_item, options):
         """Scrivi metadati XMP embedded nel file (JPG, TIFF, DNG)"""
         try:
-
-            # Costruisci lista keywords unificata
-            tags_data = image_item.image_data.get('tags', '')
-            if not tags_data:
-                keywords = []
-            else:
-                try:
-                    if isinstance(tags_data, str) and tags_data.startswith('['):
-                        keywords = json.loads(tags_data)
-                    elif isinstance(tags_data, str):
-                        keywords = [tag.strip() for tag in tags_data.split(',') if tag.strip()]
-                    elif isinstance(tags_data, list):
-                        keywords = tags_data
-                    else:
-                        keywords = []
-                except Exception as e:
-                    logger.debug(f"Parsing keywords export XMP: {e}")
-                    keywords = []
-
-            if keywords:
-                keywords = list(dict.fromkeys(keywords))
-
-            import subprocess
-
-            # Flag preserve — stessi del sidecar, applicati al file embedded
-            do_merge_kw          = options['advanced'].get('xmp_merge_keywords', True)
-            do_overwrite_ai_tags = options['advanced'].get('xmp_overwrite_ai_tags', False)
-            do_pres_title        = options['advanced'].get('xmp_preserve_title', True)
-            do_pres_desc         = options['advanced'].get('xmp_preserve_description', True)
-            do_pres_rate         = options['advanced'].get('xmp_preserve_rating', True)
-            do_pres_color        = options['advanced'].get('xmp_preserve_color_label', True)
-
-            # Leggi campi esistenti dal file embedded se almeno un flag preserve è attivo
-            existing_emb = {}
-            any_preserve = do_pres_title or do_pres_desc or do_pres_rate or do_pres_color
-            if any_preserve:
-                existing_emb = self._read_existing_scalar_fields_from_xmp(image_file)
-
-            cmd = ["exiftool", "-overwrite_original"]
-
-            # KEYWORDS — merge=ON: unisce con quelli già nel file (stesso approccio del
-            # sidecar); merge=OFF: segue il DB. Parole semplici in dc:subject (un livello
-            # per parola, mai barre), rami utente in lr:hierarchicalSubject.
-            # In entrambi i casi: azzera e riscrive in un'unica chiamata ExifTool.
-            file_hier = self._read_existing_hier_from_xmp(image_file)
-            file_subject = self._read_existing_keywords_from_xmp(image_file) if do_merge_kw else []
-            keywords, user_hier = keywords_for_file(
-                keywords, file_subject=file_subject, file_hier=file_hier, merge=do_merge_kw)
-
-            # Sostituisce la lista in un colpo solo (vedi _assegna_lista_xmp)
-            _assegna_lista_xmp(cmd, "XMP-dc:Subject", keywords or [])
-
-            # TITLE
-            title = image_item.image_data.get('title', '') or ''
-            if not title:
-                title = image_item.image_data.get('filename', '').split('.')[0]
-            if title:
-                if not do_pres_title or not existing_emb.get('title'):
-                    cmd.append(f"-XMP-dc:Title={title}")
-
-            # DESCRIPTION
-            description = image_item.image_data.get('description', '')
-            if description:
-                description = description.replace("x-default ", "").strip()
-                if not do_pres_desc or not existing_emb.get('description'):
-                    cmd.append(f"-XMP-dc:Description={description}")
-
-            # RATING (XMP-xmp:Rating)
-            rating = image_item.image_data.get('lr_rating') or image_item.image_data.get('rating')
-            if rating is not None:
-                try:
-                    rating_int = int(rating)
-                    if 1 <= rating_int <= 5:
-                        if not do_pres_rate or existing_emb.get('rating') is None:
-                            cmd.append(f"-XMP-xmp:Rating={rating_int}")
-                except (ValueError, TypeError):
-                    pass
-
-            # COLOR LABEL (XMP-xmp:Label — standard Adobe/Lightroom)
-            color_label = image_item.image_data.get('color_label', '') or ''
-            if color_label:
-                if not do_pres_color or not existing_emb.get('color_label'):
-                    cmd.append(f"-XMP-xmp:Label={color_label}")
-
-            # HIERARCHICALSUBJECT embedded: lettura unica, filtro combinato, scrittura unica
-            # Evita il doppio "-HS=" nella stessa cmd che azzererebbe il ramo precedente
-            bioclip_taxonomy_raw = image_item.image_data.get('bioclip_taxonomy', '')
-            geo_hierarchy = image_item.image_data.get('geo_hierarchy', '')
-            llm_tags_raw_emb = image_item.image_data.get('llm_tags', '')
-
-            bioclip_hier_path_emb = None
-            if bioclip_taxonomy_raw:
-                try:
-                    from embedding_generator import EmbeddingGenerator
-                    taxonomy = json.loads(bioclip_taxonomy_raw) if isinstance(bioclip_taxonomy_raw, str) else bioclip_taxonomy_raw
-                    if taxonomy and isinstance(taxonomy, list):
-                        bioclip_hier_path_emb = EmbeddingGenerator.build_hierarchical_taxonomy(taxonomy, prefix="AI|Taxonomy")
-                except Exception as e:
-                    logger.warning(f"Errore build tassonomia BioCLIP embedded: {e}")
-
-            llm_hier_paths_emb = []
-            if llm_tags_raw_emb:
-                try:
-                    llm_list = json.loads(llm_tags_raw_emb) if isinstance(llm_tags_raw_emb, str) else llm_tags_raw_emb
-                    if isinstance(llm_list, list):
-                        llm_hier_paths_emb = [f"AI|Tags|{t}" for t in llm_list if t and str(t).strip()]
-                except Exception:
-                    pass
-
-            # Rami utente + rami OffGallery del file non riscritti + rami OffGallery nuovi
-            _assegna_lista_xmp(cmd, "XMP-lr:HierarchicalSubject",
-                               self._hier_per_file(user_hier, file_hier, bioclip_hier_path_emb,
-                                                   geo_hierarchy, llm_hier_paths_emb, do_overwrite_ai_tags))
-
-            cmd.append(str(image_file))
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=30,
-                                    **subprocess_creation_kwargs())
-
+            args = self._xmp_args(image_file, image_item, options, embedded=True)
+            result = run_exiftool(["exiftool"], args, image_file)
             if result.returncode == 0:
                 return True
-            else:
-                logger.error("ExifTool embedded errore: %s", result.stderr)
-                return False
+            logger.error("ExifTool embedded errore: %s", result.stderr.decode('utf-8', 'replace'))
+            return False
 
         except Exception as e:
             logger.error("Errore scrittura XMP embedded: %s", e, exc_info=True)
             return False
+
+    def _xmp_args(self, target: Path, image_item, options: dict, embedded: bool) -> list:
+        """Argomenti ExifTool per scrivere i campi di OffGallery in target.
+
+        Unica strada per sidecar ed embedded, con le stesse regole della Gallery per le
+        parole chiave (utils/tag_hierarchy.compose_keywords) e il controllo indipendente
+        per campo delle opzioni "preserva". Nel file (embedded) allinea anche il vecchio
+        blocco IPTC, se c'è (utils/xmp_fields.legacy_sync_args).
+        """
+        adv = options['advanced']
+        dati = image_item.image_data
+        esistenti = read_shared_fields(["exiftool"], target)
+        args = ['-overwrite_original']
+        if not embedded:
+            args += ['-api', 'Compact=OneDesc']
+
+        # PAROLE CHIAVE E RAMI — "unisci": resta ciò che il file ha già; altrimenti segue
+        # il DB. In entrambi i casi le liste si riscrivono intere in un'unica chiamata.
+        rami = self._rami_offgallery(dati, esistenti['hier'],
+                                     adv.get('xmp_overwrite_ai_tags', False))
+        subject, hier = compose_keywords(
+            self._parse_tags(dati.get('tags', '') or ''), rami,
+            file_subject=esistenti['subject'], file_hier=esistenti['hier'],
+            merge=adv.get('xmp_merge_keywords', True),
+            flat_offgallery=adv.get('xmp_flat_ai_keywords', True))
+        args += list_replace_args("XMP-dc:Subject", subject)
+        args += list_replace_args("XMP-lr:HierarchicalSubject", hier)
+
+        # Campi singoli: "preserva" tiene il valore che il file ha già
+        preserva = {campo: adv.get(f'xmp_preserve_{campo}', True)
+                    for campo in ('title', 'description', 'rating', 'color_label')}
+
+        # TITLE — senza titolo nel DB si usa il nome del file (solo in XMP)
+        titolo_db = dati.get('title', '') or ''
+        titolo = titolo_db or (dati.get('filename', '') or '').split('.')[0]
+        titolo_scritto = bool(titolo) and not (preserva['title'] and esistenti['title'].strip())
+        if titolo_scritto:
+            args.append(f"-XMP-dc:Title={titolo}")
+
+        # DESCRIPTION
+        descrizione = (dati.get('description', '') or '').replace("x-default ", "").strip()
+        descr_scritta = bool(descrizione) and not (
+            preserva['description'] and esistenti['description'].strip())
+        if descr_scritta:
+            args.append(f"-XMP-dc:Description={descrizione}")
+
+        # RATING (XMP-xmp:Rating)
+        rating = dati.get('lr_rating') or dati.get('rating')
+        if rating is not None:
+            try:
+                rating_int = int(rating)
+                if 1 <= rating_int <= 5 and (not preserva['rating'] or esistenti['rating'] is None):
+                    args.append(f"-XMP-xmp:Rating={rating_int}")
+            except (ValueError, TypeError):
+                logger.debug("Rating non numerico ignorato: %r", rating)
+
+        # COLOR LABEL (XMP-xmp:Label — standard Adobe/Lightroom)
+        color_label = dati.get('color_label', '') or ''
+        if color_label and not (preserva['color_label'] and esistenti['color_label'].strip()):
+            args.append(f"-XMP-xmp:Label={color_label}")
+
+        if embedded:
+            args += legacy_sync_args(
+                esistenti, subject,
+                title=titolo_db if titolo_scritto and titolo_db else None,
+                description=descrizione if descr_scritta else None)
+        return args
+
+    @staticmethod
+    def _rami_offgallery(dati: dict, file_hier: list, overwrite_ai_tags: bool) -> list:
+        """Rami AI|Taxonomy, GeOFF e AI|Tags da scrivere per una foto.
+
+        Dal file restano quelli che non vengono riscritti: AI|Taxonomy e GeOFF solo se non
+        ne arriva uno nuovo, AI|Tags salvo "sovrascrivi tag AI"."""
+        def lista(campo):
+            valore = dati.get(campo, '')
+            try:
+                valore = json.loads(valore) if isinstance(valore, str) and valore else valore
+            except json.JSONDecodeError as e:
+                logger.warning("Campo %s non leggibile: %s", campo, e)
+                return []
+            return valore if isinstance(valore, list) else []
+
+        tassonomia = None
+        if lista('bioclip_taxonomy'):
+            from embedding_generator import EmbeddingGenerator
+            tassonomia = EmbeddingGenerator.build_hierarchical_taxonomy(
+                lista('bioclip_taxonomy'), prefix="AI|Taxonomy")
+        luogo = dati.get('geo_hierarchy', '') or ''
+        tag_ai = [f"AI|Tags|{str(x).strip()}" for x in lista('llm_tags') if x and str(x).strip()]
+        dal_file = [
+            r for r in (file_hier or [])
+            if is_offgallery_branch(r)
+            and not (tassonomia and r.startswith('AI|Taxonomy|'))
+            and not (luogo and r.startswith('GeOFF|'))
+            and not (overwrite_ai_tags and tag_ai and r.startswith('AI|Tags|'))
+        ]
+        return [r for r in dal_file + [tassonomia, luogo] + tag_ai if r]
 
     def _sidecar_path_for(self, image_file: Path, options: dict):
         """Percorso del sidecar XMP di image_file secondo le opzioni di export.
@@ -1720,24 +1695,6 @@ class ExportTab(QWidget):
     def _write_xmp_sidecar(self, image_file: Path, image_item, options: dict):
         """Scrive XMP sidecar compatibile con Lightroom"""
         try:
-
-            import subprocess
-
-            # Raccogli keywords
-            keywords = []
-            unified_tags_data = image_item.image_data.get('tags', '')
-            if unified_tags_data:
-                unified_tags = self._parse_tags(unified_tags_data)
-                keywords.extend(unified_tags)
-            _seen = set()
-            _kw_dedup = []
-            for k in keywords:
-                if k.lower() not in _seen:
-                    _seen.add(k.lower())
-                    _kw_dedup.append(k)
-            keywords = _kw_dedup
-
-            # Determina path XMP
             sidecar_path = self._sidecar_path_for(image_file, options)
             if sidecar_path is None:
                 logger.error("Directory unica non specificata per %s", image_file.name)
@@ -1745,109 +1702,14 @@ class ExportTab(QWidget):
             if not options['path']['original']:
                 sidecar_path.parent.mkdir(parents=True, exist_ok=True)
 
-            # Comportamento per campo — controllo indipendente
-            do_merge_keywords    = options['advanced'].get('xmp_merge_keywords', True)
-            do_overwrite_ai_tags = options['advanced'].get('xmp_overwrite_ai_tags', False)
-            do_preserve_title = options['advanced'].get('xmp_preserve_title', True)
-            do_preserve_description = options['advanced'].get('xmp_preserve_description', True)
-
-            # Merge keywords o sostituzione — parole semplici (un livello per parola,
-            # mai barre) in dc:subject, rami utente in lr:hierarchicalSubject
-            # (vedi utils/tag_hierarchy.keywords_for_file)
-            file_hier = self._read_existing_hier_from_xmp(sidecar_path) if sidecar_path.exists() else []
-            file_subject = (self._read_existing_keywords_from_xmp(sidecar_path)
-                            if do_merge_keywords and sidecar_path.exists() else [])
-            final_keywords, user_hier = keywords_for_file(
-                keywords, file_subject=file_subject, file_hier=file_hier, merge=do_merge_keywords)
-
-            cmd = ["exiftool", "-overwrite_original", "-api", "Compact=OneDesc"]
-
-            # Sostituisce dc:Subject nella stessa cmd (vedi _assegna_lista_xmp)
-            _assegna_lista_xmp(cmd, "XMP-dc:Subject", final_keywords)
-
-            # Comportamento per campo — tutti i flag
-            do_preserve_rating = options['advanced'].get('xmp_preserve_rating', True)
-            do_preserve_color_label = options['advanced'].get('xmp_preserve_color_label', True)
-
-            # Leggi campi scalari esistenti nel sidecar se almeno un campo è in modalità preserva
-            existing_scalar = {}
-            any_preserve = (do_preserve_title or do_preserve_description
-                            or do_preserve_rating or do_preserve_color_label)
-            if any_preserve and sidecar_path.exists():
-                existing_scalar = self._read_existing_scalar_fields_from_xmp(sidecar_path)
-
-            # TITLE
-            title = image_item.image_data.get('title', '') or ''
-            if not title:
-                title = image_item.image_data.get('filename', '').split('.')[0]
-            if title:
-                if not do_preserve_title or not existing_scalar.get('title'):
-                    cmd.append(f"-XMP-dc:Title={title}")
-
-            # DESCRIPTION
-            description = image_item.image_data.get('description', '')
-            if description:
-                description = description.replace("x-default ", "").strip()
-                if not do_preserve_description or not existing_scalar.get('description'):
-                    cmd.append(f"-XMP-dc:Description={description}")
-
-            # RATING (XMP-xmp:Rating)
-            rating = image_item.image_data.get('lr_rating') or image_item.image_data.get('rating')
-            if rating is not None:
-                try:
-                    rating_int = int(rating)
-                    if 1 <= rating_int <= 5:
-                        if not do_preserve_rating or existing_scalar.get('rating') is None:
-                            cmd.append(f"-XMP-xmp:Rating={rating_int}")
-                except (ValueError, TypeError):
-                    pass
-
-            # COLOR LABEL (XMP-xmp:Label — standard Adobe/Lightroom)
-            color_label = image_item.image_data.get('color_label', '') or ''
-            if color_label:
-                if not do_preserve_color_label or not existing_scalar.get('color_label'):
-                    cmd.append(f"-XMP-xmp:Label={color_label}")
-
-            # HIERARCHICALSUBJECT: lettura unica, filtro combinato, scrittura unica
-            # Gestisce tre rami: AI|Taxonomy (BioCLIP), GeOFF| (geo), AI|Tags| (LLM tags)
-            bioclip_taxonomy_raw = image_item.image_data.get('bioclip_taxonomy', '')
-            geo_hierarchy = image_item.image_data.get('geo_hierarchy', '')
-            llm_tags_raw = image_item.image_data.get('llm_tags', '')
-
-            bioclip_hier_path = None
-            if bioclip_taxonomy_raw:
-                try:
-                    from embedding_generator import EmbeddingGenerator
-                    taxonomy = json.loads(bioclip_taxonomy_raw) if isinstance(bioclip_taxonomy_raw, str) else bioclip_taxonomy_raw
-                    if taxonomy and isinstance(taxonomy, list):
-                        bioclip_hier_path = EmbeddingGenerator.build_hierarchical_taxonomy(taxonomy, prefix="AI|Taxonomy")
-                except Exception as e:
-                    logger.warning(f"Errore build tassonomia BioCLIP sidecar: {e}")
-
-            llm_hier_paths = []
-            if llm_tags_raw:
-                try:
-                    llm_list = json.loads(llm_tags_raw) if isinstance(llm_tags_raw, str) else llm_tags_raw
-                    if isinstance(llm_list, list):
-                        llm_hier_paths = [f"AI|Tags|{t}" for t in llm_list if t and str(t).strip()]
-                except Exception:
-                    pass
-
-            # Scrittura unica che sostituisce la lista (vedi _assegna_lista_xmp):
-            # rami utente + rami OffGallery del file non riscritti + rami OffGallery nuovi
-            _assegna_lista_xmp(cmd, "XMP-lr:HierarchicalSubject",
-                               self._hier_per_file(user_hier, file_hier, bioclip_hier_path,
-                                                   geo_hierarchy, llm_hier_paths, do_overwrite_ai_tags))
-
-            cmd.append(str(sidecar_path))
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=30,
-                                    **subprocess_creation_kwargs())
+            args = self._xmp_args(sidecar_path, image_item, options, embedded=False)
+            result = run_exiftool(["exiftool"], args, sidecar_path)
 
             if result.returncode == 0:
                 self._update_database_sync_state(image_file, 'PERFECT_SYNC')
                 return True
             else:
-                logger.error("ExifTool errore: %s", result.stderr)
+                logger.error("ExifTool errore: %s", result.stderr.decode('utf-8', 'replace'))
                 return False
 
         except Exception as e:
@@ -1873,134 +1735,6 @@ class ExportTab(QWidget):
 
         except Exception as e:
             logger.error("Errore aggiornamento sync_state: %s", e, exc_info=True)
-
-    def _read_existing_scalar_fields_from_xmp(self, xmp_path: Path) -> dict:
-        """Legge Title, Description, Rating e Color Label dal sidecar per evitare sovrascritture."""
-        result = {}
-        if not xmp_path.exists():
-            return result
-        try:
-            import subprocess, json
-            cmd = [
-                "exiftool", "-j",
-                "-XMP-dc:Title", "-XMP-dc:Description",
-                "-XMP-xmp:Rating", "-XMP-xmp:Label",
-                str(xmp_path)
-            ]
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=10,
-                              **subprocess_creation_kwargs())
-            if r.returncode == 0 and r.stdout.strip():
-                data = json.loads(r.stdout)
-                if data:
-                    title_raw = data[0].get('Title', '')
-                    if isinstance(title_raw, dict):
-                        title_raw = title_raw.get('x-default', '') or next(iter(title_raw.values()), '')
-                    result['title'] = str(title_raw).strip() if title_raw else ''
-
-                    desc_raw = data[0].get('Description', '')
-                    if isinstance(desc_raw, dict):
-                        desc_raw = desc_raw.get('x-default', '') or next(iter(desc_raw.values()), '')
-                    result['description'] = str(desc_raw).strip() if desc_raw else ''
-
-                    rating_raw = data[0].get('Rating', None)
-                    if rating_raw is not None:
-                        try:
-                            result['rating'] = int(rating_raw)
-                        except (ValueError, TypeError):
-                            pass
-
-                    label_raw = data[0].get('Label', '')
-                    result['color_label'] = str(label_raw).strip() if label_raw else ''
-
-        except Exception as e:
-            logger.warning("Errore lettura campi scalari da sidecar esistente: %s", e, exc_info=True)
-        return result
-
-    @staticmethod
-    def _hier_per_file(user_hier, file_hier, bioclip_hier_path, geo_hierarchy,
-                       llm_hier_paths, do_overwrite_ai_tags) -> list:
-        """Lista finale di lr:hierarchicalSubject per sidecar ed embedded.
-        Dal file restano i rami OffGallery che non vengono riscritti: AI|Taxonomy e
-        GeOFF solo se non ne arriva uno nuovo, AI|Tags salvo "sovrascrivi tag AI".
-        I rami utente arrivano già decisi da keywords_for_file (unisci/sostituisci)."""
-        og_esistenti = [
-            s for s in (file_hier or [])
-            if is_offgallery_branch(s)
-            and not (bioclip_hier_path and s.startswith('AI|Taxonomy'))
-            and not (geo_hierarchy and s.startswith('GeOFF|'))
-            and not (do_overwrite_ai_tags and llm_hier_paths and s.startswith('AI|Tags|'))
-        ]
-        return (list(user_hier) + og_esistenti + [bioclip_hier_path, geo_hierarchy]
-                + list(llm_hier_paths or []))
-
-    def _read_existing_hier_from_xmp(self, xmp_path: Path) -> list:
-        """Voci di lr:hierarchicalSubject già nel file (rami utente e rami OffGallery)."""
-        try:
-            if not xmp_path.exists():
-                return []
-            import subprocess
-            result = subprocess.run(
-                ["exiftool", "-j", "-XMP-lr:HierarchicalSubject", str(xmp_path)],
-                capture_output=True, text=True, encoding='utf-8', timeout=10,
-                **subprocess_creation_kwargs())
-            if result.returncode != 0 or not result.stdout.strip():
-                return []
-            data = json.loads(result.stdout)
-            valori = data[0].get('HierarchicalSubject', []) if data else []
-            if isinstance(valori, str):
-                valori = [valori]
-            return [str(v).strip() for v in valori if v and str(v).strip()]
-        except Exception as e:
-            logger.warning("Errore lettura HierarchicalSubject esistente: %s", e, exc_info=True)
-            return []
-
-    def _read_existing_keywords_from_xmp(self, xmp_path: Path) -> list:
-        """Legge keywords esistenti da file XMP per merge intelligente"""
-        try:
-            if not xmp_path.exists():
-                return []
-            
-            import subprocess
-            
-            # Usa ExifTool per leggere keywords esistenti
-            cmd = ["exiftool", "-XMP-dc:Subject", "-j", str(xmp_path)]
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=10,
-                                    **subprocess_creation_kwargs())
-            
-            if result.returncode != 0:
-                logger.warning("Errore lettura XMP esistente: %s", result.stderr)
-                return []
-            
-            # Parse JSON output di ExifTool
-            import json
-            data = json.loads(result.stdout)
-            
-            if not data or not isinstance(data, list) or len(data) == 0:
-                return []
-            
-            # Estrai Subject (keywords)
-            subjects = data[0].get('Subject', [])
-            
-            # Normalizza in lista se è stringa singola
-            if isinstance(subjects, str):
-                subjects = [subjects]
-            elif not isinstance(subjects, list):
-                subjects = []
-            
-            # FILTRA KEYWORDS MALFORMATI (con pipe o altri separatori)
-            clean_keywords = []
-            for keyword in subjects:
-                if '|' in keyword:
-                    logger.warning("Scartato keyword malformato: %s", keyword)
-                    continue
-                elif keyword.strip():  # Aggiungi solo se non vuoto
-                    clean_keywords.append(keyword.strip())
-            
-            return clean_keywords
-            
-        except Exception as e:
-            logger.error("Errore lettura keywords XMP esistenti: %s", e, exc_info=True)
-            return []
 
     def _copy_photos(self, image_items, options):
         """
@@ -2188,6 +1922,7 @@ class ExportTab(QWidget):
                 # Mancava: la casella "Sovrascrivi tag AI" veniva salvata ma l'export
                 # non la riceveva mai, e i vecchi rami AI|Tags restavano nel file
                 "xmp_overwrite_ai_tags": self.xmp_overwrite_ai_tags.isChecked(),
+                "xmp_flat_ai_keywords": self.xmp_flat_ai_keywords.isChecked(),
                 "xmp_preserve_title": self.xmp_preserve_title.isChecked(),
                 "xmp_preserve_description": self.xmp_preserve_description.isChecked(),
                 "xmp_preserve_rating": self.xmp_preserve_rating.isChecked(),

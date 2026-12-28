@@ -15,7 +15,9 @@ from typing import Dict, Any, Optional, Tuple, List
 from enum import Enum
 import xml.etree.ElementTree as ET
 from utils.subprocess_utils import subprocess_creation_kwargs
-from utils.tag_hierarchy import flat_keywords, keywords_for_file
+from utils.tag_hierarchy import flat_keywords, compose_keywords, tags_from_xmp
+from utils.xmp_fields import (legacy_sync_args, list_replace_args, read_shared_fields,
+                              run_exiftool)
 
 logger = logging.getLogger(__name__)
 
@@ -740,28 +742,7 @@ class XMPManagerExtended:
         Gli argomenti di scrittura e il path del file target vengono scritti
         nel file temporaneo — ExifTool li legge direttamente in UTF-8.
         """
-        tmp = None
-        try:
-            # Scrive tutti gli argomenti nel file temp (uno per riga, UTF-8)
-            tmp = tempfile.NamedTemporaryFile(
-                mode='w', encoding='utf-8', suffix='.args',
-                delete=False
-            )
-            for arg in write_args:
-                tmp.write(arg + '\n')
-            tmp.write(str(target) + '\n')
-            tmp.flush()
-            tmp.close()
-
-            cmd = [*XMPManagerExtended._exiftool_cmd, '-@', tmp.name]
-            return subprocess.run(cmd, capture_output=True, timeout=timeout,
-                                  **subprocess_creation_kwargs())
-        finally:
-            if tmp and os.path.exists(tmp.name):
-                try:
-                    os.unlink(tmp.name)
-                except Exception:
-                    pass
+        return run_exiftool(XMPManagerExtended._exiftool_cmd, write_args, target, timeout=timeout)
 
     def _extract_keywords_from_dict(self, xmp_dict: Dict[str, Any]) -> List[str]:
         """UNIFICATO: Estrae keywords dai dati RAWProcessor (formato JSON) e XMP tradizionale"""
@@ -784,6 +765,11 @@ class XMPManagerExtended:
                     found_keywords.extend([str(k) for k in tags_json if k])
             except (json.JSONDecodeError, TypeError):
                 logger.debug(f"Formato tags JSON non valido: {tags_json}")
+
+        # XMP letto dal file (embedded): stessa regola dell'importazione, che non scambia
+        # per tag dell'utente i livelli dei rami di OffGallery presenti in Subject
+        elif xmp_dict.get('HierarchicalSubject'):
+            return sorted({self._normalize_keyword(k) for k in tags_from_xmp(xmp_dict)} - {''})
 
         # FORMATO TRADIZIONALE: Poi cerca nei campi XMP classici (per compatibilità)
         keyword_fields = [
@@ -1135,41 +1121,11 @@ class XMPManagerExtended:
     _OFFGALLERY_SCALAR_FIELDS = ('XMP-dc:Title', 'XMP-dc:Description',
                                  'XMP-xmp:Rating', 'XMP-xmp:Label')
 
-    @staticmethod
-    def _append_list_replace(args: list, tag: str, values: list) -> None:
-        """Aggiunge ad args gli argomenti ExifTool che SOSTITUISCONO la lista XMP `tag`.
-        In una sola chiamata il primo '-TAG=v' sostituisce la lista esistente e i
-        successivi '-TAG=v' aggiungono; lista vuota → '-TAG=' la cancella.
-        ('-TAG=' seguito da '-TAG+=v' invece NON svuota: aggiunge ai valori presenti.)"""
-        values = [v for v in values if v]
-        if not values:
-            args.append(f'-{tag}=')
-        for v in values:
-            args.append(f'-{tag}={v}')
-
-    def _read_hierarchical_subject(self, path: Path) -> List[str]:
-        """Voci di lr:hierarchicalSubject già presenti nel file (lista vuota se assenti)."""
-        try:
-            result = subprocess.run(
-                [*XMPManagerExtended._exiftool_cmd, '-j', '-XMP-lr:HierarchicalSubject', str(path)],
-                capture_output=True, text=True, encoding='utf-8', timeout=15,
-                **subprocess_creation_kwargs()
-            )
-            if result.returncode != 0 or not result.stdout.strip():
-                return []
-            data = json.loads(result.stdout)
-            valori = data[0].get('HierarchicalSubject', []) if data else []
-            if isinstance(valori, str):
-                valori = [valori]
-            return [str(v) for v in valori if v]
-        except Exception as e:
-            logger.warning(f"Lettura HierarchicalSubject fallita per {path.name}: {e}", exc_info=True)
-            return []
-
     def write_full_xmp_gallery(self, file_path: Path, xmp_dict: dict,
                                user_tags: list, llm_tags: list,
                                bioclip_path: str = None,
-                               geo_hierarchy: str = None) -> bool:
+                               geo_hierarchy: str = None,
+                               flat_offgallery: bool = True) -> bool:
         """Scrive XMP in Gallery toccando SOLO i campi gestiti da OffGallery
         (Subject, HierarchicalSubject, Title, Description, Rating, Label).
         I sei campi seguono il DB (fonte di verità): i valori assenti vengono tolti.
@@ -1180,6 +1136,10 @@ class XMPManagerExtended:
         In passato il file veniva svuotato con '-XMP=' e ricostruito dai tag riletti:
         ExifTool però non sa riscrivere i namespace sconosciuti né alcune strutture
         (es. darktable:history), che così andavano perse.
+
+        flat_offgallery: tag AI, specie e luogo anche come parole semplici in dc:subject
+        (vedi utils/tag_hierarchy.compose_keywords). Nei JPEG/TIFF che hanno già il
+        vecchio blocco IPTC, anche quello viene allineato (utils/xmp_fields).
         """
         if not self.exiftool_available:
             return False
@@ -1189,6 +1149,7 @@ class XMPManagerExtended:
 
         try:
             write_args = ['-overwrite_original']
+            esistenti = read_shared_fields(XMPManagerExtended._exiftool_cmd, target)
 
             # Campi scalari OffGallery (title, description, rating, color_label)
             scalar_args = {}
@@ -1205,21 +1166,19 @@ class XMPManagerExtended:
             for tag, value in scalar_args.items():
                 write_args.append(f'-{tag}={value}')
 
-            # Tag utente: parole semplici in dc:subject (un livello per parola),
-            # rami utente in lr:hierarchicalSubject. Dal file restano solo le voci
-            # dell'utente la cui ultima parola è ancora nel DB (vedi tag_hierarchy).
-            file_hier = self._read_hierarchical_subject(target) if target.exists() else []
-            subject_values, user_hier = keywords_for_file(user_tags, file_hier=file_hier, merge=False)
-            self._append_list_replace(write_args, 'XMP-dc:Subject', subject_values)
-
-            # HierarchicalSubject: rami utente + BioCLIP + Geo + AI|Tags
-            hier_values = list(user_hier)
-            if bioclip_path:
-                hier_values.append(bioclip_path)
-            if geo_hierarchy:
-                hier_values.append(geo_hierarchy)
-            hier_values.extend(f'AI|Tags|{tag}' for tag in (llm_tags or []) if tag)
-            self._append_list_replace(write_args, 'XMP-lr:HierarchicalSubject', hier_values)
+            # Parole chiave: regole comuni con l'Export in tag_hierarchy.compose_keywords.
+            # Dal file restano le voci dell'utente la cui ultima parola è ancora nel DB.
+            rami = [bioclip_path, geo_hierarchy]
+            rami.extend(f'AI|Tags|{tag}' for tag in (llm_tags or []) if tag)
+            subject_values, hier_values = compose_keywords(
+                user_tags, rami, file_subject=esistenti['subject'],
+                file_hier=esistenti['hier'], merge=False, flat_offgallery=flat_offgallery)
+            write_args += list_replace_args('XMP-dc:Subject', subject_values)
+            write_args += list_replace_args('XMP-lr:HierarchicalSubject', hier_values)
+            write_args += legacy_sync_args(
+                esistenti, subject_values,
+                title=str(scalar_args.get('XMP-dc:Title', '')),
+                description=str(scalar_args.get('XMP-dc:Description', '')))
 
             result = self._run_exiftool_write(write_args, target, timeout=30)
             if result.returncode == 0:

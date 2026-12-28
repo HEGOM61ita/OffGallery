@@ -65,6 +65,7 @@ embedding:
       model_name: musiq
 export:
   advanced:
+    xmp_flat_ai_keywords: true
     xmp_merge_keywords: false
     xmp_overwrite_ai_tags: false
     xmp_preserve_color_label: true
