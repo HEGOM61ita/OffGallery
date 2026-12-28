@@ -38,7 +38,7 @@ from utils.subprocess_utils import subprocess_creation_kwargs
 from utils.paths import get_app_dir, get_database_dir
 from utils.tag_hierarchy import compose_keywords, is_offgallery_branch
 from utils.xmp_fields import (legacy_sync_args, list_replace_args, read_shared_fields,
-                              run_exiftool)
+                              write_fields)
 from i18n import t
 
 logger = logging.getLogger(__name__)
@@ -1560,7 +1560,7 @@ class ExportTab(QWidget):
         """Scrivi metadati XMP embedded nel file (JPG, TIFF, DNG)"""
         try:
             args = self._xmp_args(image_file, image_item, options, embedded=True)
-            result = run_exiftool(["exiftool"], args, image_file)
+            result = write_fields(["exiftool"], args, image_file)
             if result.returncode == 0:
                 return True
             logger.error("ExifTool embedded errore: %s", result.stderr.decode('utf-8', 'replace'))
@@ -1703,7 +1703,7 @@ class ExportTab(QWidget):
                 sidecar_path.parent.mkdir(parents=True, exist_ok=True)
 
             args = self._xmp_args(sidecar_path, image_item, options, embedded=False)
-            result = run_exiftool(["exiftool"], args, sidecar_path)
+            result = write_fields(["exiftool"], args, sidecar_path)
 
             if result.returncode == 0:
                 self._update_database_sync_state(image_file, 'PERFECT_SYNC')

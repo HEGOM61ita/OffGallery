@@ -243,6 +243,20 @@ def test_iptc_segue_xmp(manager, jpg_iptc):
     assert d["Photoshop:IPTCDigest"] == d["File:CurrentIPTCDigest"]
 
 
+def test_iptc_nei_tiff(manager, export_tab, tmp_path):
+    for nome, scrivi in (
+            ("a.tif", lambda f: manager.write_full_xmp_gallery(f, {}, ["fiume"], ["porta"])),
+            ("b.tif", lambda f: export_tab._write_xmp_embedded(
+                f, _item(f, tags='["fiume"]', llm_tags='["porta"]', bioclip_taxonomy="",
+                         geo_hierarchy=""), _opzioni(xmp_merge_keywords=False)))):
+        foto = _jpg(tmp_path, nome)
+        _exiftool(manager, "-overwrite_original", "-IPTC:Keywords=mare", "-XMP-dc:Subject=mare", file=foto)
+        assert scrivi(foto)
+        d = _leggi(manager, foto)
+        assert d["IPTC:Keywords"] == ["fiume", "porta"]
+        assert d["Photoshop:IPTCDigest"] == d["File:CurrentIPTCDigest"]
+
+
 def test_iptc_non_utf8_convertito(manager, tmp_path):
     foto = _jpg(tmp_path)
     _exiftool(manager, "-overwrite_original", "-charset", "iptc=latin", "-IPTC:By-line=Autore È",

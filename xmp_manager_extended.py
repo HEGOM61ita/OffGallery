@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 from utils.subprocess_utils import subprocess_creation_kwargs
 from utils.tag_hierarchy import flat_keywords, compose_keywords, tags_from_xmp
 from utils.xmp_fields import (legacy_sync_args, list_replace_args, read_shared_fields,
-                              run_exiftool)
+                              write_fields)
 
 logger = logging.getLogger(__name__)
 
@@ -742,7 +742,7 @@ class XMPManagerExtended:
         Gli argomenti di scrittura e il path del file target vengono scritti
         nel file temporaneo — ExifTool li legge direttamente in UTF-8.
         """
-        return run_exiftool(XMPManagerExtended._exiftool_cmd, write_args, target, timeout=timeout)
+        return write_fields(XMPManagerExtended._exiftool_cmd, write_args, target, timeout=timeout)
 
     def _extract_keywords_from_dict(self, xmp_dict: Dict[str, Any]) -> List[str]:
         """UNIFICATO: Estrae keywords dai dati RAWProcessor (formato JSON) e XMP tradizionale"""

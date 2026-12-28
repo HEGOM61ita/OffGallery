@@ -25,6 +25,8 @@ logger = logging.getLogger(__name__)
 
 # Limiti in byte dei campi IPTC
 _LIMITE_TITOLO, _LIMITE_DESCRIZIONE = 64, 2000
+# Ricalcola il checksum del blocco IPTC
+_DIGEST = '-Photoshop:IPTCDigest=new'
 
 
 def list_replace_args(tag: str, values: Iterable[str]) -> List[str]:
@@ -76,6 +78,20 @@ def run_exiftool(exiftool_cmd: List[str], args: List[str], target: Path,
                 os.unlink(tmp.name)
             except OSError:
                 logger.warning("File temporaneo non rimosso: %s", tmp.name, exc_info=True)
+
+
+def write_fields(exiftool_cmd: List[str], args: List[str], target: Path,
+                 timeout: int = 30) -> subprocess.CompletedProcess:
+    """Scrittura di args in target. Nei TIFF/DNG il checksum IPTC va ricalcolato a file
+    scritto: ExifTool lo calcola prima di allineare il blocco a 4 byte e resterebbe
+    diverso da quello reale."""
+    esito = run_exiftool(exiftool_cmd, args, target, timeout)
+    if (esito.returncode == 0 and _DIGEST in args
+            and Path(target).suffix.lower() in ('.tif', '.tiff', '.dng')):
+        secondo = run_exiftool(exiftool_cmd, ['-overwrite_original', _DIGEST], target, timeout)
+        if secondo.returncode != 0:
+            logger.warning("Checksum IPTC non aggiornato: %s", Path(target).name)
+    return esito
 
 
 def read_shared_fields(exiftool_cmd: List[str], path: Path) -> Dict[str, Any]:
@@ -169,7 +185,7 @@ def legacy_sync_args(old: Dict[str, Any], subject: List[str], title: str = None,
                 args.append(f'-IPTC:{campo}={nuovo}')
             elif nuovo == '' and iptc and _stesso_testo(iptc, xmp, limite):
                 args.append(f'-IPTC:{campo}=')
-        args.append('-Photoshop:IPTCDigest=new')
+        args.append(_DIGEST)
     exif = old['exif_description']
     if description is not None and exif and old['description'] and exif.strip() == old['description'].strip():
         args.append(f'-IFD0:ImageDescription={description}')
