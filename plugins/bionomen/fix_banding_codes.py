@@ -35,6 +35,7 @@ from bionomen import (  # noqa: E402
     _is_banding_code,
     _is_pronunciation_note,
     _pick_vernacular,
+    _VERNACULAR_LIMIT,
 )
 
 _WORKERS = 3
@@ -96,7 +97,7 @@ def _refetch(args):
         if not key:
             return (sci_name, None)
 
-        vurl = f"https://api.gbif.org/v1/species/{key}/vernacularNames?limit=100"
+        vurl = f"https://api.gbif.org/v1/species/{key}/vernacularNames?limit={_VERNACULAR_LIMIT}"
         resp2 = requests.get(vurl, timeout=8, headers={"User-Agent": "BioNomen/2.0"})
         resp2.raise_for_status()
         results = resp2.json().get("results", [])

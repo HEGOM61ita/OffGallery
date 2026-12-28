@@ -53,6 +53,10 @@ I paesi si possono **aggiungere in seguito**: i nuovi nomi si sommano a quelli g
 
 Per gli altri taxa il campo non compare: sono fra 9.800 e 21.100 specie e si scaricano in pochi minuti.
 
+### Database scaricati prima del 28 dicembre 2026
+
+Le versioni precedenti leggevano solo i primi 50 nomi di ogni specie, in tutte le lingue insieme: a specie molto comuni poteva mancare il nome italiano, o toccarne uno poco usato. Basta premere di nuovo **Scarica**: i nomi vengono ricontrollati una volta sola e quelli vecchi restano finché non arriva il nuovo. Poi rielabora le foto. Fanno eccezione Insecta e Plantae scaricati per tutto il mondo: per rifarli bisogna cancellare il file del database e riscaricarlo.
+
 ---
 
 ## Campi di output
@@ -132,6 +136,10 @@ Insects and plants comprise millions of species: downloading them all takes days
 Countries can be **added later**: new names are appended to those already downloaded, in the same database, without repeating work already done. Empty field = worldwide (with a warning before proceeding).
 
 The field does not appear for the other taxa: they range from 9,800 to 21,100 species and download in a few minutes.
+
+### Databases downloaded before 28 December 2026
+
+Earlier versions read only the first 50 names of each species, across all languages: very common species could miss a name in your language, or get a rarely used one. Just press **Download** again: names are rechecked once, and the old ones stay until the new one arrives. Then process the photos again. The exception is Insecta and Plantae downloaded worldwide: to redo them, delete the database file and download it again.
 
 ---
 

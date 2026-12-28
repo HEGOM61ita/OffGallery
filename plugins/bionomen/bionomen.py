@@ -615,7 +615,7 @@ def _lookup_gbif(scientific_name: str, language: str) -> Optional[str]:
         if not usage_key:
             return None
 
-        vern_url = f"https://api.gbif.org/v1/species/{usage_key}/vernacularNames?limit=100"
+        vern_url = f"https://api.gbif.org/v1/species/{usage_key}/vernacularNames?limit={_VERNACULAR_LIMIT}"
         req2 = urllib.request.Request(vern_url, headers={"User-Agent": "BioNomen/1.0"})
         with urllib.request.urlopen(req2, timeout=4) as resp2:
             vdata = json.loads(resp2.read().decode())
@@ -1093,6 +1093,39 @@ def _update_tags_with_vernacular(
     return json.dumps(normalized, ensure_ascii=False)
 
 
+def _drop_old_vernacular_tag(
+    conn: sqlite3.Connection, image_id: int, tags_json: Optional[str], new_name: str
+) -> Optional[str]:
+    """Toglie dai tag il nome comune precedente, se quello nuovo è diverso.
+
+    Senza, una foto rielaborata terrebbe entrambi: "Cross Fox" e "Red Fox".
+    Si toglie SOLO il tag identico al valore di `vernacular_name`, cioè quello
+    messo da BioNomen; stessa regola di _purge_vernacular in processing_tab.
+    Aggiorna llm_tags e ritorna il JSON di tags ripulito.
+    """
+    row = conn.execute("SELECT * FROM images WHERE id=?", (image_id,)).fetchone()
+    old = (row["vernacular_name"] or "").strip().lower()
+    if not old or old == new_name.strip().lower():
+        return tags_json
+
+    def _strip(raw):
+        try:
+            arr = json.loads(raw) if raw else []
+        except (TypeError, ValueError):
+            return raw
+        if not isinstance(arr, list):
+            return raw
+        kept = [t for t in arr if not (isinstance(t, str) and t.strip().lower() == old)]
+        return raw if len(kept) == len(arr) else json.dumps(kept, ensure_ascii=False)
+
+    # I database creati da versioni vecchie possono non avere llm_tags
+    if "llm_tags" in row.keys():
+        new_llm = _strip(row["llm_tags"])
+        if new_llm != row["llm_tags"]:
+            conn.execute("UPDATE images SET llm_tags=? WHERE id=?", (new_llm, image_id))
+    return _strip(tags_json)
+
+
 def process_images(
     offgallery_db_path: str,
     mode: str = "unprocessed",
@@ -1218,6 +1251,7 @@ def process_images(
         # Aggiorna il record
         if vernacular:
             matched += 1
+            tags_json = _drop_old_vernacular_tag(conn, image_id, tags_json, vernacular)
             new_tags_json = _update_tags_with_vernacular(tags_json, scientific_name, vernacular)
             conn.execute(
                 "UPDATE images SET tags=?, vernacular_name=? WHERE id=?",
@@ -1274,6 +1308,52 @@ def _is_pronunciation_note(name: str) -> bool:
         return False
     n = name.lower()
     return "pronounce" in n or "pronunci" in n
+
+
+# Quanti nomi comuni chiedere a GBIF per ogni specie. L'elenco contiene TUTTE le
+# lingue insieme: con 50 le specie più note (Alcedo atthis 252 nomi, Vulpes
+# vulpes 263) perdevano l'italiano e votavano su un elenco monco ("Cross Fox"
+# al posto di "Red Fox"). La risposta resta una sola e il tempo non cambia:
+# quasi tutte le specie hanno comunque meno di 50 nomi.
+_VERNACULAR_LIMIT = 1000
+
+# Taxa per cui ricontrollare i DB scaricati col vecchio limite: si rifanno in
+# pochi minuti. Insecta e Plantae solo se scaricati per paese (circa un'ora per
+# l'Italia): il download mondiale costerebbe ore o giorni, e resta com'è.
+_RECHECK_TAXA = ("aves", "mammalia", "reptilia", "amphibia")
+_NAMES_REV    = "2"             # revisione dei nomi salvata in metadata
+_SOURCE_OLD   = "gbif_bulk_50"  # nome preso dall'elenco troncato, da richiedere
+
+
+def _mark_truncated_names(conn: sqlite3.Connection, taxon: str) -> bool:
+    """Fa richiedere una volta sola i nomi scaricati col vecchio limite di 50.
+
+    Senza questo, rilanciare il download non correggerebbe nulla: le specie già
+    interrogate vengono saltate. I nomi vecchi NON si cancellano: restano usabili
+    finché non arriva quello nuovo, anche se il download si interrompe.
+    Ritorna True se il DB va ricontrollato.
+    """
+    row = conn.execute("SELECT value FROM metadata WHERE key='names_rev'").fetchone()
+    if row and row[0] == _NAMES_REV:
+        return False
+    has_data = conn.execute(
+        "SELECT EXISTS(SELECT 1 FROM vernacular_names) OR EXISTS(SELECT 1 FROM vernacular_keys)"
+    ).fetchone()[0]
+    by_country = conn.execute(
+        "SELECT 1 FROM metadata WHERE key='countries' AND value<>''"
+    ).fetchone()
+    if has_data and taxon not in _RECHECK_TAXA and not by_country:
+        return False
+    if has_data:
+        conn.execute(
+            "UPDATE vernacular_names SET source=? WHERE source='gbif_bulk'", (_SOURCE_OLD,)
+        )
+        conn.execute("DELETE FROM vernacular_keys")
+    conn.execute(
+        "INSERT OR REPLACE INTO metadata (key, value) VALUES ('names_rev', ?)", (_NAMES_REV,)
+    )
+    conn.commit()
+    return bool(has_data)
 
 
 def _pick_vernacular(results: list, lang_code: str, language: str) -> Optional[str]:
@@ -1366,7 +1446,7 @@ def _fetch_single_vernacular(args):
     import requests
     usage_key, sci_name, lang_code, language = args
     try:
-        vurl = f"https://api.gbif.org/v1/species/{usage_key}/vernacularNames?limit=50"
+        vurl = f"https://api.gbif.org/v1/species/{usage_key}/vernacularNames?limit={_VERNACULAR_LIMIT}"
         resp = requests.get(vurl, timeout=8, headers={"User-Agent": "BioNomen/2.0"})
         resp.raise_for_status()
         vdata = resp.json()
@@ -1867,8 +1947,9 @@ def _fetch_gbif_vernacular_bulk(
             # download interrotto ri-interrogherebbe il 99% del già fatto.
             with db_lock:
                 already_cached = conn.execute(
-                    "SELECT 1 FROM vernacular_names WHERE scientific_name=? AND language=?",
-                    (sci_name, lang_code),
+                    "SELECT 1 FROM vernacular_names WHERE scientific_name=? AND language=? "
+                    "AND COALESCE(source, '') <> ?",
+                    (sci_name, lang_code, _SOURCE_OLD),
                 ).fetchone() is not None
                 if not already_cached:
                     already_cached = conn.execute(
@@ -2109,6 +2190,9 @@ def download_taxon_database(
     class_keys  = TAXA[taxon]["class_keys"]
     taxon_label = TAXA[taxon]["label"]
     conn        = _init_taxon_db(taxon, language)
+    if _mark_truncated_names(conn, taxon):
+        logger.info("BioNomen: %s/%s scaricato con una versione precedente — "
+                    "ricontrollo di tutti i nomi", taxon, language)
 
     logger.info(
         f"BioNomen: download bulk {taxon} lingua={language} class_keys={class_keys}"
