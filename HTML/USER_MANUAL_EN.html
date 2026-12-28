@@ -854,7 +854,7 @@
   </tbody>
 </table>
 
-<p>Exported fields include: user tags (<code>dc:subject</code>), the user's keyword branches such as <code>Places|Italy|Verona</code> (<code>lr:hierarchicalSubject</code>, with every level also in <code>dc:subject</code>), AI tags (<code>lr:hierarchicalSubject</code> with prefix <code>AI|Tags|</code>), BioCLIP taxonomy (<code>lr:hierarchicalSubject</code> with prefix <code>AI|Taxonomy|</code>), geographic hierarchy (<code>GeOFF|</code>), star rating, LLM description and title. Plugin data (habitat, protected area, weather, common name) is written as additional XMP fields when present.</p>
+<p>Exported fields include: user tags (<code>dc:subject</code>), the user's keyword branches such as <code>Places|Italy|Verona</code> (<code>lr:hierarchicalSubject</code>, with every level also in <code>dc:subject</code>), AI tags, species and place (<code>AI|Tags|</code>, <code>AI|Taxonomy|</code> and <code>GeOFF|</code> branches in <code>lr:hierarchicalSubject</code>, with every level also in <code>dc:subject</code>), star rating, LLM description and title. Plugin data (habitat, protected area, weather, common name) is written as additional XMP fields when present.</p>
 
 <h3>Grid: XMP fields exported by data type</h3>
 
@@ -863,9 +863,9 @@
   <tbody>
     <tr><td>User tags</td><td><code>dc:subject</code></td><td>Dublin Core</td><td>Flat keywords</td></tr>
     <tr><td>User branches (e.g. <code>Places|Italy|Verona</code>)</td><td><code>lr:hierarchicalSubject</code> + every level in <code>dc:subject</code></td><td>Lightroom</td><td>Tree <code>Places &gt; Italy &gt; Verona</code></td></tr>
-    <tr><td>AI tags (LLM)</td><td><code>lr:hierarchicalSubject</code></td><td>Lightroom</td><td>Hierarchy <code>AI &gt; Tags &gt; ...</code></td></tr>
-    <tr><td>BioCLIP taxonomy</td><td><code>lr:hierarchicalSubject</code></td><td>Lightroom</td><td>Hierarchy <code>AI &gt; Taxonomy &gt; ...</code></td></tr>
-    <tr><td>Geographic hierarchy (GeoNames)</td><td><code>lr:hierarchicalSubject</code></td><td>Lightroom</td><td>Hierarchy <code>GeOFF &gt; Europe &gt; Italy &gt; ...</code></td></tr>
+    <tr><td>AI tags (LLM)</td><td><code>lr:hierarchicalSubject</code> + word in <code>dc:subject</code></td><td>Lightroom</td><td>Hierarchy <code>AI &gt; Tags &gt; ...</code></td></tr>
+    <tr><td>BioCLIP taxonomy</td><td><code>lr:hierarchicalSubject</code> + every level in <code>dc:subject</code></td><td>Lightroom</td><td>Hierarchy <code>AI &gt; Taxonomy &gt; ...</code></td></tr>
+    <tr><td>Geographic hierarchy (GeoNames)</td><td><code>lr:hierarchicalSubject</code> + every level in <code>dc:subject</code></td><td>Lightroom</td><td>Hierarchy <code>GeOFF &gt; Europe &gt; Italy &gt; ...</code></td></tr>
     <tr><td>LLM description</td><td><code>dc:description</code></td><td>Dublin Core</td><td>Caption / Description</td></tr>
     <tr><td>LLM title</td><td><code>dc:title</code></td><td>Dublin Core</td><td>Title</td></tr>
     <tr><td>Star rating</td><td><code>xmp:Rating</code></td><td>XMP Basic</td><td>Stars 1–5</td></tr>
@@ -887,7 +887,7 @@
     <tr><td>Colour label (<code>xmp:Label</code>)</td><td>✅ Yes</td><td>Updates the color_label field in the DB</td></tr>
     <tr><td>Description (<code>dc:description</code>)</td><td>✅ Yes</td><td>Updates the description field in the DB</td></tr>
     <tr><td>Title (<code>dc:title</code>)</td><td>✅ Yes</td><td>Updates the title field in the DB</td></tr>
-    <tr><td>Proprietary namespaces (Lightroom <code>crs:</code>, darktable, Capture One…)</td><td>⚠️ Preserved</td><td>Not imported and never touched: when it writes an XMP, OffGallery changes only its six fields (<code>dc:subject</code>, <code>dc:title</code>, <code>dc:description</code>, <code>lr:hierarchicalSubject</code>, <code>xmp:Rating</code>, <code>xmp:Label</code>). Lightroom develop settings, darktable history and unknown namespaces stay as they are</td></tr>
+    <tr><td>Proprietary namespaces (Lightroom <code>crs:</code>, darktable, Capture One…)</td><td>⚠️ Preserved</td><td>Not imported and never touched: when it writes an XMP, OffGallery changes only its six fields (<code>dc:subject</code>, <code>dc:title</code>, <code>dc:description</code>, <code>lr:hierarchicalSubject</code>, <code>xmp:Rating</code>, <code>xmp:Label</code>). Lightroom develop settings, darktable history and unknown namespaces stay as they are. In JPEG and TIFF files that already hold the older IPTC block, IPTC keywords, title and description are updated too</td></tr>
   </tbody>
 </table>
 
@@ -902,6 +902,16 @@
   <li><strong>Export</strong>: in "merge" mode (the default) branches already in the file stay; in "replace" mode only those still in OffGallery stay.</li>
 </ul>
 <p>Photos imported with versions before 1.0.64 hold the loose words instead of the branch. When OffGallery rewrites the file, a branch already there stays as long as its last word is among the photo's tags. To get the branch into the archive too, use <em>XMP Sync → Import XMP → DB</em> in the Gallery or process the photos again.</p>
+
+<h3>AI tags, species and place in other programs</h3>
+<p>OffGallery writes AI tags, species and place the way Lightroom and darktable do, and as the MWG guidelines ask: the whole branch in <code>lr:hierarchicalSubject</code> and every level as a plain keyword in <code>dc:subject</code>. Any program can find them, even one that does not know about keyword trees.</p>
+<ul>
+  <li><strong>Your words stay yours</strong>: they are written first and, as Lightroom does, they also appear in the tree field. When the file comes back into OffGallery, the words of AI tags, species and place do not become your tags.</li>
+  <li><strong>Service labels</strong>: <code>AI</code>, <code>Tags</code>, <code>Taxonomy</code> and <code>GeOFF</code> are only there for grouping, and OffGallery writes them in the tree only.</li>
+  <li><strong>Species</strong>: the last level is the full scientific name (<code>…|Ardea|Ardea cinerea</code>).</li>
+  <li><strong>IPTC</strong>: if a JPEG or TIFF already holds keywords, title or description in the older IPTC format, OffGallery updates them together with XMP. If there is no IPTC block, it does not create one.</li>
+</ul>
+<p>Would you rather keep AI tags, species and place in the tree only? In the Export tab turn off <em>AI tags, species and place as plain keywords too</em> (it also applies to <em>Export DB → XMP</em> in the Gallery). Lightroom then drops those branches when you use <em>Read Metadata from File</em>.</p>
 
 <h3>Grid: XMP output format by photo editor</h3>
 
@@ -1612,8 +1622,8 @@ Destination (e.g. E:\Backup):
 
 <h3>If I open my photos in Lightroom or Darktable, will the AI tags and hierarchies written by OffGallery be lost?</h3>
 <p>Generally no, but the behaviour differs between applications.</p>
-<p><strong>With Lightroom:</strong> when LR imports an <code>.xmp</code> sidecar it reads all hierarchical keywords — including the <code>AI|Tags|</code>, <code>AI|Taxonomy|</code> and <code>GeOFF|</code> branches written by OffGallery — and stores them in its own catalogue (<code>.lrcat</code>). When LR later rewrites the sidecar (e.g. after a develop adjustment) it writes those keywords back. Data is not lost as long as LR has read the sidecar at least once before overwriting it. <strong>Practical rule: always export from OffGallery before opening photos in Lightroom.</strong></p>
-<p><strong>With Darktable:</strong> DT has no centralised catalogue — the sidecar is its sole record for that photo. When DT rewrites the sidecar it only touches its own namespaces (<code>darktable:</code>, <code>xmp:</code>, <code>dc:</code>, <code>xmpMM:</code>) and leaves unknown namespaces untouched, including <code>lr:HierarchicalSubject</code> where OffGallery stores AI data. In practice the data <strong>survives automatically</strong> after every DT edit.</p>
+<p><strong>With Lightroom:</strong> the <code>AI|Tags|</code>, <code>AI|Taxonomy|</code> and <code>GeOFF|</code> branches reach the catalogue both when you import the photo and with <em>Metadata → Read Metadata from File</em> on a photo already in the catalogue, and Lightroom writes them back when it saves metadata. Before version 1.0.65 <em>Read Metadata from File</em> dropped them: if you have files written by an earlier version, export them again from OffGallery. <em>Read Metadata from File</em> replaces the catalogue's metadata with the file's: <strong>before exporting from OffGallery, save yours with <em>Save Metadata to File</em>.</strong></p>
+<p><strong>With Darktable:</strong> DT reads keywords and branches when it imports the photo, then writes them back to the sidecar together with its own history. If the photo was already in DT when you exported from OffGallery, make DT read it again (<em>load sidecar file</em>, or the option that looks for updated XMP files on startup): otherwise, at the next edit DT may rewrite the sidecar with only the keywords it knows.</p>
 <p><strong>Sidecar format with Darktable:</strong> DT uses the extended format (<code>photo.NEF.xmp</code>), while LR and most other software use the standard format (<code>photo.xmp</code>). If OffGallery is set to the wrong mode the two applications read different files and changes are invisible to each other. OffGallery includes a sidecar mode selector at the top of the Processing, Gallery and Export tabs — set it to match the software you are working with.</p>
 <p>In any case, OffGallery's internal database is always the source of truth: you can re-export sidecars at any time to restore all AI data.</p>
 
