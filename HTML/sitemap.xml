@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
 
   <url>
     <loc>https://offgallery.app/</loc>
@@ -322,4 +323,171 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/blog/folders-keywords-or-ai-search/"/>
   </url>
 
+
+  <!-- video -->
+  <url>
+    <loc>https://offgallery.app/video/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/"/>
+  </url>
+  <url>
+    <loc>https://offgallery.app/en/videos/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/"/>
+  </url>
+  <url>
+    <loc>https://offgallery.app/video/trovare-le-foto-nel-computer/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/trovare-le-foto-nel-computer/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/find-photos-on-your-computer/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/find-photos-on-your-computer/"/>
+    <video:video>
+      <video:thumbnail_loc>https://offgallery.app/a/promo.webp</video:thumbnail_loc>
+      <video:title>Come trovare le foto nel computer con la ricerca AI</video:title>
+      <video:description>Hai scattato quella foto, ma non sai più dove sia. In un minuto: come ritrovarla scrivendo quello che ricordi, con l’AI che lavora sul tuo computer.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/0XV-Xim1GVA</video:player_loc>
+      <video:duration>60</video:duration>
+      <video:publication_date>2026-12-25T04:03:51-08:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://offgallery.app/en/videos/find-photos-on-your-computer/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/trovare-le-foto-nel-computer/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/find-photos-on-your-computer/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/find-photos-on-your-computer/"/>
+    <video:video>
+      <video:thumbnail_loc>https://offgallery.app/a/promo.webp</video:thumbnail_loc>
+      <video:title>How to find photos on your computer with AI search</video:title>
+      <video:description>You took that photo, but where is it now? One minute on how to find it by typing what you remember, with AI that runs on your own computer.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/0XV-Xim1GVA</video:player_loc>
+      <video:duration>60</video:duration>
+      <video:publication_date>2026-12-25T04:03:51-08:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://offgallery.app/video/file-sidecar-xmp-lightroom-darktable/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/file-sidecar-xmp-lightroom-darktable/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/xmp-sidecar-files-lightroom-darktable/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/xmp-sidecar-files-lightroom-darktable/"/>
+    <video:video>
+      <video:thumbnail_loc>https://offgallery.app/a/video-xmp.webp</video:thumbnail_loc>
+      <video:title>File sidecar XMP: le modifiche di Lightroom e darktable restano al sicuro</video:title>
+      <video:description>I file XMP custodiscono le tue regolazioni di Lightroom e darktable. Il video mostra i sei campi che OffGallery scrive e tutto quello che non tocca.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/TE7uTKicvkg</video:player_loc>
+      <video:duration>75</video:duration>
+      <video:publication_date>2026-12-28T06:55:05-08:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://offgallery.app/en/videos/xmp-sidecar-files-lightroom-darktable/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/file-sidecar-xmp-lightroom-darktable/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/xmp-sidecar-files-lightroom-darktable/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/xmp-sidecar-files-lightroom-darktable/"/>
+    <video:video>
+      <video:thumbnail_loc>https://offgallery.app/a/video-xmp.webp</video:thumbnail_loc>
+      <video:title>XMP sidecar files: keep your Lightroom and darktable edits safe</video:title>
+      <video:description>XMP files hold your Lightroom and darktable edits. The video shows the six fields OffGallery writes, and everything it leaves alone.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/TE7uTKicvkg</video:player_loc>
+      <video:duration>75</video:duration>
+      <video:publication_date>2026-12-28T06:55:05-08:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://offgallery.app/video/plugin-gratuiti-specie-luoghi-meteo/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/plugin-gratuiti-specie-luoghi-meteo/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/free-photo-plugins-species-places-weather/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/free-photo-plugins-species-places-weather/"/>
+    <video:video>
+      <video:thumbnail_loc>https://offgallery.app/a/video-plugin.webp</video:thumbnail_loc>
+      <video:title>Otto plugin gratuiti per il tuo archivio foto: specie, luoghi, meteo</video:title>
+      <video:description>La foto sa quando e dove l’hai scattata. Il video mostra che cosa aggiungono gli otto plugin gratuiti, uno per uno, e che cosa va online.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/1kO-xre-ha0</video:player_loc>
+      <video:duration>83</video:duration>
+      <video:publication_date>2026-12-28T07:47:24-08:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://offgallery.app/en/videos/free-photo-plugins-species-places-weather/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/plugin-gratuiti-specie-luoghi-meteo/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/free-photo-plugins-species-places-weather/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/free-photo-plugins-species-places-weather/"/>
+    <video:video>
+      <video:thumbnail_loc>https://offgallery.app/a/video-plugin.webp</video:thumbnail_loc>
+      <video:title>Eight free plugins for your photo archive: species, places, weather</video:title>
+      <video:description>Your photo knows when and where you took it. The video shows what the eight free plugins add, one by one, and what goes online.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/1kO-xre-ha0</video:player_loc>
+      <video:duration>83</video:duration>
+      <video:publication_date>2026-12-28T07:47:24-08:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://offgallery.app/video/cercare-foto-descrivendole-deep-search/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/cercare-foto-descrivendole-deep-search/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/search-photos-by-describing-them-deep-search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/search-photos-by-describing-them-deep-search/"/>
+    <video:video>
+      <video:thumbnail_loc>https://offgallery.app/a/video-ricerca.webp</video:thumbnail_loc>
+      <video:title>Cercare le foto descrivendole: Deep Search e tutti i filtri</video:title>
+      <video:description>La pagina Ricerca in 86 secondi: scrivi una frase, decidi quanto pesano le tue parole rispetto all’immagine, poi affina con i dati di scatto.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/i4r0U8x_BJE</video:player_loc>
+      <video:duration>86</video:duration>
+      <video:publication_date>2026-12-28T15:35:12-08:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://offgallery.app/en/videos/search-photos-by-describing-them-deep-search/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/cercare-foto-descrivendole-deep-search/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/search-photos-by-describing-them-deep-search/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/search-photos-by-describing-them-deep-search/"/>
+    <video:video>
+      <video:thumbnail_loc>https://offgallery.app/a/video-ricerca.webp</video:thumbnail_loc>
+      <video:title>Search photos by describing them: Deep Search and every filter</video:title>
+      <video:description>The Search page in 86 seconds: type a phrase, choose how much your words weigh against the image, then refine with camera data.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/i4r0U8x_BJE</video:player_loc>
+      <video:duration>86</video:duration>
+      <video:publication_date>2026-12-28T15:35:12-08:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://offgallery.app/video/selezionare-taggare-foto-simili-gallery/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/selezionare-taggare-foto-simili-gallery/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/cull-tag-similar-photos-gallery/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/cull-tag-similar-photos-gallery/"/>
+    <video:video>
+      <video:thumbnail_loc>https://offgallery.app/a/video-gallery.webp</video:thumbnail_loc>
+      <video:title>Selezionare, taggare e trovare foto simili: dentro la Gallery</video:title>
+      <video:description>La Gallery in 88 secondi: punteggi, modifiche su una serie intera, AI locale, foto quasi uguali e confronto dei metadati campo per campo.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/LGLiWGMxJkU</video:player_loc>
+      <video:duration>88</video:duration>
+      <video:publication_date>2026-12-28T15:40:53-08:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://offgallery.app/en/videos/cull-tag-similar-photos-gallery/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/selezionare-taggare-foto-simili-gallery/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/cull-tag-similar-photos-gallery/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/cull-tag-similar-photos-gallery/"/>
+    <video:video>
+      <video:thumbnail_loc>https://offgallery.app/a/video-gallery.webp</video:thumbnail_loc>
+      <video:title>Cull, tag and find similar photos: inside the Gallery</video:title>
+      <video:description>The Gallery in 88 seconds: scores, edits on a whole series, local AI, near duplicates and a field-by-field metadata check.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/LGLiWGMxJkU</video:player_loc>
+      <video:duration>88</video:duration>
+      <video:publication_date>2026-12-28T15:40:53-08:00</video:publication_date>
+    </video:video>
+  </url>
+  <!-- /video -->
 </urlset>

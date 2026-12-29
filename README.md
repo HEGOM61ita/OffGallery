@@ -73,6 +73,8 @@ Storico completo nelle [**Discussions**](https://github.com/HEGOM61ita/OffGaller
 
 Sei un fotografo che vuole catalogare migliaia di immagini RAW senza affidarle a servizi cloud? Vuoi cercare le tue foto con linguaggio naturale ("tramonto con montagne") mantenendo tutto sul tuo PC? **OffGallery è la risposta.**
 
+In cinque video brevi: [come funziona OffGallery](https://offgallery.app/video/).
+
 ### Caratteristiche Principali
 
 | Funzionalità | Descrizione |
@@ -521,6 +523,8 @@ Il testo completo di ogni licenza è disponibile nel file [`THIRD_PARTY.md`](THI
 ## What is OffGallery?
 
 A photographer's tool to catalog thousands of RAW images without sending them to any cloud service. Search your photos with natural language ("sunset over mountains") while keeping everything on your own machine.
+
+See it in [five short videos](https://offgallery.app/en/videos/).
 
 ### Key Features
 

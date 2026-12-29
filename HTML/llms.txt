@@ -12,6 +12,8 @@ Typical questions this project answers: how to catalog and search a photo archiv
 - [Home (Italiano)](https://offgallery.app/): panoramica, interfaccia, plugin, installazione, domande frequenti
 - [Video guide (English)](https://offgallery.app/en/guide/): install on Windows, Mac or Linux and first uses, with videos, screenshots and copy-ready prompts
 - [Guida con video (Italiano)](https://offgallery.app/guida/): installazione e primi passi con video e schermate
+- [Videos (English)](https://offgallery.app/en/videos/): five short videos, each with its full transcript
+- [Video (Italiano)](https://offgallery.app/video/): gli stessi video, con il testo completo in italiano
 - [Blog (Italiano)](https://offgallery.app/blog/): le stesse guide in italiano
 - [Blog (English)](https://offgallery.app/en/blog/): guides on finding and sorting photos, species identification, keywords, Lightroom, app comparison
 - [What OffGallery sends online](https://offgallery.app/en/blog/what-offgallery-sends-online/): every network call the app makes and how to turn it off
@@ -29,10 +31,10 @@ Typical questions this project answers: how to catalog and search a photo archiv
 - [Linux installer](https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup): graphical setup for Ubuntu 22.04+, Debian 12, Mint 21, Fedora, Arch and compatible
 - [Plugins](https://github.com/HEGOM61ita/OffGallery/releases/tag/plugins-latest): free plugin packages (installed from the installer on Windows and Linux, zip for macOS)
 - [YouTube](https://www.youtube.com/@OffGalleryApp): 60-second overview and demos
-- [Video: XMP sidecar files](https://www.youtube.com/watch?v=TE7uTKicvkg): what OffGallery writes to Lightroom and darktable sidecars, and what it leaves alone (75 seconds)
-- [Video: eight free plugins](https://www.youtube.com/watch?v=1kO-xre-ha0): species, common names, places, protected areas, weather, local AI models and Prompt Context (83 seconds)
-- [Video: search photos by describing them](https://www.youtube.com/watch?v=i4r0U8x_BJE): the Search page, deep search and every filter (86 seconds)
-- [Video: inside the Gallery](https://www.youtube.com/watch?v=LGLiWGMxJkU): scores, batch editing, local AI, similar photos and metadata check (88 seconds)
+- [Video: XMP sidecar files](https://offgallery.app/en/videos/xmp-sidecar-files-lightroom-darktable/): what OffGallery writes to Lightroom and darktable sidecars, and what it leaves alone (75 seconds)
+- [Video: eight free plugins](https://offgallery.app/en/videos/free-photo-plugins-species-places-weather/): species, common names, places, protected areas, weather, local AI models and Prompt Context (83 seconds)
+- [Video: search photos by describing them](https://offgallery.app/en/videos/search-photos-by-describing-them-deep-search/): the Search page, deep search and every filter (86 seconds)
+- [Video: inside the Gallery](https://offgallery.app/en/videos/cull-tag-similar-photos-gallery/): scores, batch editing, local AI, similar photos and metadata check (88 seconds)
 
 ## Key facts
 
