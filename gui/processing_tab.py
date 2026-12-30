@@ -1162,17 +1162,23 @@ class ProcessingWorker(QThread):
             # Deve esistere anche quando l'immagine è già nel DB e viene saltata:
             # in quel ramo nessuno assegna image_id, e il return finale lo legge
             image_id  = None
-            # Stesso contenuto già in archivio con un altro percorso (solo "nuove"):
-            # copia o foto spostata, lo sa solo l'utente
+            # Stesso contenuto già in archivio con un altro percorso: copia o foto
+            # spostata, lo sa solo l'utente. Vale per tutte le modalità
             altro_percorso = False
             with self._db_lock:
                 # image_exists va chiamata dentro il lock: evita race condition
                 # tra check e INSERT (snapshot WAL vecchio su cursore thread-local)
                 image_exists = db_manager.image_exists(file_hash)
-                if not image_exists and db_manager.adopt_changed_file(image_data['filepath'], file_hash):
+                if image_exists:
+                    altro_percorso = (processing_mode == 'new_only'
+                                      or db_manager.is_at_other_path(file_hash, image_path))
+                elif db_manager.adopt_changed_file(image_data['filepath'], file_hash):
                     image_exists = True
                     self.log_message.emit(f"🔄 File cambiato, stessa foto in archivio: {fname}", "debug")
-                if image_exists and processing_mode in ['reprocess_all', 'new_plus_errors']:
+                if altro_percorso:
+                    self.log_message.emit(
+                        f"⏭️ Già in archivio con un altro percorso, saltato: {image_path}", "debug")
+                elif image_exists and processing_mode in ['reprocess_all', 'new_plus_errors']:
                     ai_fields = db_manager.get_ai_fields_status(file_hash)
                     # Tag umani: unione con quelli già nel DB. Prima venivano sostituiti
                     # da quelli letti dal file, e i tag aggiunti in OffGallery sparivano
@@ -1189,9 +1195,7 @@ class ProcessingWorker(QThread):
                         image_id = _row[0]
                     self.log_message.emit(f"🔄 DB aggiornato (reprocess): {fname}", "debug")
                 elif image_exists:
-                    altro_percorso = True
-                    self.log_message.emit(
-                        f"⏭️ Già in archivio con un altro percorso, saltato: {image_path}", "debug")
+                    self.log_message.emit(f"⏭️ Già nel DB, saltato: {fname}", "debug")
                 else:
                     image_id = db_manager.insert_image(image_data)
                     is_new = True

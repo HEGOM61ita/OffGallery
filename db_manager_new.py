@@ -646,6 +646,29 @@ class DatabaseManager:
             logger.error(f"Errore filepath_exists: {e}")
             return False
 
+    def is_at_other_path(self, file_hash, filepath) -> bool:
+        """True se la foto con questa impronta è in archivio con un ALTRO percorso.
+
+        È una copia oppure una foto spostata: da qui non si può sapere quale delle due.
+        Lo stesso posto scritto in modo diverso (unità mappata e percorso di rete,
+        maiuscole su Windows e Mac, percorso relativo) non conta come altro percorso.
+        """
+        try:
+            self.cursor.execute("SELECT filepath FROM images WHERE file_hash = ?", (file_hash,))
+            riga = self.cursor.fetchone()
+            if not riga or not riga[0]:
+                return False
+            in_archivio, qui = str(Path(riga[0]).resolve()), str(Path(filepath).resolve())
+            if os.path.normcase(in_archivio) == os.path.normcase(qui):
+                return False
+            # Mac: il disco di solito ignora le maiuscole, ma normcase() no
+            if in_archivio.lower() == qui.lower() and os.path.exists(in_archivio):
+                return not os.path.samefile(in_archivio, qui)
+            return True
+        except Exception as e:
+            logger.error(f"Errore is_at_other_path: {e}", exc_info=True)
+            return True     # nel dubbio la scheda non si tocca
+
     def adopt_changed_file(self, filepath, new_hash) -> bool:
         """Il file di una foto già in archivio è cambiato: aggiorna l'impronta della sua riga.
 

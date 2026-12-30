@@ -1,8 +1,9 @@
 """Foto già in archivio trovate in un'altra cartella (rinominata, spostata o copiata).
 
-"Solo nuove immagini" le deve saltare davvero: prima le rianalizzava da capo a ogni
-avvio. Vero ProcessingWorker.run() con database vero; finti solo i modelli.
+In tutte le modalità si saltano senza toccare la scheda: "Solo nuove" le rianalizzava
+da capo a ogni avvio, le altre due spostavano la scheda sulla copia senza dirlo. Vero ProcessingWorker.run() con database vero; finti solo i modelli.
 """
+import os
 import shutil
 import sqlite3
 from collections import Counter
@@ -16,6 +17,7 @@ from PyQt6.QtCore import Qt
 
 from gui.processing_tab import ProcessingTab, ProcessingWorker
 
+_MODALITA = ('new_only', 'new_plus_errors', 'reprocess_all')
 _MODELLI = ('clip', 'dinov2', 'bioclip', 'aesthetic', 'technical')
 
 
@@ -76,13 +78,13 @@ def archivio(tmp_path):
     for i in range(3):
         Image.effect_noise((80, 60), 40 + i).convert("RGB").save(foto / f"{i}.jpg")
 
-    def elabora(cartella):
+    def elabora(cartella, modalita='new_only'):
         modelli, log, barre, fine, plugin = _Modelli(), [], {}, [], []
         w = ProcessingWorker(str(cfg), str(cartella), modelli, {
-            'processing_mode': 'new_only',
+            'processing_mode': modalita,
             # "Sovrascrivi" acceso: nemmeno così si toccano
             'embedding_model_flags': {m: {'active': True, 'overwrite': True} for m in _MODELLI},
-        }, pre_llm_plugins=[{'id': 'finto'}])
+        }, include_subdirs=True, pre_llm_plugins=[{'id': 'finto'}])
         w._run_pre_llm_plugins_sync = lambda _p, _db, ids: plugin.append(ids)
         # Diretto: i thread dei modelli emettono i segnali, e qui non gira un ciclo eventi
         diretto = Qt.ConnectionType.DirectConnection
@@ -105,8 +107,9 @@ def archivio(tmp_path):
     return foto, elabora, righe
 
 
+@pytest.mark.parametrize("modalita", _MODALITA)
 @pytest.mark.parametrize("originale_presente", [False, True], ids=["rinominata", "copiata"])
-def test_saltate_senza_toccare_la_scheda(archivio, originale_presente):
+def test_saltate_senza_toccare_la_scheda(archivio, originale_presente, modalita):
     foto, elabora, righe = archivio
     chiamate, _, avvisi, stats = elabora(foto)
     assert set(chiamate.values()) == {3} and len(chiamate) == 6
@@ -116,7 +119,7 @@ def test_saltate_senza_toccare_la_scheda(archivio, originale_presente):
 
     nuova = foto.parent / "Foto nuova"
     (shutil.copytree if originale_presente else shutil.move)(foto, nuova)
-    chiamate, barre, avvisi, stats = elabora(nuova)
+    chiamate, barre, avvisi, stats = elabora(nuova, modalita)
 
     assert not chiamate
     assert righe() == prima
@@ -139,6 +142,30 @@ def test_le_foto_davvero_nuove_si_elaborano(archivio):
     assert set(chiamate.values()) == {1} and len(chiamate) == 6
     assert len(righe()) == 4 and len(avvisi) == 1
     assert (stats['altro_percorso'], stats['processed']) == (3, 1)
+
+
+def test_originali_e_copia_insieme_il_percorso_non_salta(archivio):
+    foto, elabora, righe = archivio
+    elabora(foto)
+    percorsi = [r[2] for r in righe()]
+    shutil.copytree(foto, foto.parent / "Copia")
+    for _ in range(2):
+        chiamate, _, avvisi, stats = elabora(foto.parent, 'reprocess_all')
+        assert [r[2] for r in righe()] == percorsi
+        # Gli originali si rielaborano (Sovrascrivi acceso), la copia no
+        assert set(chiamate.values()) == {3}
+        assert (stats['altro_percorso'], stats['processed']) == (3, 3) and len(avvisi) == 1
+
+
+def test_stesso_posto_scritto_in_modo_diverso(archivio, monkeypatch):
+    foto, elabora, righe = archivio
+    elabora(foto)
+    monkeypatch.chdir(foto.parent)
+    diversi = ["Foto"] + (["FOTO"] if os.name == 'nt' else [])
+    for cartella in diversi:
+        chiamate, _, avvisi, stats = elabora(cartella, 'reprocess_all')
+        assert set(chiamate.values()) == {3} and avvisi == []
+        assert (stats['altro_percorso'], stats['processed'], len(righe())) == (0, 3, 3)
 
 
 @pytest.mark.parametrize("stats, lanciati", [
