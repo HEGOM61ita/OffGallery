@@ -11,9 +11,9 @@ from PyQt6.QtWidgets import (
     QFrame, QCheckBox, QMenu, QDialog, QLineEdit,
     QDialogButtonBox, QApplication, QSizePolicy, QGroupBox,
     QRadioButton, QButtonGroup, QTextEdit, QMessageBox, QScrollArea,
-    QPushButton, QSpinBox
+    QPushButton, QSpinBox, QFileDialog, QProgressDialog
 )
-from PyQt6.QtCore import Qt, pyqtSignal, QTimer, QThreadPool, QRunnable, QObject, QEvent
+from PyQt6.QtCore import Qt, pyqtSignal, QTimer, QThread, QThreadPool, QRunnable, QObject, QEvent
 from PyQt6.QtGui import QPixmap, QCursor, QAction
 from PyQt6.QtWidgets import QToolTip
 from PyQt6 import QtCore
@@ -410,6 +410,25 @@ def _diagnose_file_status(filepath):
     return 'ok'
 
 
+class _RelinkWorker(QThread):
+    """Cerca le foto spostate fuori dal thread grafico: su dischi esterni e di
+    rete leggere l'elenco dei file puo' richiedere parecchi secondi."""
+
+    def __init__(self, schede, foto, scelta, parent=None):
+        super().__init__(parent)
+        self._argomenti = (schede, foto, scelta)
+        self.esito = None
+        self.errore = None
+
+    def run(self):
+        try:
+            from utils.path_relink import prepara
+            self.esito = prepara(*self._argomenti)
+        except Exception as e:
+            logger.error("Ricerca foto spostate fallita: %s", e, exc_info=True)
+            self.errore = e
+
+
 class _ThumbSignals(QObject):
     """Segnali per _ThumbnailLoader cross-thread (QRunnable non è QObject)"""
     loaded = pyqtSignal(bytes)
@@ -599,6 +618,10 @@ class ImageCard(QFrame):
         # comunque per verificare che il file esista, ma non deve ridisegnare
         # un'immagine identica a quella gia' a schermo.
         self._thumb_from_cache = False
+
+        # Cartello mostrato al posto della miniatura ('no_disk', 'no_path',
+        # 'no_file'), None se la foto e' raggiungibile.
+        self._missing_status = None
         
         # Gli editor esterni NON si leggono qui: servono solo al menu del tasto
         # destro, e leggerli in costruzione significava aprire e interpretare
@@ -688,6 +711,7 @@ class ImageCard(QFrame):
             # Azzerato ad ogni giro: questa funzione viene richiamata anche
             # dopo una rotazione, e li' la miniatura va rifatta davvero.
             self._thumb_from_cache = False
+            self._missing_status = None
 
             # 0) CACHE IN-MEMORY (istantanea, nessun I/O disco): mostra subito
             # qualcosa. Il worker parte lo stesso, perche' e' lui a verificare
@@ -759,6 +783,7 @@ class ImageCard(QFrame):
         thread grafico. Il cartello e' lo stesso di prima, cambia solo il
         momento in cui compare (dopo la costruzione, non durante).
         """
+        self._missing_status = status
         etichette = {
             'no_disk': '⛔\nNO DISK',
             'no_path': '⛔\nNO PATH',
@@ -1470,6 +1495,15 @@ class ImageCard(QFrame):
             
             menu = QMenu(self)
             apply_popup_style(menu)
+
+            # ═══ FOTO NON RAGGIUNGIBILE (NO DISK / NO PATH / NO FILE) ═══
+            # Sempre riferita alla foto cliccata: da li' si aggiornano tutte
+            # quelle della stessa cartella, senza doverle selezionare.
+            if self._missing_status:
+                relink_action = QAction(t("widgets.action.relink"), self)
+                relink_action.triggered.connect(lambda: self._relink_path())
+                menu.addAction(relink_action)
+                menu.addSeparator()
 
             # ═══ FILE & NAVIGAZIONE ═══
             file_menu = menu.addMenu(f"{t('widgets.menu.file')}{multi_label}")
@@ -2591,6 +2625,134 @@ class ImageCard(QFrame):
 
         except Exception as e:
             logger.error("Errore _set_color_label: %s", e, exc_info=True)
+
+    def _relink_path(self):
+        """Riassegna il percorso di questa foto e di quelle mancanti con lei.
+
+        L'utente indica dove si trova ora la foto; OffGallery cerca nella nuova
+        posizione tutte quelle mancanti della stessa cartella (o disco) e chiede
+        conferma. Cambia solo il percorso nell'archivio, mai i file.
+        """
+        titolo = t("widgets.relink.title")
+        try:
+            finestra = self.window()
+            db_manager = getattr(finestra, 'db_manager', None)
+            if not db_manager or not self.filepath:
+                logger.warning("Riassegnazione non possibile: archivio non disponibile")
+                return
+
+            # L'elaborazione scrive gli stessi percorsi: mai insieme
+            worker = getattr(getattr(finestra, 'processing_tab', None), 'worker', None)
+            if worker is not None and worker.isRunning():
+                QMessageBox.information(self, titolo, t("widgets.relink.processing"))
+                return
+
+            # Il disco puo' essere stato ricollegato dopo la comparsa del cartello
+            if self._check_file_status() == 'ok':
+                self._reload_after_relink()
+                QMessageBox.information(self, titolo, t("widgets.relink.back"))
+                return
+
+            # Si parte dalla cartella piu' vicina che esiste ancora
+            inizio = next((str(p) for p in self.filepath.parents if p.exists()), "")
+            scelta = QFileDialog.getExistingDirectory(
+                self, t("widgets.relink.choose", filename=self.filepath.name), inizio)
+            if not scelta:
+                return
+
+            from utils.path_relink import applica, leggi_schede
+            attesa = QProgressDialog(t("widgets.relink.searching"), None, 0, 0, self)
+            apply_popup_style(attesa)
+            attesa.setWindowTitle(titolo)
+            attesa.setWindowModality(Qt.WindowModality.ApplicationModal)
+            attesa.setMinimumDuration(0)
+            # Niente pulsante Annulla: Esc non deve chiudere l'attesa a meta'
+            attesa.setWindowFlag(Qt.WindowType.WindowCloseButtonHint, False)
+            ricerca = _RelinkWorker(leggi_schede(db_manager.conn), self.filepath, scelta, self)
+            ricerca.finished.connect(attesa.accept)
+            ricerca.start()
+            attesa.exec()
+            ricerca.wait()
+            if ricerca.errore:
+                raise ricerca.errore
+
+            esito = ricerca.esito
+            if esito is None or not (esito.trovate or esito.diverse):
+                gia = esito.gia_in_archivio if esito else 0
+                QMessageBox.information(
+                    self, titolo,
+                    t("widgets.relink.all_present", n=gia) if gia
+                    else t("widgets.relink.not_found", filename=self.filepath.name, folder=scelta))
+                return
+
+            coppie = self._confirm_relink(esito, titolo)
+            if not coppie:
+                return
+            applica(db_manager.conn, coppie)
+            self._update_relinked_cards(dict(coppie))
+            QMessageBox.information(self, titolo, t("widgets.relink.done", n=len(coppie)))
+
+        except Exception as e:
+            logger.error("Errore riassegnazione percorso: %s", e, exc_info=True)
+            QMessageBox.critical(self, titolo, t("widgets.relink.error", error=str(e)))
+
+    def _confirm_relink(self, esito, titolo):
+        """Riepilogo e conferma. Restituisce le coppie (id, percorso) da scrivere."""
+        solo_diverse = not esito.trovate
+        dettagli = [t("widgets.relink.from_to", old=esito.vecchia, new=esito.nuova)]
+        if esito.non_trovate:
+            dettagli.append(t("widgets.relink.left_missing", n=esito.non_trovate))
+        if esito.gia_in_archivio:
+            dettagli.append(t("widgets.relink.left_present", n=esito.gia_in_archivio))
+        dettagli.append(t("widgets.relink.only_path"))
+
+        box = QMessageBox(self)
+        apply_popup_style(box)
+        box.setIcon(QMessageBox.Icon.Question)
+        box.setWindowTitle(titolo)
+        box.setText(t("widgets.relink.confirm_diff", n=len(esito.diverse)) if solo_diverse
+                    else t("widgets.relink.confirm", n=len(esito.trovate)))
+        box.setInformativeText("\n\n".join(dettagli))
+        anche_diverse = None
+        if esito.diverse and not solo_diverse:
+            anche_diverse = QCheckBox(t("widgets.relink.include_diff", n=len(esito.diverse)))
+            box.setCheckBox(anche_diverse)
+        btn_si = box.addButton(t("widgets.relink.btn_update"), QMessageBox.ButtonRole.AcceptRole)
+        btn_no = box.addButton(t("widgets.relink.btn_cancel"), QMessageBox.ButtonRole.RejectRole)
+        # Un Invio distratto non deve cambiare niente
+        box.setDefaultButton(btn_no)
+        box.exec()
+        if box.clickedButton() is not btn_si:
+            return []
+        if solo_diverse:
+            return esito.diverse
+        if anche_diverse is not None and anche_diverse.isChecked():
+            return esito.trovate + esito.diverse
+        return esito.trovate
+
+    def _reload_after_relink(self, nuovo=None):
+        """Ricarica la miniatura, togliendo lo stile del cartello rosso."""
+        if nuovo:
+            self.filepath = Path(nuovo)
+            self.image_data['filepath'] = nuovo
+        self.thumbnail_label.setText("")
+        self.thumbnail_label.setStyleSheet("")
+        self._load_thumbnail()
+
+    def _update_relinked_cards(self, percorsi):
+        """Aggiorna le card a schermo. percorsi: {id immagine: nuovo percorso}"""
+        gallery = self._gallery
+        # Anche i risultati non ancora diventati card, durante il caricamento
+        for dati in getattr(gallery, 'current_results', None) or []:
+            if dati.get('id') in percorsi:
+                dati['filepath'] = percorsi[dati['id']]
+        for card in list(getattr(gallery, 'cards', None) or [self]):
+            nuovo = percorsi.get(card.image_id)
+            if nuovo:
+                card._reload_after_relink(nuovo)
+        # Il Processing Tab deve rifare il conteggio delle foto da elaborare
+        if hasattr(gallery, 'images_removed_from_db'):
+            gallery.images_removed_from_db.emit(len(percorsi))
 
     def _delete_from_database(self, items):
         """Elimina immagini selezionate dal database (non il file fisico)"""
