@@ -125,6 +125,7 @@
   "processing.log.mode_new_only": "Solo nuove immagini",
   "processing.log.mode_new_errors": "Nuove immagini + errori precedenti",
   "processing.log.mode_reprocess_all": "Riprocessa tutte le immagini",
+  "processing.log.other_path": "⚠️ {n} foto già in archivio con un altro percorso, non rielaborate. Se le hai spostate, usa \"Riassegna…\" in Gallery (tasto destro sulla foto).",
   "processing.log.start_error": "Errore avvio processing: {error}",
   "processing.log.log_file": "Log file: {path}",
   "processing.log.log_file_error": "Errore apertura log file: {error}",

@@ -226,6 +226,15 @@ class ProcessingWorker(QThread):
         for pool in pools:
             pool.shutdown(wait=False)
 
+    def _avvisa_altro_percorso(self, n):
+        """Segnala le foto già in archivio trovate in un'altra cartella.
+
+        Possono essere copie oppure foto spostate: OffGallery non lo può sapere e
+        non cambia il percorso da sola, dice all'utente come farlo.
+        """
+        if n:
+            self.log_message.emit(t("processing.log.other_path", n=n), "warning")
+
     def _wait_if_paused(self):
         """Attende se in pausa. Ritorna True se si può continuare, False se stoppato."""
         while self.is_paused and self.is_running:
@@ -504,6 +513,8 @@ class ProcessingWorker(QThread):
                 'total': len(all_images), 'processed': 0, 'success': 0,
                 'errors': 0, 'with_embedding': 0, 'with_tags': 0,
                 'skipped_existing': skipped_count,
+                # Già in archivio ma trovate in un'altra cartella (vedi _prep_image)
+                'altro_percorso': 0,
                 # Contatori per-modello
                 'clip': 0, 'dinov2': 0, 'aesthetic': 0, 'technical': 0,
                 'bioclip': 0, 'llm_tags': 0, 'llm_desc': 0, 'llm_title': 0,
@@ -753,6 +764,11 @@ class ProcessingWorker(QThread):
                         pre_llm_done.set()
                         return
                     ids = list(stats.get('processed_ids', []))
+                    # Solo foto già in archivio con un altro percorso: senza ID i
+                    # plugin lavorerebbero su tutto l'archivio
+                    if not ids and stats['altro_percorso']:
+                        pre_llm_done.set()
+                        return
 
                     # Fase A: plugin indipendenti da BioCLIP (partono subito)
                     if _plugins_no_bioclip:
@@ -873,6 +889,8 @@ class ProcessingWorker(QThread):
             self.log_message.emit("PROCESSING COMPLETATO", "info")
             self.log_message.emit(f"Totali: {stats['total']}  |  Nuove: {stats['processed']}  |  Già indicizzate: {stats['skipped_existing']}  |  Errori: {stats['errors']}", "info")
             self.log_message.emit(f"Tempo totale: {total_time // 60:02.0f}:{total_time % 60:02.0f}", "info")
+
+            self._avvisa_altro_percorso(stats['altro_percorso'])
 
             # Conteggi per-modello (solo modelli che hanno lavorato)
             model_parts = []
@@ -1144,6 +1162,9 @@ class ProcessingWorker(QThread):
             # Deve esistere anche quando l'immagine è già nel DB e viene saltata:
             # in quel ramo nessuno assegna image_id, e il return finale lo legge
             image_id  = None
+            # Stesso contenuto già in archivio con un altro percorso (solo "nuove"):
+            # copia o foto spostata, lo sa solo l'utente
+            altro_percorso = False
             with self._db_lock:
                 # image_exists va chiamata dentro il lock: evita race condition
                 # tra check e INSERT (snapshot WAL vecchio su cursore thread-local)
@@ -1168,7 +1189,9 @@ class ProcessingWorker(QThread):
                         image_id = _row[0]
                     self.log_message.emit(f"🔄 DB aggiornato (reprocess): {fname}", "debug")
                 elif image_exists:
-                    self.log_message.emit(f"⏭️ Già nel DB, saltato: {fname}", "debug")
+                    altro_percorso = True
+                    self.log_message.emit(
+                        f"⏭️ Già in archivio con un altro percorso, saltato: {image_path}", "debug")
                 else:
                     image_id = db_manager.insert_image(image_data)
                     is_new = True
@@ -1188,6 +1211,19 @@ class ProcessingWorker(QThread):
 
             # Libera bytes in RAM (il file temporaneo viene pulito nel finally)
             _file_bytes = None
+
+            # Foto già in archivio con un altro percorso: né analisi né modifiche.
+            # Passa comunque nelle code, perché le barre arrivino in fondo, ma senza
+            # miniatura: ogni modello la salta da sé.
+            if altro_percorso:
+                return {
+                    'image_path':     image_path,
+                    'thumbnail':      None,
+                    'thumbnail_disk': None,
+                    'image_data':     image_data,
+                    'is_new':         False,
+                    'altro_percorso': True,
+                }
 
             # Salva thumbnail cache gallery (per UI) — il thumbnail PIL
             # resta in RAM nel prep_cache per i thread modello (no disco)
@@ -2164,7 +2200,11 @@ class ProcessingWorker(QThread):
                 prep_cache[str(image_path)] = prep
                 with self._stats_lock:
                     stats['success'] += 1
-                    stats['processed'] += 1
+                    if prep.get('altro_percorso'):
+                        stats['altro_percorso'] += 1
+                        stats['skipped_existing'] += 1
+                    else:
+                        stats['processed'] += 1
                     if prep.get('image_id'):
                         stats['processed_ids'].append(prep['image_id'])
 
@@ -4512,5 +4552,8 @@ class ProcessingTab(QWidget):
         # Lancia plugin post-import se abilitati (start_btn rimane disabilitato
         # finché tutti i plugin non hanno terminato)
         processed_ids = stats.get('processed_ids', [])
-        self._launch_post_import_plugins(processed_ids=processed_ids)
+        # Senza ID i plugin lavorerebbero su tutto l'archivio: se le foto erano solo
+        # già in archivio con un altro percorso, non c'è niente da far fare
+        if processed_ids or not stats.get('altro_percorso'):
+            self._launch_post_import_plugins(processed_ids=processed_ids)
     
