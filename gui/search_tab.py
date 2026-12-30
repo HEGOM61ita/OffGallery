@@ -19,7 +19,7 @@ from PyQt6.QtWidgets import (
     QDoubleSpinBox, QSpinBox, QComboBox, QDateEdit,
     QRadioButton, QButtonGroup, QFrame, QSlider, QScrollArea,
     QMessageBox, QInputDialog, QDialog, QListWidget, QDialogButtonBox,
-    QListWidgetItem
+    QListWidgetItem, QProgressDialog
 )
 from PyQt6.QtCore import Qt, pyqtSignal, QDate, QCoreApplication, QThread
 
@@ -1995,6 +1995,79 @@ class SearchTab(QWidget):
     # Fine ricerche salvate
     # ------------------------------------------------------------------
 
+    def check_archive(self):
+        """Cerca in tutto l'archivio le foto che non sono più sul disco.
+
+        Parte solo su richiesta e non modifica nulla: mostra quante sono e perché
+        mancano, poi porta in Gallery quelle scelte dall'utente, che da lì può
+        riassegnarle o eliminarle dal database.
+        """
+        from gui.archive_check_dialog import ArchiveCheckDialog, ArchiveCheckWorker, _numero
+        from gui.gallery_widgets import apply_popup_style
+        from utils.path_relink import leggi_schede
+
+        titolo = t("search.archive.title")
+        try:
+            db_manager = getattr(self.window(), 'db_manager', None)
+            if not db_manager:
+                logger.warning("Verifica archivio non possibile: archivio non disponibile")
+                return
+            schede = leggi_schede(db_manager.conn)
+            if not schede:
+                QMessageBox.information(self, titolo, t("search.archive.empty"))
+                return
+
+            attesa = QProgressDialog(
+                t("search.archive.running"), t("search.archive.btn_cancel"), 0, len(schede), self)
+            apply_popup_style(attesa)
+            attesa.setWindowTitle(titolo)
+            attesa.setMinimumWidth(380)
+            attesa.setWindowModality(Qt.WindowModality.ApplicationModal)
+            attesa.setMinimumDuration(0)
+            # La chiude la fine del controllo, non la barra arrivata in fondo
+            attesa.setAutoClose(False)
+            attesa.setAutoReset(False)
+            attesa.setValue(0)
+            verifica = ArchiveCheckWorker(schede, self)
+            verifica.avanzamento.connect(attesa.setValue)
+            verifica.finished.connect(attesa.accept)
+            attesa.canceled.connect(verifica.annulla)
+            # Se si annulla mentre un disco di rete non risponde, il thread finisce
+            # più tardi: fino ad allora non se ne avvia un altro
+            self.check_archive_btn.setEnabled(False)
+            verifica.finished.connect(lambda: self.check_archive_btn.setEnabled(True))
+            verifica.start()
+            attesa.exec()
+            if attesa.wasCanceled():
+                return
+            verifica.wait()
+            if verifica.errore:
+                raise verifica.errore
+            esito = verifica.esito
+
+            if not esito.mancanti and not esito.non_verificabili:
+                QMessageBox.information(
+                    self, titolo, t("search.archive.all_present", total=_numero(esito.totale)))
+                return
+            finestra = ArchiveCheckDialog(esito, self)
+            if finestra.exec() != QDialog.DialogCode.Accepted:
+                return
+
+            ids = finestra.ids_da_mostrare()
+            risultati, _ = ImageRetrieval(db_manager, None, self.config).search(
+                "", filters_sql=f"id IN ({','.join(str(int(i)) for i in ids)})", max_results=len(ids))
+            # Nell'ordine della verifica (caso, poi cartella) e senza punteggio di
+            # ricerca, che qui non c'è
+            posizione = {id_: n for n, id_ in enumerate(ids)}
+            risultati.sort(key=lambda r: posizione[r['id']])
+            for r in risultati:
+                r.pop('final_score', None)
+            self.results_label.setText("")
+            self.search_executed.emit(risultati)
+        except Exception as e:
+            logger.error("Errore verifica archivio: %s", e, exc_info=True)
+            QMessageBox.critical(self, titolo, t("search.archive.error", error=str(e)))
+
     def create_action_buttons(self):
         """Bottoni azione"""
         widget = QWidget()
@@ -2004,7 +2077,18 @@ class SearchTab(QWidget):
         self.search_btn = QPushButton(t("search.btn.search"))
         self.search_btn.clicked.connect(self.execute_search)
         self.search_btn.setStyleSheet("font-weight: bold; padding: 8px; background-color: #2e7d32;")
-        layout.addWidget(self.search_btn)
+
+        # Accanto a Cerca: anche questo porta i risultati in Gallery
+        self.check_archive_btn = QPushButton(t("search.btn.check_archive"))
+        self.check_archive_btn.setToolTip(t("search.tooltip.check_archive"))
+        self.check_archive_btn.setStyleSheet("padding: 8px;")
+        self.check_archive_btn.clicked.connect(self.check_archive)
+
+        riga_cerca = QHBoxLayout()
+        riga_cerca.setSpacing(5)
+        riga_cerca.addWidget(self.search_btn, 1)
+        riga_cerca.addWidget(self.check_archive_btn)
+        layout.addLayout(riga_cerca)
 
         self.clear_btn = QPushButton(t("search.btn.reset"))
         self.clear_btn.clicked.connect(self.clear_filters)
