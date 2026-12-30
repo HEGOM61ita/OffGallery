@@ -380,10 +380,12 @@
     <li class="sub"><a href="#cerca-tag">Ricerca per Tag</a></li>
     <li class="sub"><a href="#cerca-filtri">Filtri Avanzati</a></li>
     <li class="sub"><a href="#cerca-salvate">Ricerche Salvate</a></li>
+    <li class="sub"><a href="#cerca-verifica">Verifica Archivio</a></li>
     <li><a href="#galleria">Tab Gallery</a></li>
     <li class="sub"><a href="#gall-badge">Badge e Indicatori</a></li>
     <li class="sub"><a href="#gall-ordinamento">Ordinamento</a></li>
     <li class="sub"><a href="#gall-menu">Menu Contestuale</a></li>
+    <li class="sub"><a href="#gall-riassegna">Foto Spostate o Mancanti</a></li>
     <li><a href="#statistiche">Tab Statistiche</a></li>
     <li><a href="#esportazione">Tab Export</a></li>
     <li class="sub"><a href="#export-xmp">Export XMP</a></li>
@@ -575,6 +577,14 @@
     </tr>
   </tbody>
 </table>
+
+<div class="callout note">
+  <span class="icon">ℹ️</span>
+  <div class="body">
+    <strong>Foto già in archivio con un altro percorso</strong>
+    <p>OffGallery riconosce una foto dal suo contenuto, non dal nome o dalla cartella. Se ne trova una che è già in archivio con un altro percorso, non la rielabora e non cambia nulla, in tutte e tre le modalità: può essere una copia oppure una foto spostata, e questo lo sai solo tu. Alla fine il log dice quante sono. Se le hai spostate, aggiorna il percorso con <em>Riassegna…</em>: vedi <a href="#gall-riassegna">§ 6.4</a>. Così elaborare una cartella di backup non sposta l'archivio sulle copie.</p>
+  </div>
+</div>
 
 <h2 id="elab-ai">4.3 Opzioni AI (Generazione LLM)</h2>
 
@@ -890,6 +900,36 @@
 
 <p>Le ricerche vengono salvate in <code>database/saved_searches.json</code>.</p>
 
+<h2 id="cerca-verifica">5.5 Verifica Archivio</h2>
+
+<p>Il pulsante <strong>Verifica archivio…</strong>, accanto a <strong>CERCA</strong>, controlla quali foto dell'archivio non si trovano più sul disco. Guarda l'archivio intero, senza tener conto dei filtri impostati, e non modifica nulla.</p>
+
+<p>Al termine un riepilogo mostra quante foto sono state controllate e quante non sono state trovate, divise per causa probabile:</p>
+
+<table>
+  <thead><tr><th>Avviso</th><th>Causa probabile</th></tr></thead>
+  <tbody>
+    <tr><td><strong>NO FILE</strong></td><td>File eliminato, spostato o rinominato: la cartella c'è, la foto no</td></tr>
+    <tr><td><strong>NO PATH</strong></td><td>Cartella eliminata, spostata o rinominata: il disco c'è, la cartella no</td></tr>
+    <tr><td><strong>NO DISK</strong></td><td>Disco scollegato o con lettera di unità diversa</td></tr>
+  </tbody>
+</table>
+
+<ol class="steps">
+  <li><p>Spunta i gruppi che ti interessano. All'inizio è spuntato solo NO FILE.</p></li>
+  <li><p>Premi <strong>Mostra in Gallery</strong>: vedi solo quelle foto, al massimo 1.000 per volta.</p></li>
+  <li><p>Se le foto esistono ancora altrove, usa <strong>Riassegna…</strong> (<a href="#gall-riassegna">§ 6.4</a>).</p></li>
+  <li><p>Se le hai cancellate davvero, selezionale una per una oppure con <strong>Tutti</strong>, poi click destro → <strong>Elimina dal database</strong>. Viene tolta solo la scheda dall'archivio: nessun file viene cancellato dal disco.</p></li>
+</ol>
+
+<div class="callout warning">
+  <span class="icon">⚠️</span>
+  <div class="body">
+    <strong>Prima di eliminare, controlla i dischi</strong>
+    <p>Le foto NO PATH e NO DISK spesso esistono ancora: basta ricollegare il disco o riassegnare il percorso. Eliminandole dal database perdi tag, stelle e analisi salvati solo in OffGallery.</p>
+  </div>
+</div>
+
 <hr>
 
 <!-- ===== TAB GALLERIA ===== -->
@@ -947,6 +987,7 @@
 <table>
   <thead><tr><th>Azione</th><th>Descrizione</th></tr></thead>
   <tbody>
+    <tr><td><strong>Riassegna…</strong></td><td>Appare in cima al menu solo sulle foto con l'avviso NO FILE, NO PATH o NO DISK. Indica a OffGallery dove si trovano ora le foto: vedi <a href="#gall-riassegna">§ 6.4</a></td></tr>
     <tr><td><strong>Apri in editor esterno</strong></td><td>Apre il file originale in Lightroom, Capture One, o altro editor configurato</td></tr>
     <tr><td><strong>Mostra in Esplora Risorse</strong></td><td>Apre la cartella contenente il file originale</td></tr>
     <tr><td><strong>Trova immagini simili</strong></td><td>Avvia una ricerca per similarità visiva (DINOv2) usando questa immagine come query. La <em>Soglia di similarità</em> stabilisce quanto due immagini debbano somigliarsi per essere considerate affini: valori bassi restituiscono molti risultati, anche poco pertinenti; valori alti ne restituiscono pochi ma più mirati. Valore consigliato: 0,30–0,40. Il valore predefinito si imposta in Configurazione → DINOv2 e non influisce su tag, descrizioni o elaborazione</td></tr>
@@ -965,6 +1006,27 @@
   <div class="body">
     <strong>Azioni plugin nel menu contestuale</strong>
     <p>Le voci relative ai plugin appaiono nel menu contestuale solo se il plugin corrispondente è installato. Le azioni si applicano all'immagine selezionata. Per elaborare più immagini in batch, usa il tab Processing.</p>
+  </div>
+</div>
+
+<h2 id="gall-riassegna">6.4 Foto Spostate o Mancanti: Riassegna…</h2>
+
+<p>Se una foto dell'archivio non è più al suo posto, la Gallery mostra <strong>NO FILE</strong>, <strong>NO PATH</strong> o <strong>NO DISK</strong> (il significato è in <a href="#cerca-verifica">§ 5.5</a>). OffGallery non cambia i percorsi di sua iniziativa: sei tu a dire dove sono finite le foto.</p>
+
+<ol class="steps">
+  <li><p>Click destro su <strong>una</strong> delle foto mancanti e scegli <strong>Riassegna…</strong></p></li>
+  <li><p>Indica la cartella o il disco dove si trova ora. Vanno bene la cartella della foto, una più in alto o il disco intero.</p></li>
+  <li><p>OffGallery cerca nella nuova posizione anche le altre foto mancanti della stessa cartella, sottocartelle comprese, o dello stesso disco. Poi mostra il vecchio percorso, il nuovo e quante foto ha trovato.</p></li>
+  <li><p>Premi <strong>Aggiorna il percorso</strong> per confermare, oppure <strong>Annulla</strong>: senza conferma non cambia nulla.</p></li>
+</ol>
+
+<p>Cambia solo il percorso nell'archivio: file, tag, stelle e analisi non vengono toccati e non serve rielaborare. Le foto con lo stesso nome ma di dimensione diversa sono contate a parte e si aggiornano solo se lo chiedi.</p>
+
+<div class="callout tip">
+  <span class="icon">💡</span>
+  <div class="body">
+    <strong>Passaggio a un disco nuovo</strong>
+    <p>Copia le foto sul disco nuovo mantenendo la stessa struttura di cartelle, poi <em>scollega il disco vecchio</em> e usa <em>Riassegna…</em> su una sola foto. Finché il vecchio disco è collegato le foto risultano al loro posto e la voce non appare.</p>
   </div>
 </div>
 
@@ -1777,6 +1839,21 @@ Destinazione (es. E:\Backup):
 <h3>Come aggiorno OffGallery?</h3>
 <p>Scarica il nuovo ZIP da GitHub ed estrai sovrascrivendo la cartella esistente. I tuoi dati (<code>database/</code>, <code>INPUT/</code>, <code>cache/</code>) non sono inclusi nello ZIP e restano intatti. Se hai installato con <code>git clone</code>, basta eseguire <code>git pull</code> dalla cartella di OffGallery.</p>
 
+<h3>Ho rinominato o spostato una cartella: devo rielaborare tutto?</h3>
+<p>No. Le foto di quella cartella mostrano NO PATH. Click destro su una di esse, <strong>Riassegna…</strong>, e indica la nuova posizione: si aggiornano tutte insieme, con tag, stelle e analisi intatti. Vedi <a href="#gall-riassegna">§ 6.4</a>.</p>
+
+<h3>Ho cambiato disco o lettera di unità: come aggiorno l'archivio?</h3>
+<p>Allo stesso modo, da una sola foto con l'avviso NO DISK. Se hai copiato le foto su un disco nuovo, scollega prima quello vecchio.</p>
+
+<h3>Ho cancellato delle foto dal disco: come le tolgo dall'archivio?</h3>
+<p>Nel tab Ricerca premi <strong>Verifica archivio…</strong>, lascia spuntato NO FILE (se hai cancellato cartelle intere, spunta anche NO PATH) e premi <strong>Mostra in Gallery</strong>. Lì le selezioni e scegli click destro → <strong>Elimina dal database</strong>. Vedi <a href="#cerca-verifica">§ 5.5</a>.</p>
+
+<h3>Che cosa copio per avere un backup dell'archivio di OffGallery?</h3>
+<p>Chiudi OffGallery e copia l'intera cartella <code>database/</code>, che contiene archivio, ricerche salvate e preset di esportazione, più il file <code>config_new.yaml</code> con le impostazioni. Le foto non sono nell'archivio: vanno salvate a parte, con il programma di backup che usi di solito.</p>
+
+<h3>OffGallery riconosce i volti?</h3>
+<p>No. Il riconoscimento dei volti è fra le cose da studiare per il futuro, senza una data.</p>
+
 <h3>Posso usare un modello o backend LLM diverso?</h3>
 <p>Sì. In Configurazione puoi selezionare un backend diverso (Ollama o LM Studio) e cambiare il modello. Modelli testati con Ollama: <code>qwen3-vl:8b-instruct-q4_K_M</code> (consigliato), <code>qwen3-vl:4b-instruct-q4_K_M</code>, <code>llava:7b</code>, <code>minicpm-v</code>. Con LM Studio: <code>qwen3-VL</code> (consigliato). Risultati migliori con modelli vision multimodali.</p>
 
@@ -1834,6 +1911,16 @@ Destinazione (es. E:\Backup):
       <td>Import XMP non importa alcuni tag</td>
       <td>Tag con prefisso <code>AI|Taxonomy|</code> o <code>GeOFF|</code> vengono filtrati intenzionalmente</td>
       <td>È il comportamento corretto. Questi tag sono gestiti internamente da OffGallery.</td>
+    </tr>
+    <tr>
+      <td>La Gallery mostra NO FILE, NO PATH o NO DISK</td>
+      <td>File, cartella o disco non sono più dove erano al momento dell'elaborazione</td>
+      <td>Ricollega il disco, oppure click destro sulla foto → <strong>Riassegna…</strong> (<a href="#gall-riassegna">§ 6.4</a>)</td>
+    </tr>
+    <tr>
+      <td>Il log segnala foto "già in archivio con un altro percorso"</td>
+      <td>Le stesse foto sono già catalogate da un'altra cartella: sono copie, oppure le hai spostate</td>
+      <td>Se sono copie non serve fare nulla. Se le hai spostate, usa <strong>Riassegna…</strong> su una foto della vecchia cartella</td>
     </tr>
     <tr>
       <td>Conda non trovato all'avvio (macOS)</td>

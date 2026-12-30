@@ -207,10 +207,12 @@
     <li class="sub"><a href="#search-tag">Tag Search</a></li>
     <li class="sub"><a href="#search-filters">Advanced Filters</a></li>
     <li class="sub"><a href="#search-saved">Saved Searches</a></li>
+    <li class="sub"><a href="#search-check">Check Archive</a></li>
     <li><a href="#gallery">Gallery Tab</a></li>
     <li class="sub"><a href="#gall-badges">Badges & Indicators</a></li>
     <li class="sub"><a href="#gall-sorting">Sorting</a></li>
     <li class="sub"><a href="#gall-menu">Context Menu</a></li>
+    <li class="sub"><a href="#gall-reassign">Moved or Missing Photos</a></li>
     <li><a href="#statistics">Statistics Tab</a></li>
     <li><a href="#export">Export Tab</a></li>
     <li class="sub"><a href="#export-xmp">XMP Export</a></li>
@@ -402,6 +404,14 @@
     </tr>
   </tbody>
 </table>
+
+<div class="callout note">
+  <span class="icon">ℹ️</span>
+  <div class="body">
+    <strong>Photos already in the archive at another path</strong>
+    <p>OffGallery recognises a photo by its content, not by its name or folder. If it finds one that is already in the archive at another path, it does not reprocess it and changes nothing, in all three modes: it may be a copy or a photo you moved, and only you know which. At the end the log says how many there are. If you moved them, update the path with <em>Reassign…</em>: see <a href="#gall-reassign">§ 6.4</a>. This way, processing a backup folder does not move the archive over to the copies.</p>
+  </div>
+</div>
 
 <h2 id="proc-ai">4.3 AI Options (LLM Generation)</h2>
 
@@ -717,6 +727,36 @@
 
 <p>Searches are saved in <code>database/saved_searches.json</code>.</p>
 
+<h2 id="search-check">5.5 Check Archive</h2>
+
+<p>The <strong>Check archive…</strong> button, next to <strong>SEARCH</strong>, finds the photos in the archive that are no longer on disk. It looks at the whole archive, ignores the current filters and changes nothing.</p>
+
+<p>When it finishes, a summary shows how many photos were checked and how many were not found, grouped by likely cause:</p>
+
+<table>
+  <thead><tr><th>Label</th><th>Likely cause</th></tr></thead>
+  <tbody>
+    <tr><td><strong>NO FILE</strong></td><td>File deleted, moved or renamed: the folder is there, the photo is not</td></tr>
+    <tr><td><strong>NO PATH</strong></td><td>Folder deleted, moved or renamed: the drive is there, the folder is not</td></tr>
+    <tr><td><strong>NO DISK</strong></td><td>Drive disconnected or drive letter changed</td></tr>
+  </tbody>
+</table>
+
+<ol class="steps">
+  <li><p>Tick the groups you want. Only NO FILE is ticked at first.</p></li>
+  <li><p>Press <strong>Show in Gallery</strong>: you see only those photos, at most 1,000 at a time.</p></li>
+  <li><p>If the photos still exist somewhere else, use <strong>Reassign…</strong> (<a href="#gall-reassign">§ 6.4</a>).</p></li>
+  <li><p>If you really deleted them, select them one by one or with <strong>All</strong>, then right-click → <strong>Remove from database</strong>. Only the record leaves the archive: no file is deleted from the disk.</p></li>
+</ol>
+
+<div class="callout warning">
+  <span class="icon">⚠️</span>
+  <div class="body">
+    <strong>Before removing, check your drives</strong>
+    <p>NO PATH and NO DISK photos often still exist: plugging the drive back in or reassigning the path is enough. If you remove them from the database, you lose the tags, stars and analysis stored only in OffGallery.</p>
+  </div>
+</div>
+
 <hr>
 
 <!-- ===== GALLERY TAB ===== -->
@@ -773,6 +813,7 @@
 <table>
   <thead><tr><th>Action</th><th>Description</th></tr></thead>
   <tbody>
+    <tr><td><strong>Reassign…</strong></td><td>Appears at the top of the menu only on photos labelled NO FILE, NO PATH or NO DISK. Tells OffGallery where the photos are now: see <a href="#gall-reassign">§ 6.4</a></td></tr>
     <tr><td><strong>Open in external editor</strong></td><td>Opens the original file in Lightroom, Capture One, or another configured editor</td></tr>
     <tr><td><strong>Show in file manager</strong></td><td>Opens the folder containing the original file</td></tr>
     <tr><td><strong>Find similar images</strong></td><td>Starts a visual similarity search (DINOv2) using this image as the query. The <em>Similarity threshold</em> sets how alike two images must be to count as related: low values return many results, including loose matches; high values return fewer but tighter ones. Recommended: 0.30–0.40. The default is set in Configuration → DINOv2 and does not affect tags, descriptions or processing</td></tr>
@@ -791,6 +832,27 @@
   <div class="body">
     <strong>Plugin actions in the context menu</strong>
     <p>Plugin entries appear in the context menu only when the corresponding plugin is installed. Actions apply to the selected image. To process multiple images in batch, use the Processing tab.</p>
+  </div>
+</div>
+
+<h2 id="gall-reassign">6.4 Moved or Missing Photos: Reassign…</h2>
+
+<p>When a photo in the archive is no longer where it was, the Gallery shows <strong>NO FILE</strong>, <strong>NO PATH</strong> or <strong>NO DISK</strong> (explained in <a href="#search-check">§ 5.5</a>). OffGallery never changes paths on its own: you tell it where the photos went.</p>
+
+<ol class="steps">
+  <li><p>Right-click <strong>one</strong> of the missing photos and choose <strong>Reassign…</strong></p></li>
+  <li><p>Pick the folder or drive where it is now. The photo's own folder, one higher up or the whole drive all work.</p></li>
+  <li><p>OffGallery also looks in the new location for the other missing photos of the same folder, subfolders included, or of the same drive. Then it shows the old path, the new one and how many photos it found.</p></li>
+  <li><p>Press <strong>Update the path</strong> to confirm, or <strong>Cancel</strong>: nothing changes until you confirm.</p></li>
+</ol>
+
+<p>Only the path in the archive changes: files, tags, stars and analysis are not touched, and there is nothing to reprocess. Photos with the same name but a different size are counted separately and updated only if you ask for it.</p>
+
+<div class="callout tip">
+  <span class="icon">💡</span>
+  <div class="body">
+    <strong>Moving to a new drive</strong>
+    <p>Copy the photos to the new drive with the same folder structure, then <em>unplug the old drive</em> and use <em>Reassign…</em> on a single photo. While the old drive is connected the photos are still in place, so the entry does not appear.</p>
   </div>
 </div>
 
@@ -1603,6 +1665,21 @@ Destination (e.g. E:\Backup):
 <h3>How do I update OffGallery?</h3>
 <p>Download the new ZIP from GitHub and extract it over the existing folder. Your data (<code>database/</code>, <code>INPUT/</code>, <code>cache/</code>) is not included in the ZIP and remains untouched. If you installed with <code>git clone</code>, just run <code>git pull</code> from the OffGallery folder.</p>
 
+<h3>I renamed or moved a folder: do I have to reprocess everything?</h3>
+<p>No. The photos in that folder show NO PATH. Right-click one of them, choose <strong>Reassign…</strong> and pick the new location: they are all updated together, with tags, stars and analysis intact. See <a href="#gall-reassign">§ 6.4</a>.</p>
+
+<h3>I changed drive or drive letter: how do I update the archive?</h3>
+<p>The same way, from a single photo labelled NO DISK. If you copied the photos to a new drive, unplug the old one first.</p>
+
+<h3>I deleted photos from the disk: how do I take them out of the archive?</h3>
+<p>In the Search tab press <strong>Check archive…</strong>, leave NO FILE ticked (if you deleted whole folders, tick NO PATH too) and press <strong>Show in Gallery</strong>. Select them there and right-click → <strong>Remove from database</strong>. See <a href="#search-check">§ 5.5</a>.</p>
+
+<h3>What do I copy to back up the OffGallery archive?</h3>
+<p>Close OffGallery and copy the whole <code>database/</code> folder, which holds the archive, saved searches and export presets, plus the <code>config_new.yaml</code> file with your settings. The photos are not in the archive: back them up separately, with the backup program you normally use.</p>
+
+<h3>Does OffGallery recognise faces?</h3>
+<p>No. Face recognition is one of the things to study for the future, with no date set.</p>
+
 <h3>Can I use a different LLM model or backend?</h3>
 <p>Yes. In Configuration you can select a different backend (Ollama or LM Studio) and change the model. Tested with Ollama: <code>qwen3-vl:8b-instruct-q4_K_M</code> (recommended), <code>qwen3-vl:4b-instruct-q4_K_M</code>, <code>llava:7b</code>, <code>minicpm-v</code>. With LM Studio: <code>qwen3-VL</code> (recommended). Best results with multimodal vision models.</p>
 
@@ -1660,6 +1737,16 @@ Destination (e.g. E:\Backup):
       <td>XMP import does not import some tags</td>
       <td>Tags with prefix <code>AI|Taxonomy|</code> or <code>GeOFF|</code> are intentionally filtered</td>
       <td>This is correct behaviour. These tags are managed internally by OffGallery.</td>
+    </tr>
+    <tr>
+      <td>Gallery shows NO FILE, NO PATH or NO DISK</td>
+      <td>The file, folder or drive is no longer where it was when the photo was processed</td>
+      <td>Plug the drive back in, or right-click the photo → <strong>Reassign…</strong> (<a href="#gall-reassign">§ 6.4</a>)</td>
+    </tr>
+    <tr>
+      <td>The log reports photos "already in the archive at another path"</td>
+      <td>The same photos are already catalogued from another folder: they are copies, or you moved them</td>
+      <td>If they are copies there is nothing to do. If you moved them, use <strong>Reassign…</strong> on a photo from the old folder</td>
     </tr>
     <tr>
       <td>Conda not found on launch (macOS)</td>
