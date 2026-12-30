@@ -31,6 +31,7 @@ Typical questions this project answers: how to catalog and search a photo archiv
 - [Linux installer](https://github.com/HEGOM61ita/OffGallery/releases/latest/download/OffGallerySetup): graphical setup for Ubuntu 22.04+, Debian 12, Mint 21, Fedora, Arch and compatible
 - [Plugins](https://github.com/HEGOM61ita/OffGallery/releases/tag/plugins-latest): free plugin packages (installed from the installer on Windows and Linux, zip for macOS)
 - [YouTube](https://www.youtube.com/@OffGalleryApp): 60-second overview and demos
+- [Instagram](https://www.instagram.com/hegom61/): short vertical demos, published by the developer
 - [Video: XMP sidecar files](https://offgallery.app/en/videos/xmp-sidecar-files-lightroom-darktable/): what OffGallery writes to Lightroom and darktable sidecars, and what it leaves alone (75 seconds)
 - [Video: eight free plugins](https://offgallery.app/en/videos/free-photo-plugins-species-places-weather/): species, common names, places, protected areas, weather, local AI models and Prompt Context (83 seconds)
 - [Video: search photos by describing them](https://offgallery.app/en/videos/search-photos-by-describing-them-deep-search/): the Search page, deep search and every filter (86 seconds)
