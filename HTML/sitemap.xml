@@ -5,7 +5,7 @@
 
   <url>
     <loc>https://offgallery.app/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/"/>
@@ -15,7 +15,7 @@
 
   <url>
     <loc>https://offgallery.app/en/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/"/>
@@ -25,7 +25,7 @@
 
   <url>
     <loc>https://offgallery.app/features.html</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/features.html"/>
@@ -35,7 +35,7 @@
 
   <url>
     <loc>https://offgallery.app/en/features.html</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/features.html"/>
@@ -45,7 +45,7 @@
 
   <url>
     <loc>https://offgallery.app/credits.html</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/credits.html"/>
@@ -55,7 +55,7 @@
 
   <url>
     <loc>https://offgallery.app/en/credits.html</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/credits.html"/>
@@ -65,7 +65,7 @@
 
   <url>
     <loc>https://offgallery.app/USER_MANUAL_IT.html</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/USER_MANUAL_IT.html"/>
@@ -75,7 +75,7 @@
 
   <url>
     <loc>https://offgallery.app/USER_MANUAL_EN.html</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/USER_MANUAL_IT.html"/>
@@ -85,7 +85,7 @@
 
   <url>
     <loc>https://offgallery.app/guida/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/guida/"/>
@@ -95,7 +95,7 @@
 
   <url>
     <loc>https://offgallery.app/en/guide/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/guida/"/>
@@ -105,7 +105,7 @@
 
   <url>
     <loc>https://offgallery.app/blog/</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/blog/"/>
@@ -327,14 +327,14 @@
   <!-- video -->
   <url>
     <loc>https://offgallery.app/video/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/"/>
   </url>
   <url>
     <loc>https://offgallery.app/en/videos/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/"/>
