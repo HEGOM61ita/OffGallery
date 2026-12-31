@@ -1257,7 +1257,7 @@ Destinazione (es. E:\Backup):
   <tbody>
     <tr><td><strong>Tabella modelli</strong></td><td>Ogni riga mostra modello, stima VRAM (~GB) e selettore GPU/CPU</td></tr>
     <tr><td><strong>Barra budget VRAM</strong></td><td>Mostra in tempo reale la VRAM totale utilizzata (modelli + LLM) rispetto alla VRAM disponibile. Colore: verde (&le;80%), ambra (&le;95%), rosso (&gt;95%)</td></tr>
-    <tr><td><strong>Riga LLM</strong></td><td>Mostra la VRAM occupata dal modello LLM (Ollama/LM Studio), rilevata automaticamente o stimata dal nome del modello</td></tr>
+    <tr><td><strong>Riga LLM</strong></td><td>Mostra la VRAM occupata dal modello LLM (Ollama/LM Studio), letta da Ollama quando il modello è caricato, altrimenti stimata dal peso del modello o dal suo nome. Il valore comprende un margine per il contesto e per l'analisi delle immagini: qwen3-vl:8b, per esempio, risulta circa 7 GB. Se è 0, il modello sta girando in RAM</td></tr>
     <tr><td><strong>Auto-ottimizza</strong></td><td>Calcola la distribuzione ottimale GPU/CPU in base all'hardware rilevato, al budget VRAM e alla VRAM del LLM</td></tr>
   </tbody>
 </table>

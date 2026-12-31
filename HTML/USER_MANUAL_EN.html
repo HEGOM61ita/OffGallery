@@ -1083,7 +1083,7 @@ Destination (e.g. E:\Backup):
   <tbody>
     <tr><td><strong>Model table</strong></td><td>Each row shows the model, estimated VRAM (~GB), and GPU/CPU selector</td></tr>
     <tr><td><strong>VRAM budget bar</strong></td><td>Shows real-time total VRAM usage (models + LLM) vs available VRAM. Colour: green (&le;80%), amber (&le;95%), red (&gt;95%)</td></tr>
-    <tr><td><strong>LLM row</strong></td><td>Shows VRAM used by the LLM model (Ollama/LM Studio), auto-detected or estimated from model name</td></tr>
+    <tr><td><strong>LLM row</strong></td><td>Shows VRAM used by the LLM model (Ollama/LM Studio), read from Ollama when the model is loaded, otherwise estimated from the model's size or name. The value includes a margin for context and image analysis: qwen3-vl:8b, for example, shows about 7 GB. If it is 0, the model is running in RAM</td></tr>
     <tr><td><strong>Auto-optimize</strong></td><td>Calculates optimal GPU/CPU distribution based on detected hardware, VRAM budget and LLM VRAM</td></tr>
   </tbody>
 </table>
