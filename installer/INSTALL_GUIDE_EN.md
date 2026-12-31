@@ -80,7 +80,7 @@ Open **Terminal** (Cmd+Space, type "Terminal", Return), paste this command and p
 cd ~ && { [ -f OffGallery-main/installer/install_offgallery_mac_en.sh ] || { curl -fL https://github.com/HEGOM61ita/OffGallery/archive/refs/heads/main.tar.gz -o offgallery.tgz && tar xzf offgallery.tgz; }; } && bash OffGallery-main/installer/install_offgallery_mac_en.sh
 ```
 
-The command downloads the official code from GitHub into your home folder (`~/OffGallery-main`) and starts the wizard. Answer **y** to start; to "Install Ollama?" answer **y** only if you want automatic tags and have 16 GB of memory. The installer downloads the same model the app uses by default (`qwen3-vl:8b-instruct-q4_K_M`).
+The command downloads the official code from GitHub into your home folder (`~/OffGallery-main`) and starts the wizard. Answer **y** to start; to "Install Ollama?" answer **y** only if you want automatic tags and have an 8 GB graphics card, or 16 GB of RAM. The installer downloads the same model the app uses by default (`qwen3-vl:8b-instruct-q4_K_M`).
 
 > **Don't move or delete `~/OffGallery-main`**: the app lives there.
 >

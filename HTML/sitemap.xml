@@ -5,7 +5,7 @@
 
   <url>
     <loc>https://offgallery.app/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/"/>
@@ -15,7 +15,7 @@
 
   <url>
     <loc>https://offgallery.app/en/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/"/>
@@ -25,7 +25,7 @@
 
   <url>
     <loc>https://offgallery.app/features.html</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/features.html"/>
@@ -35,7 +35,7 @@
 
   <url>
     <loc>https://offgallery.app/en/features.html</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/features.html"/>
@@ -85,7 +85,7 @@
 
   <url>
     <loc>https://offgallery.app/guida/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/guida/"/>
@@ -95,12 +95,19 @@
 
   <url>
     <loc>https://offgallery.app/en/guide/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/guida/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/guide/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/guide/"/>
+  </url>
+
+  <url>
+    <loc>https://offgallery.app/catalogare-foto-con-ai/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
   </url>
 
   <url>
@@ -285,7 +292,7 @@
 
   <url>
     <loc>https://offgallery.app/blog/aggiungere-parole-chiave-alle-foto-con-ai-offline/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/blog/aggiungere-parole-chiave-alle-foto-con-ai-offline/"/>
@@ -295,7 +302,7 @@
 
   <url>
     <loc>https://offgallery.app/en/blog/add-keywords-to-photos-offline/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/blog/aggiungere-parole-chiave-alle-foto-con-ai-offline/"/>
@@ -305,7 +312,7 @@
 
   <url>
     <loc>https://offgallery.app/blog/cartelle-parole-chiave-o-ricerca-ai/</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/blog/cartelle-parole-chiave-o-ricerca-ai/"/>

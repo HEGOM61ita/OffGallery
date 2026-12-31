@@ -139,6 +139,9 @@ header .btn{min-height:44px;padding:10px 18px;font-size:16px}
 .mess ul{list-style:none;font-size:clamp(25px,3vw,42px);line-height:1.17;font-stretch:78%;font-weight:600;letter-spacing:-.01em;color:#8794A8}
 .mess li:nth-child(1),.mess li:nth-child(5),.mess li:nth-child(6),.mess li:nth-child(10){color:var(--ink)}
 .mess p{font-size:20px;margin-top:22px;max-width:32em}
+.cat{background:#EEF2F7}
+.cat .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,7vw,110px);align-items:center}
+.cat p{font-size:20px;margin-bottom:26px;max-width:32em}
 
 .real{background:#0E1A2E;color:#F3F6FA}
 .real .top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px 72px;align-items:end;margin-bottom:44px}
@@ -230,7 +233,7 @@ footer li a{display:inline-flex;align-items:center;min-height:44px}
  header img{width:119px;height:42px}
  header .btn,.guide{display:none}
  .lang a{padding-inline:11px;font-size:15px}
- .hero .cols,.demo .w,.mess .w,.real .top,.home .w,.ask .w,.nature .g{grid-template-columns:minmax(0,1fr)}
+ .hero .cols,.demo .w,.mess .w,.cat .w,.real .top,.home .w,.ask .w,.nature .g{grid-template-columns:minmax(0,1fr)}
  .hero{padding-top:18px}
  .gh.wide{display:none}
  .gh.slim{display:inline-flex}
@@ -318,13 +321,21 @@ footer li a{display:inline-flex;align-items:center;min-height:44px}
  </div>
 </div></section>
 
+<section class="cat band"><div class="w">
+ <h2>Cataloga le foto senza farlo a mano.</h2>
+ <div>
+  <p>OffGallery è nato per taggare migliaia di foto. Scegli una cartella: l’AI scrive tag, titolo e descrizione di ogni scatto, sul tuo computer. Poi porti i tag in Lightroom, darktable o digiKam.</p>
+  <a class="btn navy" href="catalogare-foto-con-ai/">Come catalogare le foto con l’AI</a>
+ </div>
+</div></section>
+
 <section class="real band"><div class="w">
  <div class="top"><h2>“Vedute notturne di città”. Ed eccole.</h2><p>Questa è l’app vera. Scrivi una frase in italiano. OffGallery la confronta con quello che si vede nelle foto. Il nome del file non conta.</p></div>
  <div class="film"><video id="film" poster="a/ricerca.webp" preload="none" playsinline muted width="1280" height="768" aria-label="Video di 36 secondi: ricerca di vedute notturne di città in OffGallery"><source src="a/ricerca.mp4" type="video/mp4"></video><button class="btn" id="play" type="button">Guarda la ricerca, 36 secondi</button></div>
  <div class="three">
   <div><h3>Ricordi solo l’obiettivo?</h3><p>Filtra per obiettivo, focale, ISO, data o voto.</p></div>
   <div><h3>Ne hai una simile?</h3><p>Parti da uno scatto e cerca quelli che gli somigliano.</p></div>
-  <div><h3>Odi scrivere parole chiave?</h3><p>Aggiungi Ollama, un programma gratuito che fa girare l’AI sul tuo computer. Scrive titoli, descrizioni e tag. Servono 16 GB di memoria.</p></div>
+  <div><h3>Odi scrivere parole chiave?</h3><p>Aggiungi Ollama, un programma gratuito che fa girare l’AI sul tuo computer. Scrive titoli, descrizioni e tag. Basta una scheda grafica da 8 GB. Senza scheda servono 16 GB di RAM.</p></div>
  </div>
 </div></section>
 
@@ -359,7 +370,7 @@ footer li a{display:inline-flex;align-items:center;min-height:44px}
  <div class="phone"><p>Sei al telefono? OffGallery si installa sul computer.</p><button class="btn navy" type="button" data-send>Mandati il link</button><p style="margin:12px 0 0"><a href="guida/">Guarda come si installa</a></p><p class="sent" role="status" style="margin:12px 0 0"></p></div>
  <ul class="need">
   <li><b>Circa 40 minuti</b>per installare, o 70 con i tag automatici. È la stima dell’installer: dipende dalla connessione. Scarichi circa 10 GB di modelli AI, o 15 con i tag automatici, una volta sola</li>
-  <li><b>20 GB liberi</b>sul disco, o 25 con i tag automatici. Con una scheda NVIDIA, 5 GB in più. Servono anche 8 GB di memoria. Per i tag automatici ne servono 16</li>
+  <li><b>20 GB liberi</b>sul disco, o 25 con i tag automatici. Con una scheda NVIDIA, 5 GB in più. Servono anche 8 GB di RAM. Per i tag automatici basta una scheda grafica da 8 GB; senza scheda servono 16 GB di RAM</li>
   <li><b>Circa 6 ore</b>per 22.000 foto, in una prova dell’autore. Sul tuo computer può cambiare</li>
  </ul>
  <div class="os">
@@ -370,7 +381,7 @@ footer li a{display:inline-flex;align-items:center;min-height:44px}
  <p class="more">Dopo il download ti guidiamo con video, schermate e un testo pronto per Claude o ChatGPT.<br><a href="guida/#foto">Trova la prima foto</a> <a href="guida/#lightroom">Usa il catalogo Lightroom</a> <a href="guida/#tag">Aggiungi i tag automatici</a> <a href="guida/#specie">Riconosci animali e piante</a></p>
 </div></section>
 
-<section class="ask band"><div class="w"><h2>Prima di provarlo</h2><div><details><summary>Devo mettere io i tag?</summary><p>No. La ricerca guarda cosa c’è nella foto. Vuoi anche titoli, descrizioni e tag scritti in automatico? Su Windows e Linux scegli la seconda opzione nella prima schermata dell’installer. È gratis e gira sul tuo computer.</p></details><details><summary>Ho già messo i miei tag. Li perdo?</summary><p>No. OffGallery legge le keyword già scritte nelle foto, IPTC e XMP, e le unisce. Dalla versione 1.0.59 legge anche i file XMP separati accanto a JPG, TIFF e PNG, come quelli di digiKam, ACDSee o Foto di Windows. Li trovi subito con la ricerca. I tag che aggiungi in OffGallery restano anche se rielabori tutto.</p></details><details><summary>In che lingua è?</summary><p>L’interfaccia è in italiano e in inglese: la lingua la scegli nella prima schermata dell’installer. Titoli, descrizioni e tag scritti dall’AI possono uscire in italiano, inglese, francese, tedesco, spagnolo o portoghese.</p></details><details><summary>Mi sposta o modifica le foto?</summary><p>Non le sposta mai. L’analisi le legge soltanto, e i dati finiscono in un archivio a parte. Di base, la scheda Export scrive un file XMP separato accanto a ogni foto. Altre opzioni di esportazione scrivono dentro il file della foto. Una è quella con il tasto destro nella Gallery, per i JPEG e gli altri file non RAW. Prima di esportare, fai un backup e prova con una cartella. Le foto con lo stesso nome in cartelle diverse non si scambiano più tag e descrizioni: è risolto nella versione 1.0.59.</p></details><details><summary>Se rinomino una cartella o cambio disco?</summary><p>Non perdi nulla. Nella Gallery premi il tasto destro su una delle foto non trovate, scegli “Riassegna…” e indica dove si trova ora. Si aggiornano anche le altre, con tag, stelle e analisi. Serve la versione 1.0.67 o successiva. <a href="USER_MANUAL_IT.html#gall-riassegna">Leggi come si fa</a>.</p></details><details><summary>Legge i RAW?</summary><p>Sì, 19 formati RAW: tra gli altri Nikon NEF, Canon CR2 e CR3, Sony ARW, Fujifilm RAF, Olympus ORF, Panasonic RW2 e DNG. Legge anche JPEG, PNG, TIFF, WebP e HEIC.</p></details><details><summary>Il mio computer ce la fa?</summary><p>Servono almeno 8 GB di memoria, meglio 16. Una scheda NVIDIA lo rende più veloce. Senza, funziona lo stesso ma ci mette di più.</p></details><details><summary>Devo lasciare Lightroom?</summary><p>No. OffGallery legge le foto elencate in un catalogo di Lightroom Classic. Non lo modifica. Tu continui a sviluppare dove sei abituato.</p></details><details><summary>È gratis davvero?</summary><p>Sì. Niente versione a pagamento, niente prova che scade. Il codice dell’app è pubblico. I plugin sono gratuiti, con una licenza a parte. Chi vuole può fare una donazione all’autore.</p></details></div></div></section>
+<section class="ask band"><div class="w"><h2>Prima di provarlo</h2><div><details><summary>Devo mettere io i tag?</summary><p>No. La ricerca guarda cosa c’è nella foto. Vuoi anche titoli, descrizioni e tag scritti in automatico? Su Windows e Linux scegli la seconda opzione nella prima schermata dell’installer. È gratis e gira sul tuo computer.</p></details><details><summary>Ho già messo i miei tag. Li perdo?</summary><p>No. OffGallery legge le keyword già scritte nelle foto, IPTC e XMP, e le unisce. Dalla versione 1.0.59 legge anche i file XMP separati accanto a JPG, TIFF e PNG, come quelli di digiKam, ACDSee o Foto di Windows. Li trovi subito con la ricerca. I tag che aggiungi in OffGallery restano anche se rielabori tutto.</p></details><details><summary>In che lingua è?</summary><p>L’interfaccia è in italiano e in inglese: la lingua la scegli nella prima schermata dell’installer. Titoli, descrizioni e tag scritti dall’AI possono uscire in italiano, inglese, francese, tedesco, spagnolo o portoghese.</p></details><details><summary>Mi sposta o modifica le foto?</summary><p>Non le sposta mai. L’analisi le legge soltanto, e i dati finiscono in un archivio a parte. Di base, la scheda Export scrive un file XMP separato accanto a ogni foto. Altre opzioni di esportazione scrivono dentro il file della foto. Una è quella con il tasto destro nella Gallery, per i JPEG e gli altri file non RAW. Prima di esportare, fai un backup e prova con una cartella. Le foto con lo stesso nome in cartelle diverse non si scambiano più tag e descrizioni: è risolto nella versione 1.0.59.</p></details><details><summary>Se rinomino una cartella o cambio disco?</summary><p>Non perdi nulla. Nella Gallery premi il tasto destro su una delle foto non trovate, scegli “Riassegna…” e indica dove si trova ora. Si aggiornano anche le altre, con tag, stelle e analisi. Serve la versione 1.0.67 o successiva. <a href="USER_MANUAL_IT.html#gall-riassegna">Leggi come si fa</a>.</p></details><details><summary>Legge i RAW?</summary><p>Sì, 19 formati RAW: tra gli altri Nikon NEF, Canon CR2 e CR3, Sony ARW, Fujifilm RAF, Olympus ORF, Panasonic RW2 e DNG. Legge anche JPEG, PNG, TIFF, WebP e HEIC.</p></details><details><summary>Il mio computer ce la fa?</summary><p>Servono almeno 8 GB di RAM, meglio 16. Una scheda NVIDIA lo rende più veloce. Senza, funziona lo stesso ma ci mette di più. Dalla schermata Configurazione puoi ottimizzare le prestazioni in base al tuo hardware.</p></details><details><summary>Devo lasciare Lightroom?</summary><p>No. OffGallery legge le foto elencate in un catalogo di Lightroom Classic. Non lo modifica. Tu continui a sviluppare dove sei abituato.</p></details><details><summary>È gratis davvero?</summary><p>Sì. Niente versione a pagamento, niente prova che scade. Il codice dell’app è pubblico. I plugin sono gratuiti, con una licenza a parte. Chi vuole può fare una donazione all’autore.</p></details></div></div></section>
 
 <section class="deep band" id="approfondisci"><div class="w">
  <div class="top"><h2>Vuoi andare più a fondo?</h2><p>Per partire basta il pulsante qui sopra. Se vuoi sapere come funziona davvero, scegli da dove cominciare.</p></div>

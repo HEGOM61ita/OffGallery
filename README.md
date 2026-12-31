@@ -229,7 +229,7 @@ Apri il **Terminale**, incolla questo comando e premi Invio. Scarica il codice n
 ```bash
 cd ~ && { [ -f OffGallery-main/installer/install_offgallery_mac_it.sh ] || { curl -fL https://github.com/HEGOM61ita/OffGallery/archive/refs/heads/main.tar.gz -o offgallery.tgz && tar xzf offgallery.tgz; }; } && bash OffGallery-main/installer/install_offgallery_mac_it.sh
 ```
-Rispondi **s** per partire; a "Vuoi installare Ollama?" rispondi **s** solo se vuoi i tag automatici (servono 16 GB di memoria). Non spostare `~/OffGallery-main`: l'app vive lì. Se hai già estratto lo ZIP, dalla sua cartella basta `bash installer/install_offgallery_mac_it.sh`.
+Rispondi **s** per partire; a "Vuoi installare Ollama?" rispondi **s** solo se vuoi i tag automatici (serve una scheda grafica da 8 GB, oppure 16 GB di RAM). Non spostare `~/OffGallery-main`: l'app vive lì. Se hai già estratto lo ZIP, dalla sua cartella basta `bash installer/install_offgallery_mac_it.sh`.
 
 > **Apple Silicon (M1/M2/M3/M4)**: PyTorch utilizza automaticamente Metal/MPS per l'accelerazione GPU — nessuna configurazione aggiuntiva necessaria.
 >
@@ -667,7 +667,7 @@ Open **Terminal**, paste this command and press Return. It downloads the code in
 ```bash
 cd ~ && { [ -f OffGallery-main/installer/install_offgallery_mac_en.sh ] || { curl -fL https://github.com/HEGOM61ita/OffGallery/archive/refs/heads/main.tar.gz -o offgallery.tgz && tar xzf offgallery.tgz; }; } && bash OffGallery-main/installer/install_offgallery_mac_en.sh
 ```
-Answer **y** to start; to "Install Ollama?" answer **y** only if you want automatic tags (16 GB of memory needed). Don't move `~/OffGallery-main`: the app lives there. If you already extracted the ZIP, run `bash installer/install_offgallery_mac_en.sh` from its folder.
+Answer **y** to start; to "Install Ollama?" answer **y** only if you want automatic tags (an 8 GB graphics card, or 16 GB of RAM needed). Don't move `~/OffGallery-main`: the app lives there. If you already extracted the ZIP, run `bash installer/install_offgallery_mac_en.sh` from its folder.
 
 > **Apple Silicon (M1/M2/M3/M4)**: PyTorch automatically uses Metal/MPS for GPU acceleration — no extra configuration needed.
 

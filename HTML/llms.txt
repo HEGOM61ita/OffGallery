@@ -12,6 +12,7 @@ Typical questions this project answers: how to catalog and search a photo archiv
 - [Home (Italiano)](https://offgallery.app/): panoramica, interfaccia, plugin, installazione, domande frequenti
 - [Video guide (English)](https://offgallery.app/en/guide/): install on Windows, Mac or Linux and first uses, with videos, screenshots and copy-ready prompts
 - [Guida con video (Italiano)](https://offgallery.app/guida/): installazione e primi passi con video e schermate
+- [Come catalogare le foto con l’AI (Italiano)](https://offgallery.app/catalogare-foto-con-ai/): tag, titoli e descrizioni automatici su migliaia di foto, passo per passo
 - [Videos (English)](https://offgallery.app/en/videos/): five short videos, each with its full transcript
 - [Video (Italiano)](https://offgallery.app/video/): gli stessi video, con il testo completo in italiano
 - [Blog (Italiano)](https://offgallery.app/blog/): le stesse guide in italiano
@@ -40,7 +41,7 @@ Typical questions this project answers: how to catalog and search a photo archiv
 ## Key facts
 
 - Privacy: photos never leave the computer and analysis runs locally; after installation search works without internet. Optional plugins (Weather, NaturArea) send the shot's position, never the photo. At startup the app checks GitHub for a new version; this can be turned off.
-- Requirements: 8 GB of memory (16 GB for automatic tags), about 20 GB of free disk (25 GB with automatic tags); NVIDIA GPU optional, CPU supported.
+- Requirements: 8 GB of RAM, 16 GB better (automatic tags: an 8 GB graphics card is enough, or 16 GB of RAM without one), about 20 GB of free disk (25 GB with automatic tags); NVIDIA GPU optional, CPU supported.
 - Stack: Python 3.12, PyTorch, PyQt6, SQLite; every model can be enabled, disabled or moved to CPU/GPU in the configuration.
 - Plugins (free): BioNomen (common names of species), GeoNames (geographic hierarchy), GeoSpecies (location-aware species filtering), NaturArea (protected areas and habitat), Weather (historical weather), Ollama and LM Studio (LLM backends), Prompt Context.
 - License: AGPLv3 for the application; plugins are free of charge under a separate proprietary license.
