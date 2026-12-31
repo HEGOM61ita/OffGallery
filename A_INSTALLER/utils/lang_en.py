@@ -264,8 +264,8 @@ EN = {
     'Ricerca per descrizione testuale · Riconoscimento specie · Score estetico e tecnico\nLettura EXIF e GPS · Funziona su qualsiasi PC con 8+ GB di RAM':
         'Search by text description · Species recognition · Aesthetic and technical scores\nEXIF and GPS reading · Works on any PC with 8+ GB of RAM',
     '◉  Anche generare descrizioni e tag automatici con AI  (~20 GB, ~70 min)': '◉  Also write descriptions and tags automatically with AI  (~20 GB, ~70 min)',
-    'Tutto quanto sopra, più: generazione automatica di titoli, descrizioni e tag\ntramite modello LLM vision locale · Richiede PC con 16+ GB di RAM':
-        'Everything above, plus: automatic titles, descriptions and tags\nwith a local LLM vision model · Needs a PC with 16+ GB of RAM',
+    'Tutto quanto sopra, più: generazione automatica di titoli, descrizioni e tag\ntramite modello LLM vision locale · Scheda grafica da 8 GB o 16 GB di RAM':
+        'Everything above, plus: automatic titles, descriptions and tags\nwith a local LLM vision model · 8 GB graphics card or 16 GB of RAM',
     '◉  Personalizzato — sceglierò io cosa installare': '◉  Custom — I will choose what to install',
     'Per utenti avanzati che vogliono scegliere ogni singolo componente': 'For advanced users who want to choose every component',
     'Avanti →': 'Next →',

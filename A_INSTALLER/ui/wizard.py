@@ -104,7 +104,7 @@ class WelcomePage(tk.Frame):
              T('Ricerca per descrizione testuale · Riconoscimento specie · Score estetico e tecnico\nLettura EXIF e GPS · Funziona su qualsiasi PC con 8+ GB di RAM')),
             ("completo",
              T('◉  Anche generare descrizioni e tag automatici con AI  (~20 GB, ~70 min)'),
-             T('Tutto quanto sopra, più: generazione automatica di titoli, descrizioni e tag\ntramite modello LLM vision locale · Richiede PC con 16+ GB di RAM')),
+             T('Tutto quanto sopra, più: generazione automatica di titoli, descrizioni e tag\ntramite modello LLM vision locale · Scheda grafica da 8 GB o 16 GB di RAM')),
             ("personalizzato",
              T('◉  Personalizzato — sceglierò io cosa installare'),
              T('Per utenti avanzati che vogliono scegliere ogni singolo componente')),

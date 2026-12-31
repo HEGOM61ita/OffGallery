@@ -1,17 +1,17 @@
 WEBVTT
 
-00:00.200 --> 00:06.309
-Open “Settings” and scroll to “LLM Vision”. In “LLM Model”, pick the model you installed. On a Mac, always change this one.
+00:00.200 --> 00:05.017
+Open “Settings” and scroll to “LLM Vision”. In “LLM Model”, pick the model you installed.
 
-00:06.609 --> 00:10.488
+00:05.317 --> 00:09.196
 Press “Test”. If it works, scroll down and press “Save Settings”.
 
-00:10.788 --> 00:14.342
+00:09.496 --> 00:13.050
 Go back to “Processing”. Tick “Tags”, “Description” and “Title”.
 
-00:14.642 --> 00:21.958
+00:13.350 --> 00:20.666
 Then choose “Reprocess all”. Press “START”. Try a few photos first, because tags take longer.
 
-00:22.258 --> 00:27.485
+00:20.966 --> 00:26.193
 In “Gallery”, rest the mouse on a photo. Read the title and tags. The AI can be wrong.
 
