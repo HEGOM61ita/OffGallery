@@ -131,6 +131,8 @@ installer/*.bat
 !HTML/en/videos/*/index.html
 !HTML/guida/
 !HTML/guida/index.html
+!HTML/catalogare-foto-con-ai/
+!HTML/catalogare-foto-con-ai/index.html
 !HTML/en/guide/
 !HTML/en/guide/index.html
 !HTML/assets/
