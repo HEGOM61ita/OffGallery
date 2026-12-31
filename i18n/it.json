@@ -1193,6 +1193,7 @@
   "config.vram.no_model": "— (nessun modello)",
   "config.vram.no_endpoint": "— (nessun endpoint)",
   "config.vram.checking": "— (verifica…)",
+  "config.vram.estimate": "stima",
   "config.placeholder.db_path": "Es: database/offgallery.sqlite",
   "config.placeholder.log_dir": "Es: logs",
   "config.placeholder.models_dir": "Es: Models  oppure  D:\\AI\\Models",

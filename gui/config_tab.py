@@ -114,8 +114,9 @@ class _LlmVramDetector(QObject):
                 except Exception as e:
                     logger.warning(f"[LLM VRAM worker] warm-up fallito: {e}")
 
-            if vram > 0:
-                src_label = 'API' if src == 'ollama_api' else 'stima'
+            # source 'ollama_api' con 0 GB = modello caricato in RAM, non è un errore
+            if vram > 0 or src == 'ollama_api':
+                src_label = 'API' if src == 'ollama_api' else t("config.vram.estimate")
                 lbl = f"~{vram:.1f} GB ({src_label})"
                 logger.info(f"[LLM VRAM worker] emit result_ready: {lbl}")
                 self.result_ready.emit(info, lbl)
@@ -940,7 +941,11 @@ class ConfigTab(QWidget):
             return
         logger.info(f"[LLM VRAM] avvio QThread detector con ep={endpoint} mdl={model} bk={backend}")
         self._llm_vram_label.setText(t("config.vram.checking"))
-        self._llm_vram_info = {'vram_gb': 0.0, 'source': 'none', 'model_name': model}
+        # Durante la verifica vale la stima: con 0 GB, Auto-ottimizza premuto subito
+        # riempirebbe la scheda come se il LLM non ci fosse
+        from device_allocator import _estimate_llm_vram_from_name
+        self._llm_vram_info = {'vram_gb': _estimate_llm_vram_from_name(model),
+                               'source': 'estimate', 'model_name': model}
         self._update_vram_budget()
         from PyQt6.QtCore import QThread
         worker = _LlmVramDetector(endpoint, model, backend)
@@ -1999,8 +2004,8 @@ class ConfigTab(QWidget):
             if self._llm_plugin_installed():
                 from device_allocator import detect_llm_vram
                 self._llm_vram_info = detect_llm_vram(self.config)
-                if self._llm_vram_info['vram_gb'] > 0:
-                    src = "API" if self._llm_vram_info['source'] == 'ollama_api' else "stima"
+                if self._llm_vram_info['source'] != 'none':
+                    src = "API" if self._llm_vram_info['source'] == 'ollama_api' else t("config.vram.estimate")
                     self._llm_vram_label.setText(f"~{self._llm_vram_info['vram_gb']:.1f} GB ({src})")
                 else:
                     self._llm_vram_label.setText(t("config.vram.inactive"))

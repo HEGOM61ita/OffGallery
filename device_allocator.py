@@ -271,12 +271,18 @@ def detect_llm_vram(config: dict) -> dict:
                 endpoint_reached = True
                 for m in r.json().get('models', []):
                     if model_name in m.get('name', ''):
-                        vram_bytes = m.get('size_vram', 0)
-                        if vram_bytes > 0:
-                            result['vram_gb'] = round(vram_bytes / (1024**3), 1)
-                            result['source'] = 'ollama_api'
-                            return result
-                # Modello non caricato ma Ollama raggiungibile → stima da nome
+                        # size_vram non conta la parte che elabora le immagini;
+                        # 0 = modello caricato ma tenuto tutto in RAM (niente VRAM)
+                        vram_gb = m.get('size_vram', 0) / (1024**3)
+                        result['vram_gb'] = _add_llm_margin(vram_gb, 1.5)
+                        result['source'] = 'ollama_api'
+                        return result
+                # Modello non caricato ma Ollama raggiungibile → stima dal peso del file
+                file_gb = _ollama_model_file_gb(endpoint, model_name)
+                if file_gb > 0:
+                    result['vram_gb'] = _add_llm_margin(file_gb)
+                    result['source'] = 'estimate'
+                    return result
         except Exception:
             pass
 
@@ -307,15 +313,39 @@ def detect_llm_vram(config: dict) -> dict:
     return result
 
 
+def _add_llm_margin(size_gb: float, max_margin: float = 1.2) -> float:
+    """Aggiunge al peso del modello la VRAM di contesto ed elaborazione immagini.
+
+    Misurato con nvidia-smi durante una descrizione (contesto 4096):
+    qwen3-vl:8b file 5.7, API 5.3, reale 6.8 GB; qwen3.5:4b 3.1, 2.9, 3.7;
+    qwen3.5:9b 6.2, 5.2, 6.1. Il margine tiene la stima mai sotto il reale.
+    """
+    return round(size_gb + min(max_margin, size_gb * 0.3), 1)
+
+
+def _ollama_model_file_gb(endpoint: str, model_name: str) -> float:
+    """Peso in GB del modello installato in Ollama, 0.0 se non si trova."""
+    try:
+        import requests
+        r = requests.get(f"{endpoint}/api/tags", timeout=3)
+        if r.status_code == 200:
+            for m in r.json().get('models', []):
+                if m.get('name', '') in (model_name, f"{model_name}:latest"):
+                    return m.get('size', 0) / (1024**3)
+    except Exception as e:
+        logger.warning(f"Peso del modello LLM non leggibile da Ollama: {e}")
+    return 0.0
+
+
 def _estimate_llm_vram_from_name(model_name: str) -> float:
-    """Stima VRAM da nome modello (es. 'qwen2.5:4b-q4_K_M' → ~3.0 GB)."""
+    """Stima VRAM da nome modello (es. 'qwen3-vl:4b-instruct-q4_K_M' → ~3.7 GB)."""
     import re
     name_lower = model_name.lower()
 
-    # Cerca pattern come '4b', '7b', '8b', '13b', '14b', '32b', '70b'
-    match = re.search(r'(\d+)b', name_lower)
+    # Cerca pattern come '4b', '2.5b', '8b', '13b', '32b', '70b'
+    match = re.search(r'(\d+(?:\.\d+)?)b', name_lower)
     if match:
-        params_b = int(match.group(1))
+        params_b = float(match.group(1))
     else:
         return 3.0  # default conservativo
 
@@ -325,20 +355,19 @@ def _estimate_llm_vram_from_name(model_name: str) -> float:
     is_q8 = 'q8' in name_lower
     is_fp16 = 'fp16' in name_lower or 'f16' in name_lower
 
-    # Stima: parametri * bytes_per_param + overhead (~0.5 GB)
+    # Stima: parametri * bytes_per_param + margine (vedi _add_llm_margin)
     if is_q4:
-        bytes_per_param = 0.5  # ~4 bit
+        bytes_per_param = 0.72  # Q4_K_M più la parte visiva
     elif is_q5:
-        bytes_per_param = 0.65
+        bytes_per_param = 0.85
     elif is_q8:
         bytes_per_param = 1.0
     elif is_fp16:
         bytes_per_param = 2.0
     else:
-        bytes_per_param = 0.5  # default Q4
+        bytes_per_param = 0.72  # default Q4
 
-    vram_gb = (params_b * bytes_per_param) + 0.5  # overhead KV cache base
-    return round(vram_gb, 1)
+    return _add_llm_margin(params_b * bytes_per_param)
 
 
 def detect_external_llm_vram(config: Optional[dict] = None) -> dict:
