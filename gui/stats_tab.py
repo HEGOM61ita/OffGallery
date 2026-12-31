@@ -21,10 +21,8 @@ from gui.directory_dialog import DirectoryTreeWidget
 from utils.paths import get_app_dir
 from i18n import t
 
-_MESI_IT = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"]
-
-def _fmt_date_it(date_str: str) -> str:
-    """Converte una data ISO/EXIF in formato italiano leggibile (es. '15 apr 2024')."""
+def _fmt_date(date_str: str) -> str:
+    """Converte una data ISO/EXIF in formato leggibile nella lingua dell'interfaccia (es. '15 apr 2024')."""
     if not date_str:
         return "—"
     try:
@@ -32,7 +30,8 @@ def _fmt_date_it(date_str: str) -> str:
         # EXIF usa "2024:04:15 12:30:00", ISO usa "2024-04-15"
         clean = date_str[:10].replace(":", "-")
         dt = datetime.strptime(clean, "%Y-%m-%d")
-        return f"{dt.day} {_MESI_IT[dt.month - 1]} {dt.year}"
+        mese = t("statstab.months_short").split(",")[dt.month - 1]
+        return f"{dt.day} {mese} {dt.year}"
     except Exception:
         return date_str[:10]
 
@@ -52,6 +51,10 @@ COLORS = {
 }
 
 
+# Obiettivo riconosciuto: ExifTool scrive "?mm f/?" quando non lo sa
+LENS_OK = "TRIM(COALESCE(lens_model, '')) NOT IN ('', '?mm f/?')"
+
+
 # ---------------------------------------------------------------------------
 # Worker: tutte le query SQL girano in un thread separato
 # ---------------------------------------------------------------------------
@@ -67,19 +70,36 @@ class StatsWorker(QObject):
         self.db_path       = db_path
         self.selected_dirs = selected_dirs
 
-    def _path_filter(self):
+    def _path_filter(self, cur):
+        """Restituisce (where_fragment, params) per le cartelle scelte.
+
+        Le foto dell'ambito finiscono in una tabella temporanea: un LIKE per
+        cartella prendeva anche le cartelle con lo stesso inizio di nome
+        ("2024" contava pure "2024_bis"), trattava "_" come carattere jolly e
+        oltre le mille cartelle superava il limite di SQLite.
+        """
         if not self.selected_dirs:
             return "1=1", []
-        clauses = " OR ".join(["filepath LIKE ?" for _ in self.selected_dirs])
-        params  = [str(d) + "%" for d in self.selected_dirs]
-        return f"({clauses})", params
+
+        def chiave(p):
+            # Radice (unità o server) senza distinzione di maiuscole, come
+            # DirectoryTreeWidget._merge_equivalent_roots
+            radice = Path(p).anchor
+            return radice.lower() + str(Path(p))[len(radice):]
+
+        scelte = {chiave(d) for d in self.selected_dirs}
+        cur.execute("SELECT id, filepath FROM images WHERE filepath IS NOT NULL")
+        ids = [(i,) for i, fp in cur.fetchall() if chiave(Path(fp).parent) in scelte]
+        cur.execute("CREATE TEMP TABLE stats_scope (id INTEGER PRIMARY KEY)")
+        cur.executemany("INSERT INTO stats_scope VALUES (?)", ids)
+        return "id IN (SELECT id FROM temp.stats_scope)", []
 
     def run(self):
         conn = None
         try:
             conn = sqlite3.connect(self.db_path)
             cur  = conn.cursor()
-            pf, pp = self._path_filter()
+            pf, pp = self._path_filter(cur)
             data = {}
             for method in (self._info_bar, self._kpis, self._archivio,
                            self._attrezzatura, self._tecnica, self._pattern,
@@ -95,6 +115,15 @@ class StatsWorker(QObject):
         finally:
             if conn:
                 conn.close()
+
+    # Data dello scatto in ISO per strftime di SQLite. Si tiene solo fino ai
+    # secondi: con il fuso in coda ("+02:00") strftime convertirebbe in UTC e
+    # l'ora dello scatto risulterebbe spostata.
+    @staticmethod
+    def _iso(col):
+        return f"REPLACE(SUBSTR({col},1,10),':','-') || SUBSTR({col},11,9)"
+
+    _DT = _iso.__func__("datetime_original")
 
     # --- info bar ---
 
@@ -113,12 +142,19 @@ class StatsWorker(QObject):
         d["info_raw"] = f"{raw / total * 100:.0f}%" if total else "—"
 
         cur.execute(f"""
-            SELECT MAX(COALESCE(datetime_original, datetime_digitized, datetime_modified))
+            SELECT MAX(REPLACE(SUBSTR(COALESCE(datetime_original, datetime_digitized, datetime_modified),1,10),':','-'))
             FROM images WHERE {pf}
         """, pp)
         last = cur.fetchone()[0]
-        d["info_last"] = _fmt_date_it(last)
+        d["info_last"] = _fmt_date(last)
         return d
+
+    @staticmethod
+    def _in_ordine(cur, etichette, nomi=None):
+        """Righe (etichetta, conteggio) nell'ordine naturale delle etichette, senza le vuote."""
+        righe = {r[0]: r[1] for r in cur.fetchall()}
+        nomi = nomi or {}
+        return {nomi.get(e, e): righe[e] for e in etichette if e in righe}
 
     # --- kpi ---
 
@@ -195,11 +231,11 @@ class StatsWorker(QObject):
         d["score_tech_cov"] = f"{r[1]:,}  ({r[1] / total * 100:.1f}%)"
 
         cur.execute(f"""
-            SELECT COALESCE(strftime('%Y', datetime_original),
-                            strftime('%Y', datetime_digitized),
-                            strftime('%Y', datetime_modified)) AS yr, COUNT(*)
+            SELECT COALESCE(strftime('%Y', {self._DT}),
+                            strftime('%Y', {self._iso("datetime_digitized")}),
+                            strftime('%Y', {self._iso("datetime_modified")})) AS yr, COUNT(*)
             FROM images WHERE {pf}
-            GROUP BY yr HAVING yr IS NOT NULL ORDER BY yr
+            GROUP BY yr HAVING yr >= '1800' ORDER BY yr
         """, pp)
         d["timeline_chart"] = {r[0]: r[1] for r in cur.fetchall()}
         return d
@@ -212,7 +248,7 @@ class StatsWorker(QObject):
         cur.execute(f"SELECT camera_model, COUNT(*) AS n FROM images WHERE {pf} AND camera_model IS NOT NULL GROUP BY camera_model ORDER BY n DESC", pp)
         d["cameras_chart"] = {r[0]: r[1] for r in cur.fetchall()}
 
-        cur.execute(f"SELECT lens_model, COUNT(*) AS n FROM images WHERE {pf} AND lens_model IS NOT NULL GROUP BY lens_model ORDER BY n DESC", pp)
+        cur.execute(f"SELECT TRIM(lens_model) AS lens, COUNT(*) AS n FROM images WHERE {pf} AND {LENS_OK} GROUP BY lens ORDER BY n DESC", pp)
         d["lenses_chart"] = {r[0]: r[1] for r in cur.fetchall()}
 
         cur.execute(f"""
@@ -220,11 +256,12 @@ class StatsWorker(QObject):
                 WHEN focal_length < 20  THEN '<20mm'  WHEN focal_length < 35  THEN '20-35mm'
                 WHEN focal_length < 50  THEN '35-50mm' WHEN focal_length < 85  THEN '50-85mm'
                 WHEN focal_length < 135 THEN '85-135mm' WHEN focal_length < 200 THEN '135-200mm'
-                ELSE '>200mm'
+                ELSE '≥200mm'
             END AS rng, COUNT(*) AS n
-            FROM images WHERE {pf} AND focal_length IS NOT NULL GROUP BY rng ORDER BY n DESC
+            FROM images WHERE {pf} AND focal_length > 0 GROUP BY rng ORDER BY n DESC
         """, pp)
-        d["focal_chart"] = {r[0]: r[1] for r in cur.fetchall()}
+        d["focal_chart"] = self._in_ordine(cur, (
+            "<20mm", "20-35mm", "35-50mm", "50-85mm", "85-135mm", "135-200mm", "≥200mm"))
 
         cur.execute(f"SELECT aperture, COUNT(*) AS n FROM images WHERE {pf} AND aperture IS NOT NULL GROUP BY aperture ORDER BY n DESC LIMIT 8", pp)
         d["aperture_chart"] = {f"f/{r[0]}": r[1] for r in cur.fetchall()}
@@ -232,14 +269,14 @@ class StatsWorker(QObject):
         cur.execute(f"SELECT COUNT(DISTINCT camera_model) FROM images WHERE {pf} AND camera_model IS NOT NULL", pp)
         d["gear_n_cameras"] = str(cur.fetchone()[0])
 
-        cur.execute(f"SELECT COUNT(DISTINCT lens_model) FROM images WHERE {pf} AND lens_model IS NOT NULL", pp)
+        cur.execute(f"SELECT COUNT(DISTINCT TRIM(lens_model)) FROM images WHERE {pf} AND {LENS_OK}", pp)
         d["gear_n_lenses"] = str(cur.fetchone()[0])
 
-        cur.execute(f"SELECT focal_length, COUNT(*) AS n FROM images WHERE {pf} AND focal_length IS NOT NULL GROUP BY focal_length ORDER BY n DESC LIMIT 1", pp)
+        cur.execute(f"SELECT focal_length, COUNT(*) AS n FROM images WHERE {pf} AND focal_length > 0 GROUP BY focal_length ORDER BY n DESC LIMIT 1", pp)
         r = cur.fetchone()
         d["gear_top_focal"] = f"{int(r[0])}mm" if r else "—"
 
-        cur.execute(f"SELECT MIN(focal_length), MAX(focal_length) FROM images WHERE {pf} AND focal_length IS NOT NULL", pp)
+        cur.execute(f"SELECT MIN(focal_length), MAX(focal_length) FROM images WHERE {pf} AND focal_length > 0", pp)
         r = cur.fetchone()
         d["gear_focal_range"] = f"{int(r[0])}-{int(r[1])}mm" if (r and r[0]) else "—"
         return d
@@ -251,18 +288,21 @@ class StatsWorker(QObject):
 
         cur.execute(f"""
             SELECT CASE
-                WHEN shutter_speed_decimal >= 1     THEN '≥1s'
-                WHEN shutter_speed_decimal >= 0.5   THEN '1/2s'
-                WHEN shutter_speed_decimal >= 0.1   THEN '1/10s'
-                WHEN shutter_speed_decimal >= 0.02  THEN '1/50s'
-                WHEN shutter_speed_decimal >= 0.008 THEN '1/125s'
-                WHEN shutter_speed_decimal >= 0.004 THEN '1/250s'
-                WHEN shutter_speed_decimal >= 0.002 THEN '1/500s'
-                ELSE '≥1/1000s'
+                WHEN shutter_speed_decimal >= 1        THEN '≥1s'
+                WHEN shutter_speed_decimal >= 1.0/8    THEN '1/8 - 1s'
+                WHEN shutter_speed_decimal >= 1.0/30   THEN '1/30 - 1/8'
+                WHEN shutter_speed_decimal >= 1.0/60   THEN '1/60 - 1/30'
+                WHEN shutter_speed_decimal >= 1.0/125  THEN '1/125 - 1/60'
+                WHEN shutter_speed_decimal >= 1.0/250  THEN '1/250 - 1/125'
+                WHEN shutter_speed_decimal >= 1.0/500  THEN '1/500 - 1/250'
+                WHEN shutter_speed_decimal >= 1.0/1000 THEN '1/1000 - 1/500'
+                ELSE '<1/1000'
             END AS rng, COUNT(*) AS n
-            FROM images WHERE {pf} AND shutter_speed_decimal IS NOT NULL GROUP BY rng ORDER BY n DESC
+            FROM images WHERE {pf} AND shutter_speed_decimal > 0 GROUP BY rng ORDER BY n DESC
         """, pp)
-        d["shutter_chart"] = {r[0]: r[1] for r in cur.fetchall()}
+        d["shutter_chart"] = self._in_ordine(cur, (
+            "≥1s", "1/8 - 1s", "1/30 - 1/8", "1/60 - 1/30", "1/125 - 1/60",
+            "1/250 - 1/125", "1/500 - 1/250", "1/1000 - 1/500", "<1/1000"))
 
         cur.execute(f"""
             SELECT CASE
@@ -273,9 +313,11 @@ class StatsWorker(QObject):
             END AS rng, COUNT(*) AS n
             FROM images WHERE {pf} AND iso IS NOT NULL GROUP BY rng ORDER BY n DESC
         """, pp)
-        d["iso_chart"] = {r[0]: r[1] for r in cur.fetchall()}
+        d["iso_chart"] = self._in_ordine(cur, (
+            "≤100", "101-200", "201-400", "401-800", "801-1600",
+            "1601-3200", "3201-6400", ">6400"))
 
-        cur.execute(f"SELECT focal_length FROM images WHERE {pf} AND focal_length IS NOT NULL GROUP BY focal_length ORDER BY COUNT(*) DESC LIMIT 1", pp)
+        cur.execute(f"SELECT focal_length FROM images WHERE {pf} AND focal_length > 0 GROUP BY focal_length ORDER BY COUNT(*) DESC LIMIT 1", pp)
         r = cur.fetchone()
         d["firma_focal"]   = f"{int(r[0])}mm" if r else "—"
 
@@ -304,21 +346,33 @@ class StatsWorker(QObject):
         n_gps = cur.fetchone()[0]
         d["geo_coverage"] = f"{n_gps / total * 100:.1f}%  ({n_gps:,})"
 
-        cur.execute(f"SELECT COUNT(DISTINCT gps_country) FROM images WHERE {pf} AND gps_country IS NOT NULL AND gps_country != ''", pp)
-        d["geo_countries"] = str(cur.fetchone()[0])
-
-        cur.execute(f"SELECT COUNT(DISTINCT gps_city) FROM images WHERE {pf} AND gps_city IS NOT NULL AND gps_city != ''", pp)
-        d["geo_cities"] = str(cur.fetchone()[0])
-
-        cur.execute(f"SELECT gps_city, COUNT(*) AS n FROM images WHERE {pf} AND gps_city IS NOT NULL AND gps_city != '' GROUP BY gps_city ORDER BY n DESC LIMIT 1", pp)
-        r = cur.fetchone()
-        d["geo_top"] = f"{r[0]} ({r[1]:,})" if r else "—"
+        # I luoghi stanno in geo_hierarchy (GeOFF|Continente|Paese|Regione|Città);
+        # gps_country e gps_city sono pieni solo se li ha scritti un altro programma.
+        cur.execute(f"""
+            SELECT geo_hierarchy, gps_country, gps_city, COUNT(*) FROM images
+            WHERE {pf} GROUP BY geo_hierarchy, gps_country, gps_city
+        """, pp)
+        paesi, citta = set(), {}
+        for geo, paese, luogo, n in cur.fetchall():
+            parti = (geo or "").split("|")
+            if parti[0] == "GeOFF":
+                paese = parti[2] if len(parti) > 2 else paese
+                luogo = parti[4] if len(parti) > 4 else luogo
+            if paese:
+                paesi.add(paese)
+            if luogo:
+                chiave = (paese or "", luogo)
+                citta[chiave] = citta.get(chiave, 0) + n
+        d["geo_countries"] = str(len(paesi))
+        d["geo_cities"]    = str(len(citta))
+        if citta:
+            (_, luogo), n = max(citta.items(), key=lambda x: x[1])
+            d["geo_top"] = f"{luogo} ({n:,})"
+        else:
+            d["geo_top"] = "—"
         return d
 
     # --- pattern temporali e stile ---
-
-    # Helper per convertire datetime EXIF "YYYY:MM:DD HH:MM:SS" in ISO per strftime SQLite
-    _DT = "REPLACE(SUBSTR(datetime_original,1,10),':','-') || SUBSTR(datetime_original,11)"
 
     def _pattern(self, cur, pf, pp):
         d = {}
@@ -326,24 +380,21 @@ class StatsWorker(QObject):
         # Ora del giorno → 6 fasce
         cur.execute(f"""
             SELECT
-                CASE CAST(strftime('%H', {self._DT}) AS INTEGER)
-                    WHEN 5 THEN 'Alba (5-7)' WHEN 6 THEN 'Alba (5-7)' WHEN 7 THEN 'Alba (5-7)'
-                    WHEN 8 THEN 'Mattina (8-11)' WHEN 9 THEN 'Mattina (8-11)'
-                    WHEN 10 THEN 'Mattina (8-11)' WHEN 11 THEN 'Mattina (8-11)'
-                    WHEN 12 THEN 'Mezzogiorno (12-14)' WHEN 13 THEN 'Mezzogiorno (12-14)'
-                    WHEN 14 THEN 'Mezzogiorno (12-14)'
-                    WHEN 15 THEN 'Pomeriggio (15-17)' WHEN 16 THEN 'Pomeriggio (15-17)'
-                    WHEN 17 THEN 'Pomeriggio (15-17)'
-                    WHEN 18 THEN 'Ora d''oro (18-20)' WHEN 19 THEN 'Ora d''oro (18-20)'
-                    WHEN 20 THEN 'Ora d''oro (18-20)'
-                    ELSE 'Notte/Sera'
+                CASE
+                    WHEN strftime('%H', {self._DT}) BETWEEN '05' AND '07' THEN 'dawn'
+                    WHEN strftime('%H', {self._DT}) BETWEEN '08' AND '11' THEN 'morning'
+                    WHEN strftime('%H', {self._DT}) BETWEEN '12' AND '14' THEN 'midday'
+                    WHEN strftime('%H', {self._DT}) BETWEEN '15' AND '17' THEN 'afternoon'
+                    WHEN strftime('%H', {self._DT}) BETWEEN '18' AND '20' THEN 'golden'
+                    ELSE 'night'
                 END AS fascia,
                 COUNT(*) AS n
             FROM images
-            WHERE {pf} AND datetime_original IS NOT NULL
-            GROUP BY fascia ORDER BY n DESC
+            WHERE {pf} AND strftime('%H', {self._DT}) IS NOT NULL
+            GROUP BY fascia
         """, pp)
-        d["pattern_ora"] = {r[0]: r[1] for r in cur.fetchall()}
+        fasce = ("dawn", "morning", "midday", "afternoon", "golden", "night")
+        d["pattern_ora"] = self._in_ordine(cur, fasce, {f: t(f"statstab.hour.{f}") for f in fasce})
 
         # Mese dell'anno
         _MESI = t("statstab.months_short").split(",")
@@ -369,10 +420,9 @@ class StatsWorker(QObject):
         cur.execute(f"""
             SELECT
                 CASE CAST(exposure_mode AS INTEGER)
-                    WHEN 0 THEN 'Auto'
-                    WHEN 1 THEN 'Manuale'
-                    WHEN 2 THEN 'Auto bracket'
-                    WHEN 3 THEN 'Manual bracket'
+                    WHEN 0 THEN 'auto'
+                    WHEN 1 THEN 'manual'
+                    WHEN 2 THEN 'bracket'
                     ELSE CAST(exposure_mode AS TEXT)
                 END AS label,
                 COUNT(*) AS n
@@ -380,7 +430,8 @@ class StatsWorker(QObject):
             WHERE {pf} AND exposure_mode IS NOT NULL AND exposure_mode != ''
             GROUP BY label ORDER BY n DESC LIMIT 8
         """, pp)
-        d["pattern_exposure_mode"] = {r[0]: r[1] for r in cur.fetchall()}
+        nomi = {k: t(f"statstab.exposure.{k}") for k in ("auto", "manual", "bracket")}
+        d["pattern_exposure_mode"] = {nomi.get(r[0], r[0]): r[1] for r in cur.fetchall()}
 
         # Drive mode
         cur.execute(f"""
@@ -388,7 +439,9 @@ class StatsWorker(QObject):
             WHERE {pf} AND drive_mode IS NOT NULL AND drive_mode != ''
             GROUP BY drive_mode ORDER BY n DESC
         """, pp)
-        d["pattern_drive"] = {r[0]: r[1] for r in cur.fetchall()}
+        # Stessi nomi della scheda Ricerca
+        nomi = {k: t(f"search.combo.drive_{k}") for k in ("single", "continuous", "bracketing", "timer", "silent")}
+        d["pattern_drive"] = {nomi.get(r[0], r[0]): r[1] for r in cur.fetchall()}
 
         # B&N
         cur.execute(f"SELECT COUNT(*) FROM images WHERE {pf} AND is_monochrome = 1", pp)
@@ -415,10 +468,10 @@ class StatsWorker(QObject):
 
         # Score medio per obiettivo
         cur.execute(f"""
-            SELECT lens_model, AVG(aesthetic_score) AS avg_s, COUNT(*) AS n
+            SELECT TRIM(lens_model) AS lens, AVG(aesthetic_score) AS avg_s, COUNT(*) AS n
             FROM images
-            WHERE {pf} AND lens_model IS NOT NULL AND aesthetic_score IS NOT NULL
-            GROUP BY lens_model HAVING n >= 5
+            WHERE {pf} AND {LENS_OK} AND aesthetic_score IS NOT NULL
+            GROUP BY lens HAVING n >= 5
             ORDER BY avg_s DESC LIMIT 8
         """, pp)
         rows = cur.fetchall()
@@ -427,9 +480,9 @@ class StatsWorker(QObject):
 
         # Top combinazioni camera + obiettivo
         cur.execute(f"""
-            SELECT camera_model || '  +  ' || lens_model AS combo, COUNT(*) AS n
+            SELECT camera_model || '  +  ' || TRIM(lens_model) AS combo, COUNT(*) AS n
             FROM images
-            WHERE {pf} AND camera_model IS NOT NULL AND lens_model IS NOT NULL
+            WHERE {pf} AND camera_model IS NOT NULL AND {LENS_OK}
             GROUP BY combo ORDER BY n DESC LIMIT 8
         """, pp)
         d["gear_combos"] = {r[0]: r[1] for r in cur.fetchall()}
@@ -566,8 +619,9 @@ class _BarPainter(QWidget):
 class ScrollBarChart(QWidget):
     """Bar chart con scroll verticale e label complete — sostituisce ProBarChart e GearBarChart."""
 
-    def __init__(self, data: dict, color=COLORS['ambra'], fmt="{:,}"):
+    def __init__(self, data: dict, color=COLORS['ambra'], fmt="{:,}", ordered=False):
         super().__init__()
+        self._ordered = ordered   # True: tiene l'ordine ricevuto (anni, mesi, ISO...)
         self._color = color
         self._fmt   = fmt
         self.setStyleSheet("background: transparent;")
@@ -613,7 +667,9 @@ class ScrollBarChart(QWidget):
             self._rows_layout.addWidget(lbl)
             return
 
-        sorted_data = sorted(new_data.items(), key=lambda x: x[1], reverse=True)
+        sorted_data = list(new_data.items())
+        if not self._ordered:
+            sorted_data.sort(key=lambda x: x[1], reverse=True)
         max_val = max(v for _, v in sorted_data)
         for label, value in sorted_data:
             self._rows_layout.addWidget(
@@ -697,18 +753,6 @@ class StatsTab(QWidget):
         except Exception as e:
             logger.error(f"Errore init StatsTab: {e}")
             logger.debug(_traceback.format_exc())
-
-    # ------------------------------------------------------------------
-    # Helper: filtro path
-    # ------------------------------------------------------------------
-
-    def _path_filter(self):
-        """Restituisce (where_fragment, params) per il filtro directory attivo."""
-        if not self._selected_dirs:
-            return "1=1", []
-        clauses = " OR ".join(["filepath LIKE ?" for _ in self._selected_dirs])
-        params = [str(d) + "%" for d in self._selected_dirs]
-        return f"({clauses})", params
 
     # ------------------------------------------------------------------
     # Costruzione UI
@@ -804,11 +848,18 @@ class StatsTab(QWidget):
 
         self._dir_inner.setVisible(False)
         outer.addWidget(self._dir_inner)
-        self._dir_group.toggled.connect(lambda checked: self._dir_inner.setVisible(checked))
+        self._dir_group.toggled.connect(self._on_dir_group_toggled)
 
         return self._dir_group
 
+    def _on_dir_group_toggled(self, checked):
+        """Casella spenta = intero archivio, come nella scheda Ricerca; le spunte restano per dopo."""
+        self._dir_inner.setVisible(checked)
+        self._on_dir_selection_changed(self._dir_widget.get_selected_dirs())
+
     def _on_dir_selection_changed(self, selected_dirs):
+        if not self._dir_group.isChecked():
+            selected_dirs = []
         self._selected_dirs = selected_dirs
         if selected_dirs:
             n = len(selected_dirs)
@@ -970,7 +1021,7 @@ class StatsTab(QWidget):
         rg = QGroupBox(t("statstab.group.rating"))
         rg.setStyleSheet(self._groupbox_style())
         rg_l = QVBoxLayout(rg)
-        self.rating_chart = ProBarChart({}, COLORS['ambra'])
+        self.rating_chart = ProBarChart({}, COLORS['ambra'], ordered=True)
         self.rating_chart.setMinimumHeight(200)
         rg_l.addWidget(self.rating_chart)
 
@@ -1027,7 +1078,7 @@ class StatsTab(QWidget):
         tg = QGroupBox(t("statstab.group.timeline"))
         tg.setStyleSheet(self._groupbox_style())
         tg_l = QVBoxLayout(tg)
-        self.timeline_chart = ProBarChart({}, COLORS['blu_petrolio'])
+        self.timeline_chart = ProBarChart({}, COLORS['blu_petrolio'], ordered=True)
         self.timeline_chart.setMinimumHeight(200)
         tg_l.addWidget(self.timeline_chart)
         layout.addWidget(tg)
@@ -1063,7 +1114,7 @@ class StatsTab(QWidget):
         focal_g = QGroupBox(t("statstab.group.focals"))
         focal_g.setStyleSheet(self._groupbox_style())
         focal_l = QVBoxLayout(focal_g)
-        self.focal_chart = GearBarChart({}, COLORS['viola'])
+        self.focal_chart = GearBarChart({}, COLORS['viola'], ordered=True)
         focal_l.addWidget(self.focal_chart)
 
         charts_row.addWidget(cam_g)
@@ -1153,13 +1204,13 @@ class StatsTab(QWidget):
         sh_g = QGroupBox(t("statstab.group.shutter"))
         sh_g.setStyleSheet(self._groupbox_style())
         sh_l = QVBoxLayout(sh_g)
-        self.shutter_chart = ProBarChart({}, COLORS['ambra'])
+        self.shutter_chart = ProBarChart({}, COLORS['ambra'], ordered=True)
         sh_l.addWidget(self.shutter_chart)
 
         iso_g = QGroupBox("📊 ISO")
         iso_g.setStyleSheet(self._groupbox_style())
         iso_l = QVBoxLayout(iso_g)
-        self.iso_chart = ProBarChart({}, COLORS['rosso'])
+        self.iso_chart = ProBarChart({}, COLORS['rosso'], ordered=True)
         iso_l.addWidget(self.iso_chart)
 
         charts_row.addWidget(sh_g)
@@ -1190,7 +1241,7 @@ class StatsTab(QWidget):
             (t("statstab.geo.with_gps"),      "gps_coverage"),
             (t("statstab.geo.countries"),    "countries"),
             (t("statstab.geo.cities"), "cities"),
-            ("Location top",      "top_location"),
+            (t("statstab.geo.top"), "top_location"),
         ]):
             geo_l.addWidget(self._metric_row(label, key, self._geo, i % 2 == 0))
 
@@ -1217,14 +1268,14 @@ class StatsTab(QWidget):
         ora_g = QGroupBox(t("statstab.group.hour"))
         ora_g.setStyleSheet(self._groupbox_style())
         ora_l = QVBoxLayout(ora_g)
-        self.ora_chart = ProBarChart({}, COLORS['ambra'])
+        self.ora_chart = ProBarChart({}, COLORS['ambra'], ordered=True)
         self.ora_chart.setMinimumHeight(200)
         ora_l.addWidget(self.ora_chart)
 
         mese_g = QGroupBox(t("statstab.group.month"))
         mese_g.setStyleSheet(self._groupbox_style())
         mese_l = QVBoxLayout(mese_g)
-        self.mese_chart = ProBarChart({}, COLORS['blu_petrolio'])
+        self.mese_chart = ProBarChart({}, COLORS['blu_petrolio'], ordered=True)
         self.mese_chart.setMinimumHeight(200)
         mese_l.addWidget(self.mese_chart)
 
@@ -1239,7 +1290,7 @@ class StatsTab(QWidget):
         giorno_g = QGroupBox(t("statstab.group.weekday"))
         giorno_g.setStyleSheet(self._groupbox_style())
         giorno_l = QVBoxLayout(giorno_g)
-        self.giorno_chart = ProBarChart({}, COLORS['verde'])
+        self.giorno_chart = ProBarChart({}, COLORS['verde'], ordered=True)
         self.giorno_chart.setMinimumHeight(180)
         giorno_l.addWidget(self.giorno_chart)
 
@@ -1284,13 +1335,15 @@ class StatsTab(QWidget):
             for (fp,) in self.db_manager.cursor.fetchall():
                 d = str(Path(fp).parent)
                 dir_counts[d] = dir_counts.get(d, 0) + 1
-            self._dir_widget.refresh(dir_counts)
+            self._dir_widget.refresh(dir_counts, keep_selection=True)
         except Exception as e:
             logger.warning(f"Caricamento albero directory stats: {e}", exc_info=True)
+            self.refresh_stats()
 
     def on_activated(self):
         if self.db_manager:
-            self.refresh_stats()
+            # L'albero va riletto: dopo un'elaborazione possono esserci cartelle nuove
+            self._load_dir_filter()
 
     def refresh_stats(self):
         if not self.db_manager:
