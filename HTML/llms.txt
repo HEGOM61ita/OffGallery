@@ -13,7 +13,7 @@ Typical questions this project answers: how to catalog and search a photo archiv
 - [Video guide (English)](https://offgallery.app/en/guide/): install on Windows, Mac or Linux and first uses, with videos, screenshots and copy-ready prompts
 - [Guida con video (Italiano)](https://offgallery.app/guida/): installazione e primi passi con video e schermate
 - [Come catalogare le foto con l’AI (Italiano)](https://offgallery.app/catalogare-foto-con-ai/): tag, titoli e descrizioni automatici su migliaia di foto, passo per passo
-- [Videos (English)](https://offgallery.app/en/videos/): five short videos, each with its full transcript
+- [Videos (English)](https://offgallery.app/en/videos/): seven short videos, each with its full transcript
 - [Video (Italiano)](https://offgallery.app/video/): gli stessi video, con il testo completo in italiano
 - [Blog (Italiano)](https://offgallery.app/blog/): le stesse guide in italiano
 - [Blog (English)](https://offgallery.app/en/blog/): guides on finding and sorting photos, species identification, keywords, Lightroom, app comparison

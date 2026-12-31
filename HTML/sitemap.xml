@@ -334,21 +334,21 @@
   <!-- video -->
   <url>
     <loc>https://offgallery.app/video/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/"/>
   </url>
   <url>
     <loc>https://offgallery.app/en/videos/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/"/>
   </url>
   <url>
     <loc>https://offgallery.app/video/trovare-le-foto-nel-computer/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/trovare-le-foto-nel-computer/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/find-photos-on-your-computer/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/find-photos-on-your-computer/"/>
@@ -363,7 +363,7 @@
   </url>
   <url>
     <loc>https://offgallery.app/en/videos/find-photos-on-your-computer/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/trovare-le-foto-nel-computer/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/find-photos-on-your-computer/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/find-photos-on-your-computer/"/>
@@ -378,7 +378,7 @@
   </url>
   <url>
     <loc>https://offgallery.app/video/file-sidecar-xmp-lightroom-darktable/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/file-sidecar-xmp-lightroom-darktable/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/xmp-sidecar-files-lightroom-darktable/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/xmp-sidecar-files-lightroom-darktable/"/>
@@ -393,7 +393,7 @@
   </url>
   <url>
     <loc>https://offgallery.app/en/videos/xmp-sidecar-files-lightroom-darktable/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/file-sidecar-xmp-lightroom-darktable/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/xmp-sidecar-files-lightroom-darktable/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/xmp-sidecar-files-lightroom-darktable/"/>
@@ -408,7 +408,7 @@
   </url>
   <url>
     <loc>https://offgallery.app/video/plugin-gratuiti-specie-luoghi-meteo/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/plugin-gratuiti-specie-luoghi-meteo/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/free-photo-plugins-species-places-weather/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/free-photo-plugins-species-places-weather/"/>
@@ -423,7 +423,7 @@
   </url>
   <url>
     <loc>https://offgallery.app/en/videos/free-photo-plugins-species-places-weather/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/plugin-gratuiti-specie-luoghi-meteo/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/free-photo-plugins-species-places-weather/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/free-photo-plugins-species-places-weather/"/>
@@ -438,7 +438,7 @@
   </url>
   <url>
     <loc>https://offgallery.app/video/cercare-foto-descrivendole-deep-search/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/cercare-foto-descrivendole-deep-search/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/search-photos-by-describing-them-deep-search/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/search-photos-by-describing-them-deep-search/"/>
@@ -453,7 +453,7 @@
   </url>
   <url>
     <loc>https://offgallery.app/en/videos/search-photos-by-describing-them-deep-search/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/cercare-foto-descrivendole-deep-search/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/search-photos-by-describing-them-deep-search/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/search-photos-by-describing-them-deep-search/"/>
@@ -468,7 +468,7 @@
   </url>
   <url>
     <loc>https://offgallery.app/video/selezionare-taggare-foto-simili-gallery/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/selezionare-taggare-foto-simili-gallery/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/cull-tag-similar-photos-gallery/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/cull-tag-similar-photos-gallery/"/>
@@ -483,7 +483,7 @@
   </url>
   <url>
     <loc>https://offgallery.app/en/videos/cull-tag-similar-photos-gallery/</loc>
-    <lastmod>2026-12-29</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/selezionare-taggare-foto-simili-gallery/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/cull-tag-similar-photos-gallery/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/cull-tag-similar-photos-gallery/"/>
@@ -494,6 +494,66 @@
       <video:player_loc>https://www.youtube.com/embed/LGLiWGMxJkU</video:player_loc>
       <video:duration>88</video:duration>
       <video:publication_date>2026-12-28T15:40:53-08:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://offgallery.app/video/tag-automatici-in-locale-scheda-8-gb/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/tag-automatici-in-locale-scheda-8-gb/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/run-ai-photo-tagging-locally-8-gb-gpu/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/run-ai-photo-tagging-locally-8-gb-gpu/"/>
+    <video:video>
+      <video:thumbnail_loc>https://offgallery.app/a/video-config.webp</video:thumbnail_loc>
+      <video:title>Tag automatici in locale: basta una scheda da 8 GB</video:title>
+      <video:description>La Configurazione in 89 secondi: OffGallery si adatta alla tua scheda grafica, o fa senza. Poi il modello che scrive i tag, le lingue e le soglie.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/o8SISSx9IGs</video:player_loc>
+      <video:duration>89</video:duration>
+      <video:publication_date>2026-12-31T04:00:00-08:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://offgallery.app/en/videos/run-ai-photo-tagging-locally-8-gb-gpu/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/tag-automatici-in-locale-scheda-8-gb/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/run-ai-photo-tagging-locally-8-gb-gpu/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/run-ai-photo-tagging-locally-8-gb-gpu/"/>
+    <video:video>
+      <video:thumbnail_loc>https://offgallery.app/a/video-config.webp</video:thumbnail_loc>
+      <video:title>Run AI photo tagging locally: an 8 GB graphics card is enough</video:title>
+      <video:description>The Settings page in 89 seconds: OffGallery fits your graphics card, or does without one. Then the model that writes, the languages and the thresholds.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/o8SISSx9IGs</video:player_loc>
+      <video:duration>89</video:duration>
+      <video:publication_date>2026-12-31T04:00:00-08:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://offgallery.app/video/statistiche-archivio-foto-obiettivi-focali/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/statistiche-archivio-foto-obiettivi-focali/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/photo-statistics-lenses-focal-lengths/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/photo-statistics-lenses-focal-lengths/"/>
+    <video:video>
+      <video:thumbnail_loc>https://offgallery.app/a/video-statistiche.webp</video:thumbnail_loc>
+      <video:title>Quale obiettivo usi davvero? Le statistiche del tuo archivio foto</video:title>
+      <video:description>Le Statistiche in 58 secondi: fotocamere, obiettivi, focali, tempi, luoghi e orari, contati sulle foto che hai già. Su tutto l’archivio o su una cartella.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/l-xtDXIVDrA</video:player_loc>
+      <video:duration>58</video:duration>
+      <video:publication_date>2026-12-31T04:30:00-08:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://offgallery.app/en/videos/photo-statistics-lenses-focal-lengths/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <xhtml:link rel="alternate" hreflang="it" href="https://offgallery.app/video/statistiche-archivio-foto-obiettivi-focali/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://offgallery.app/en/videos/photo-statistics-lenses-focal-lengths/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://offgallery.app/en/videos/photo-statistics-lenses-focal-lengths/"/>
+    <video:video>
+      <video:thumbnail_loc>https://offgallery.app/a/video-statistiche.webp</video:thumbnail_loc>
+      <video:title>Which lens do you really use? Statistics for your photo archive</video:title>
+      <video:description>The Statistics page in 58 seconds: cameras, lenses, focal lengths, shutter speeds, places and hours, counted on the photos you already have.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/l-xtDXIVDrA</video:player_loc>
+      <video:duration>58</video:duration>
+      <video:publication_date>2026-12-31T04:30:00-08:00</video:publication_date>
     </video:video>
   </url>
   <!-- /video -->
